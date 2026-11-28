@@ -37,8 +37,18 @@ def test_raptor_panel_moves_and_extract_cue_plays():
     assert "HARNESS PASSED" in out, out[-3000:]
     for line in ("ok   raptor panel is moved clear of the rail (#17)",
                  "ok   extraction cue: a sound and a Ketha prompt, once (#19)",
+                 "ok   extraction cue: each slot state plays one sound (#27)",
                  "ok   every Verdance widget that registers globals asks for the real handler"):
         assert line in out, out[-3000:]
+
+
+def test_the_extract_line_slot_ships():
+    """#27: sounds/va/ is in the mutator, and the ship copies the mutator whole. Neither check
+    cares whether the recording is there yet."""
+    assert (ROOT / "mod" / "VerdanceAshes.sdd" / "sounds" / "va" / "README.md").is_file()
+    ship = (ROOT / "scripts" / "ship.ps1").read_text(encoding="utf-8-sig")
+    assert ('Copy-Into (Join-Path $Workspace "mod\\VerdanceAshes.sdd") '
+            '(Join-Path $staging "mod\\VerdanceAshes.sdd")') in ship
 
 
 def test_raptors_drop_nothing():
