@@ -30,13 +30,25 @@ function setCount(def, n) {
   if (n) bring[def] = n; else delete bring[def];
 }
 
+const metal = (v) => Math.round(Number(v) || 0).toLocaleString("en-US");
+
+// The limit's rule shows with or without a reserve: before anything is home, the player should
+// already know what they may bring and that it grows. The numbers are the kernel's.
+function limitRule(s) {
+  if (!s.base || !s.perMission) return "";
+  return `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">` +
+    `The drop limit starts at ${metal(s.base)} metal and grows by ${metal(s.perMission)} with every sortie you fight.</p>`;
+}
+
 export function renderReserve(locked) {
   const host = $("drop-reserve");
   if (!host) return;
   const s = surface();
   const padRule = `<p class="rv-rule">Only what stands on the pad at extract comes home. What you build and leave becomes a holding.</p>`;
   if (!(s.units || []).length) {
-    host.innerHTML = `<div class="drop-squad-kicker">The reserve</div>` +
+    // no liftCap means the hub sent no reading: leave the number out rather than print 0
+    const limit = Number(s.liftCap) ? ` · drop limit <b>${metal(s.liftCap)}</b>` : "";
+    host.innerHTML = `<div class="drop-squad-kicker">The reserve${limit}</div>` + limitRule(s) +
       `<p class="hint">Nothing in reserve yet. What you build, raise or capture and get onto the pad comes home and waits here.</p>` + padRule;
     return;
   }
@@ -66,10 +78,10 @@ export function renderReserve(locked) {
       `</span></li>`;
   }).join("");
   host.innerHTML =
-    `<div class="drop-squad-kicker">The reserve · dropping <b>${Math.round(used)}</b> of ${cap}` +
+    `<div class="drop-squad-kicker">The reserve · dropping <b>${metal(used)}</b> of ${metal(cap)}` +
     (locked ? "" : ` <button type="button" class="btn-ghost rv-suggest" data-rv-suggest="1">Suggested</button>`) + `</div>` +
     `<div class="rv-meter"><i style="width:${cap ? Math.min(100, used / cap * 100).toFixed(1) : 0}%"></i></div>` +
-    `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">The drop limit grows by ${Number(s.perMission || 0).toLocaleString()} metal with every sortie you play.</p>` +
+    limitRule(s) +
     builderNote + `<ul class="rv-rows">${rows}</ul>` + padRule;
 }
 
