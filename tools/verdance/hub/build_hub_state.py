@@ -1419,11 +1419,12 @@ def _path_reads() -> dict:
 
 def _reserve_surface(state: dict) -> dict:
     """The company's reserve for the hub: units, names, values, the lift limit, the suggestion."""
+    from verdance.company import reserve
     try:
-        from verdance.company.reserve import hub_surface
-        return hub_surface(state, ROOT)
-    except Exception:  # noqa: BLE001
-        return {"units": [], "liftCap": 0, "suggested": {}}
+        return reserve.hub_surface(state, ROOT)
+    except Exception as exc:  # noqa: BLE001
+        print(f"VA_RESERVE_HUB_FAIL {exc}")
+        return reserve.unreadable_surface(state)
 
 
 def _load_last_hub_result():

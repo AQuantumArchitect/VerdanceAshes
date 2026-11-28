@@ -118,7 +118,7 @@ def test_the_drop_screen_shows_the_limit_with_an_empty_reserve():
     surf = R.hub_surface({"history": [], "roster": {"reserve": {}}}, ROOT)
     assert surf["units"] == [] and surf["liftCap"] == surf["base"] == surf["perMission"] == 1000
     js = (ROOT / "app" / "showoff" / "console" / "reserve.js").read_text(encoding="utf-8")
-    empty = js.split("if (!(s.units || []).length) {", 1)[1].split("return;", 1)[0]
-    assert "drop limit <b>${metal(s.liftCap)}</b>" in empty and "limitRule(s)" in empty
+    empty = js.split("if (!reserveLoaded() || !s.units.length) {", 1)[1].split("return;", 1)[0]
+    assert "drop limit <b>${metal(cap)}</b>" in empty and "limitRule(s)" in empty
     assert "The drop limit starts at ${metal(s.base)} metal and grows by ${metal(s.perMission)}" in js
     assert js.count("limitRule(s)") == 3  # defined once, shown empty and filled

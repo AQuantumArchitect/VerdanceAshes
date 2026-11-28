@@ -11,6 +11,7 @@ GitHub-hosted Actions minutes stay near zero: Linux hub tests in `.github/workfl
 | Rig | Needs | What it answers | How |
 |---|---|---|---|
 | Unit suite | Python 3, `UMWELT_SRC` for the belief tests | Does the code still do what it says? 680 tests, about 10 minutes. | `UMWELT_SRC=<umwelt>/src python3 tests/run_tests.py [name filters]` |
+| Fresh-install SETUP | Windows, Python (no BAR, no map downloads) | Does SETUP take a stock BAR folder with no `games\` or `maps\`, and say what to do when it can't? In the unit suite. | `python tests/run_tests.py setup_smoke map_provisioner` |
 | Lua harness | Lua 5.4: `apt install liblua5.4-0`, or on Windows `winget install DEVCOM.Lua` (`VA_LIBLUA` points at another build) | Do the gadgets behave (autopilot, kings, exfil, heat ray…)? | `python3 tools/test_rig/run_lua.py tools/hud_harness/autopilot_test.lua` |
 | No-BAR campaign | Python | Does a whole campaign walk with fake results (jobs, roads, pull home)? | `python3 tests/playthrough_campaign.py --sorties 20` |
 | Hub snapshot + flow walk | Python, Playwright + Chromium | What does the player see at sortie N? Screens and word counts for a playtester. | `tools/test_rig/hub_snapshot.py N OUT`, then `tools/test_rig/flow_walk.py OUT SHOTS` |

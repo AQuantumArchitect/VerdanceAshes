@@ -90,8 +90,9 @@ def campaign_maps(workspace: Path) -> List[Dict[str, str]]:
     return out
 
 
-def resolve(map_name: str) -> Dict[str, Any]:
-    """Ask BAR's content service where this map lives."""
+def resolve(map_name: str, archive: Optional[str] = None) -> Dict[str, Any]:
+    """Ask BAR's content service where this map lives. With `archive` (the pinned filename), only an
+    entry for that file counts."""
     q = urllib.parse.urlencode({"category": "map", "springname": map_name})
     req = urllib.request.Request(f"{FIND_URL}?{q}", headers={"User-Agent": USER_AGENT})
     try:
@@ -101,8 +102,15 @@ def resolve(map_name: str) -> Dict[str, Any]:
         raise MapProvisionError(f"could not reach BAR's map service: {exc}") from exc
 
     # The service answers a list of matches, or (2026-11) a single object.
-    entry = payload[0] if isinstance(payload, list) and payload else payload
-    if not isinstance(entry, dict) or not entry.get("filename"):
+    matches = payload if isinstance(payload, list) else [payload]
+    matches = [m for m in matches if isinstance(m, dict) and m.get("filename")]
+    pinned = [m for m in matches if not archive or str(m["filename"]).casefold() == archive.casefold()]
+    if matches and not pinned:
+        raise MapProvisionError(
+            f"BAR's map service answered {', '.join(str(m['filename']) for m in matches)} for {map_name!r}, "
+            f"but the campaign needs exactly {archive}")
+    entry = pinned[0] if pinned else None
+    if entry is None:
         raise MapProvisionError(
             f"BAR's map service does not know a map named {map_name!r}. "
             "Check the mapName in data/map_pool/seven_maps.json.")
@@ -127,10 +135,13 @@ def other_versions(maps_dir: Path, archive: Optional[str]) -> List[str]:
 
 
 def _pinned_note(maps_dir: Path, archive: Optional[str]) -> str:
+    """The end of a failure message: the file the campaign needs and where it goes."""
+    if not archive:
+        return ""
     others = other_versions(maps_dir, archive)
     if not others:
-        return ""
-    return (f" (BAR has {', '.join(others)}, but the campaign needs exactly {archive}: "
+        return f" (the campaign needs {archive} in {maps_dir})"
+    return (f" (BAR has {', '.join(others)}, but the campaign needs exactly {archive} in {maps_dir}: "
             f"another version of the map does not count)")
 
 
@@ -148,7 +159,8 @@ def pr_downloader(bar_root: Path) -> Optional[Path]:
 
 def _engine_fetch(map_name: str, bar_root: Path, archive: Optional[str], quiet: bool) -> Optional[Path]:
     """Let BAR's pr-downloader fetch the map into <bar_root>/maps, as BAR's launcher does. Returns the
-    archive on disk, or None when there is no pr-downloader or it did not produce the map."""
+    archive on disk, or None when there is no pr-downloader or it did not produce the map. When the
+    pinned `archive` is known, no other file counts: BAR has fetched another version before."""
     exe = pr_downloader(bar_root)
     if exe is None:
         return None
@@ -161,8 +173,8 @@ def _engine_fetch(map_name: str, bar_root: Path, archive: Optional[str], quiet: 
                        cwd=str(exe.parent), capture_output=True, text=True, timeout=1800)
     except Exception:  # noqa: BLE001 - None tells the caller it did not work
         return None
-    if archive and (maps_dir / archive).exists():
-        return maps_dir / archive
+    if archive:
+        return maps_dir / archive if (maps_dir / archive).exists() else None
     new = [p for p in maps_dir.glob("*.sd7") if p.name not in before] if maps_dir.is_dir() else []
     return new[0] if new else None
 
@@ -324,7 +336,7 @@ def ensure(map_name: str, bar_root: Path, workspace: Optional[Path] = None,
     if progress:
         progress.start()
     try:
-        entry = resolve(map_name)
+        entry = resolve(map_name, known)
     except MapProvisionError as exc:
         # The service is down, blocked or changed: BAR's own downloader may still get it.
         got = None if dry_run else _engine_fetch(map_name, bar_root, known, quiet)
@@ -338,7 +350,7 @@ def ensure(map_name: str, bar_root: Path, workspace: Optional[Path] = None,
         if note:
             raise MapProvisionError(str(exc) + note) from exc
         raise
-    filename = str(entry["filename"])
+    filename = known or str(entry["filename"])   # the pool's spelling: every presence check uses it
     dest = maps_dir / filename
     size = int(entry.get("size") or 0)
     md5 = str(entry.get("md5") or "")

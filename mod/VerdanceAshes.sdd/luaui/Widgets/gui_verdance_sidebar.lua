@@ -32,48 +32,157 @@ local W = 272
 local TOP_GAP = 98          -- under BAR's resource bar + the Tnb bar
 local lastPoll = -999
 
--- On raptor ground BAR's raptor panel (luaui/widgets/gui_raptorstatspanel.lua) sits in this same
--- corner: 300 x 210 scaled by 0.75 + vsx*vsy/1e7, centred at 0.94 vsx, 0.89 vsy. The rail starts
--- below it there (2026-11-09 HUD review: the two overlapped on the Rock Jungle). Nil elsewhere.
-local raptorGame = nil
-local function raptorPanelBottom()
-  if raptorGame == nil then
-    raptorGame = false
+-- On raptor ground BAR's raptor panel (luaui/widgets/gui_raptorstatspanel.lua) starts in this same
+-- corner (2026-11-09 HUD review: the two overlapped on the Rock Jungle). Luke, 2026-11-13: "The
+-- raptor bar should get moved slightly over to the side." The panel is draggable, so the rail drags
+-- it left through its own MousePress/MouseMove/MouseRelease and keeps its place at the top.
+-- The one rule: the rail takes the corner only when there is no panel, or the panel has been found
+-- clear of it. Otherwise (not looked yet, not taking input, the drag did not stick) the rail stands
+-- left of the panel, at full height. It looks again every second, paused or not, and starts over
+-- when the view changes size or the panel is made anew.
+-- BAR keeps the panel's position to itself, so the hit test is a press released where it landed.
+local PANEL_NAME, PANEL_FILE = "Raptor Stats Panel", "gui_raptorstatspanel.lua"
+local MAX_NUDGES = 3        -- per panel and view size: a panel that keeps coming back keeps the corner
+local raptor = { game = nil, wait = 1, panel = nil, view = nil, clear = false, edge = nil, nudges = 0, said = nil }
+
+local function raptorGame()
+  if raptor.game == nil then
+    raptor.game = false
     for _, t in ipairs((Spring.GetTeamList and Spring.GetTeamList()) or {}) do
       local ai = Spring.GetTeamLuaAI and Spring.GetTeamLuaAI(t)
-      if ai and tostring(ai):find("Raptor") then raptorGame = true break end
+      if ai and tostring(ai):find("Raptor") then raptor.game = true break end
     end
   end
-  if not raptorGame then return nil end
-  local s = 0.75 + (vsx * vsy) / 10000000
-  -- BAR places it with min(): at 1080p its bottom is vsy - 300, not 0.89 vsy - h/2 (2026-11-13).
-  return math.min(vsy * 0.89 - (210 * s) / 2, vsy - 300)
+  return raptor.game
 end
 
--- Luke, 2026-11-13: "The raptor bar should get moved slightly over to the side." The panel is
--- draggable; once it takes input (BAR enables it after frame 1) the rail drags it left, clear of
--- the rail, through its own MousePress/MouseMove/MouseRelease. The rail then keeps its place at
--- the top. If the panel can't be found or grabbed, the rail starts below it as before.
-local raptorNudged, raptorTries = false, 0
-local function nudgeRaptorPanel()
-  if raptorNudged or raptorTries >= 20 or not raptorPanelBottom() then return end
-  raptorTries = raptorTries + 1
-  local wh = widgetHandler
-  local rp = wh and wh.FindWidget and wh:FindWidget("Raptor Stats Panel")
-  if not rp or not rp.MousePress or not rp.MouseMove then return end
+-- 300 x 210, scaled by 0.75 + vsx*vsy/1e7
+local function panelSize()
   local s = 0.75 + (vsx * vsy) / 10000000
-  local pw, ph = 300 * s, 210 * s
-  local x1 = math.min(vsx * 0.94 - pw / 2, vsx - 320)
-  local y1 = math.min(vsy * 0.89 - ph / 2, vsy - 300)
-  local dx = math.floor((vsx - 10 - W - 16 - pw) - x1)
-  if dx >= 0 then raptorNudged = true return end
-  local px, py = x1 + 12, y1 + 12
+  return 300 * s, 210 * s
+end
+
+-- The panel by BAR's name for it, else by its file (should the title differ). Returns the widget
+-- (nil: there is none), and whether the handler let us look at all.
+local function findPanel()
+  local wh = widgetHandler
+  if not wh or not (wh.FindWidget or wh.widgets) then return nil, false end
+  local rp = wh.FindWidget and wh:FindWidget(PANEL_NAME)
+  if rp then return rp, true end
+  for _, w in ipairs(wh.widgets or {}) do
+    if w.whInfo and w.whInfo.basename == PANEL_FILE then return w, true end
+  end
+  return nil, true
+end
+
+local function panelAt(rp, x, y)
+  if not rp.MousePress then return false end
+  local ok, grabbed = pcall(rp.MousePress, rp, x, y, 1)
+  if not ok or not grabbed then return false end
+  if rp.MouseRelease then pcall(rp.MouseRelease, rp, x, y, 1) end
+  return true
+end
+
+-- A point of the panel between x = lo and x = hi: a grid finer than the panel, both ends included.
+local function seekPanel(rp, lo, hi)
+  local pw, ph = panelSize()
+  local nx, ny = math.ceil((hi - lo) / (pw * 0.9)), math.ceil(vsy / (ph * 0.9))
+  for i = 0, nx do
+    local x = lo + (hi - lo) * i / nx
+    for j = 0, ny do
+      local y = 1 + (vsy - 2) * j / ny
+      if panelAt(rp, x, y) then return x, y end
+    end
+  end
+end
+
+-- the rail's corner, and a few pixels of air beside it
+local function overRail(rp) return seekPanel(rp, vsx - W - 18, vsx - 11) end
+
+-- the left edge of a panel known to cover (x, y)
+local function panelLeftEdge(rp, x, y)
+  local lo, hi = x - panelSize(), x
+  for _ = 1, 10 do
+    local mid = (lo + hi) / 2
+    if panelAt(rp, mid, y) then hi = mid else lo = mid end
+  end
+  return hi
+end
+
+-- Drag the panel, held at (px, py) and with its left edge at `edge`, until all of it is left of
+-- the rail. Returns the drag when the panel took it (it answers where the held point went).
+local function dragPanel(rp, px, py, edge)
+  local dx = math.floor(vsx - 10 - W - 16 - panelSize() - edge)
+  if dx >= 0 or not rp.MouseMove then return end
   local ok, grabbed = pcall(rp.MousePress, rp, px, py, 1)
-  if not ok or not grabbed then return end   -- not taking input yet: try again next poll
+  if not ok or not grabbed then return end
   pcall(rp.MouseMove, rp, px + dx, py, dx, 0, 1)
   if rp.MouseRelease then pcall(rp.MouseRelease, rp, px + dx, py, 1) end
-  raptorNudged = true
-  Spring.Echo("VA_UI_RAPTOR_PANEL moved left " .. tostring(-dx) .. "px, clear of the rail")
+  if panelAt(rp, px + dx, py) then return dx end
+end
+
+-- Whether the panel and view are the ones last looked at; if not, forget what was found.
+local function sameGround(rp)
+  local view = vsx .. "x" .. vsy
+  if rp == raptor.panel and view == raptor.view then return true end
+  raptor.panel, raptor.view, raptor.clear, raptor.edge, raptor.nudges, raptor.said = rp, view, false, nil, 0, nil
+  return false
+end
+
+-- one line each time the answer changes
+local function raptorSay(state, line)
+  if raptor.said ~= state then
+    raptor.said = state
+    Spring.Echo("VA_UI_RAPTOR_PANEL " .. line)
+  end
+end
+
+local function checkRaptorPanel()
+  if not raptorGame() then return end
+  -- the player has the button down, maybe on the panel: leave it be
+  if Spring.GetMouseState then
+    local _, _, held = Spring.GetMouseState()
+    if held then return end
+  end
+  local rp, looked = findPanel()
+  sameGround(rp)
+  if not rp then
+    if looked then raptorSay("none", "not found; the rail stays at the top") end
+    return
+  end
+  local px, py = overRail(rp)
+  if px then
+    local edge = panelLeftEdge(rp, px, py)
+    if raptor.nudges < MAX_NUDGES then
+      local dx = dragPanel(rp, px, py, edge)
+      if dx and not overRail(rp) then
+        raptor.nudges = raptor.nudges + 1
+        raptor.clear, raptor.edge, raptor.said = true, nil, "moved"
+        Spring.Echo("VA_UI_RAPTOR_PANEL moved left " .. tostring(-dx) .. "px, clear of the rail")
+        return
+      end
+    end
+    -- measured again: a drag that fell short may have moved it
+    px, py = overRail(rp)
+    raptor.clear, raptor.edge = false, px and panelLeftEdge(rp, px, py) or edge
+  elseif not raptor.clear then
+    -- nothing under the rail: clear only if the panel answers somewhere else
+    raptor.clear, raptor.edge = seekPanel(rp, 1, vsx - 1) ~= nil, nil
+  end
+  if not raptor.clear then raptorSay("aside", "fallback: not clear of the rail; the rail stands left of it") end
+end
+
+-- Where the rail's right edge goes: the corner, or left of the panel (left of where BAR puts it,
+-- and of where it was last felt, whichever is further left).
+local function railRight()
+  local corner = vsx - 10
+  if not raptorGame() then return corner end
+  local rp, looked = findPanel()
+  if looked and not rp then return corner end
+  if sameGround(rp) and raptor.clear then return corner end
+  local x1 = math.min(vsx * 0.94 - panelSize() / 2, vsx - 320)
+  if raptor.edge then x1 = math.min(x1, raptor.edge) end
+  return math.max(W + 10, math.floor(x1 - 16))
 end
 
 local M = {}                -- the mission seed: title, objective, kind, requiredFrames, roster, kings
@@ -93,7 +202,7 @@ end
 local route = { stage = nil, from = nil, to = nil, painted = nil }
 local lastClick = { t = 0, id = nil }
 
-local function say(speaker, text, seconds, accent) if WG and WG.vaVoice then WG.vaVoice.say(speaker, text, seconds, accent) end end
+local function say(speaker, text, seconds, accent, ambient, tag, boxed) if WG and WG.vaVoice then WG.vaVoice.say(speaker, text, seconds, accent, ambient, tag, boxed) end end
 local playUi = Hud.sound
 local function over() return S.sortieOver or Hud.over() end
 
@@ -512,10 +621,28 @@ local function refreshRoute()
   if WG then WG.vaRoute = { stage = route.stage, from = route.from, to = route.to } end
 end
 
+-- What the outlines mean (issue #34): once a sortie, when ground other than the pad is first
+-- outlined, a boxed Ketha prompt says it is safe to extract. It asks the board for the very zones
+-- it outlines (groundOutlineIds, read off va_lift_zones: the exfil gadget's safeZone). The pad has
+-- its own ring, so the pad alone says nothing. Not before the drop begins: the card owns the screen.
+local liftCued = false
+local function liftZoneCue()
+  if liftCued or not Hud.begun() or over() or Hud.modal() then return end
+  local b = Hud.board()
+  if not b or not (WG and WG.vaVoice) then return end
+  local _, outlined = b:groundOutlineIds()
+  if #outlined == 0 then return end
+  liftCued = true
+  say("Ketha", "Outlined ground is safe to extract. Everything of yours there that can move lifts, same as the pad.",
+      9, Ash and Ash.COL and Ash.COL.steam, false, "lift_zone_cue", true)
+  Spring.Echo("VA_UI_LIFT_ZONE_CUE zones=" .. table.concat(outlined, ","))
+end
+
 local function refresh()
   poll()
   buildRail()
   refreshRoute()
+  liftZoneCue()
 end
 
 -- ---------------------------------------------------------------- events: what the rail says aloud
@@ -523,12 +650,24 @@ end
 -- once a match, when the required work is done and extraction is the next move. A recorded Ketha
 -- line plays from EXTRACT_VO when the file ships; until then BAR's beep6 is the placeholder sound,
 -- and the line goes up as a boxed prompt in the voice stack.
+-- The slot is sounds/va/ in the mutator (its README): dropping the file in is the whole hookup.
 local EXTRACT_VO = "sounds/va/ketha_extract.ogg"   -- placeholder path: no recording ships yet
 local extractCued = false
+-- True only when the line started. The engine is asked only for a file that is there and begins
+-- like an Ogg (a missing or 0-byte one never gets that far), and only its `true` counts as played.
+local function playExtractLine()
+  local ok, played = pcall(function()
+    if not VFS.FileExists(EXTRACT_VO) then return false end
+    local data = VFS.LoadFile(EXTRACT_VO)
+    if type(data) ~= "string" or data:sub(1, 4) ~= "OggS" then return false end
+    return Spring.PlaySoundFile(EXTRACT_VO, 1.0, "ui")
+  end)
+  return ok and played == true
+end
 local function extractCue(text)
   if extractCued then return end
   extractCued = true
-  local played = Spring.PlaySoundFile and Spring.PlaySoundFile(EXTRACT_VO, 1.0, "ui")
+  local played = playExtractLine()
   if not played then playUi("beep6", 1.0) end
   if WG and WG.vaVoice then
     WG.vaVoice.say("Ketha", text, 9, Ash and Ash.COL and Ash.COL.steam, false, "extract_cue", true)
@@ -623,13 +762,22 @@ function widget:Shutdown()
   if WG then WG.vaRoute = nil; WG.vaHeroes = nil; WG.vaRail = nil end
 end
 
-function widget:ViewResize(x, y) vsx, vsy = x, y end
+-- the panel may move on a resize too, maybe after us: forget what was found, look again in a second
+function widget:ViewResize(x, y) vsx, vsy, raptor.view, raptor.wait = x, y, nil, 0 end
+
+-- Update, not GameFrame: the view can change, and the panel load, while the field is paused.
+function widget:Update(dt)
+  raptor.wait = raptor.wait + (dt or 0)
+  if raptor.wait >= 1 then
+    raptor.wait = 0
+    checkRaptorPanel()
+  end
+end
 
 local lastSaid = nil
 function widget:GameFrame(frame)
   if frame - lastPoll < 30 then return end
   lastPoll = frame
-  if frame > 30 then nudgeRaptorPanel() end
   refresh()
   -- the rail's sentence, once a minute when it changed: a headless run reads what a player would
   if frame % 1800 < 30 and R.sentence ~= lastSaid and Hud.begun() then
@@ -878,11 +1026,9 @@ function widget:DrawScreen()
   pcall(glReset)   -- named functions throughout: the rail draws every frame and makes no closures
   UI.n = 0
   if S.sortieOver or Hud.modal() then return end
-  local right = vsx - 10
+  local right = railRight()
   local left = right - W
   local top = vsy - TOP_GAP
-  local rb = (not raptorNudged) and raptorPanelBottom()
-  if rb then top = math.min(top, rb - 14) end
   local x, inner = left + 12, right - 12
   -- the panel's height is last frame's content height (content changes slowly); when it changed,
   -- redraw the panel at the new size and the content once more
@@ -895,5 +1041,8 @@ function widget:DrawScreen()
     y = blocks(top, x, inner)
   end
   UI.lastBottom = y
+  local box = R.box or {}   -- where the rail stands, published with it (WG.vaRail.box)
+  box[1], box[2], box[3], box[4] = left, y - 10, right, top + 10
+  R.box = box
   gl.Color(1, 1, 1, 1)
 end

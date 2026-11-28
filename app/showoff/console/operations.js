@@ -6,7 +6,7 @@ import { defaultMarks, snapGroundRoute, isLegalLanding, padLegality, padExposed,
 import { rentedIds, renderShop, recomputeShopAvailability, renderCompany, buildCompanyEntries, crewCoreIds, droppingPackIds, sealedDeployAces, livingCoreIds, heroIsDeployable, heroAway, heroWhereLabel, companyOwnedBand, showCompanyIntro, hideCompanyIntro } from "./company.js";
 import { renderBadges } from "./shell.js";
 import { hideCoach } from "./system.js";
-import { renderReserve, reserveBring, resetReserveBring } from "./reserve.js";
+import { renderReserve, resetReserveBring, chosenBring, reserveTabStatus } from "./reserve.js";
 import { buildTalkQueue, renderTalks, talksLeft } from "./flow.js";
 
 /* ---- plan ------------------------------------------------------------------- */
@@ -315,11 +315,7 @@ function paintTabStatus() {
   put("talks", left > 0 ? `${left} to answer` : "done");
   if (state.plan && soloCommand(state.plan.mapId)) put("party", "the commander alone");
   else put("party", `${livingCoreIds().length + droppingPackIds().length} going`);
-  const cap = Number((state.hub.reserve || {}).liftCap) || 0;
-  const units = (state.hub.reserve || {}).units || [];
-  const bring = reserveBring();
-  const used = Object.entries(bring || {}).reduce((s, [d, n]) => s + (Number((units.find(u => u.unitDef === d) || {}).value) || 0) * n, 0);
-  put("reserve", cap > 0 ? `dropping ${Math.round(used).toLocaleString()} of ${cap.toLocaleString()}` : "mercenaries and gear");
+  put("reserve", reserveTabStatus());
 }
 
 export function paintDropButton() {
@@ -450,7 +446,7 @@ async function dropCompany() {
   setWarm("dropping");
   try {
     const solo = soloCommand((state.plan || {}).mapId);
-    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {} } : { crewBand: droppingPackIds(), reserveBring: { ...reserveBring() } });
+    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {} } : { crewBand: droppingPackIds(), reserveBring: chosenBring() });
     if (!(data && data.ok)) {
       const err = (data && data.error) || "The drop did not go through.";
       toast(err, "err");
@@ -536,7 +532,7 @@ function preparePlan() {
   const solo = soloCommand(plan.mapId);
   plan.crewBand = solo ? [] : droppingPackIds();
   plan.deployAces = solo ? [] : sealedDeployAces();
-  plan.reserveBring = solo ? {} : { ...reserveBring() };
+  plan.reserveBring = solo ? {} : chosenBring();
   plan.commerceDeploy = { tenebrium: commerce().tenebrium, kit: commerce().deployKit || [] };
   return plan;
 }
