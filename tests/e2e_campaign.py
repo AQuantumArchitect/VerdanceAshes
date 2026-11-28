@@ -96,6 +96,8 @@ def main() -> int:
           and (st_sealed.get("company") or {}).get("core") == ["ketha"], json.dumps(st_sealed.get("company"))[:200])
     hub = k.rebuild_hub(skip_apply=True)
     hs = json.loads(hs_path.read_text(encoding="utf-8-sig"))
+    check("a freshly sealed company's drop limit is 1000", (hs.get("reserve") or {}).get("liftCap") == 1000,
+          json.dumps(hs.get("reserve"))[:200])
     plan = {"schemaVersion": "verdance-deploy-plan/1.0", "mapId": map_id, "deployAces": [a["id"] for a in (hs.get("aces") or []) if a.get("deployable")][:2],
             "marks": {"deployZoneId": pad, "captureZoneIds": [target], "secondaryCaptureZoneIds": []}}
     dep = k.commit_deploy(plan, launch=False) if "launch" in k.commit_deploy.__code__.co_varnames else k.commit_deploy(plan)
@@ -198,9 +200,9 @@ def main() -> int:
     hs2 = json.loads(hs_path.read_text(encoding="utf-8-sig"))
     lr = hs2.get("lastResult") or {}
     rsv = hs2.get("reserve") or {}
-    # the drop limit starts at nothing and grows 1k with every sortie played, whatever the verdict
+    # the drop limit starts at 1k and grows 1k with every sortie played, whatever the verdict
     check("hub shows the reserve and the drop limit",
-          int(rsv.get("missionsPlayed") or 0) >= 1 and rsv.get("liftCap") == 1000 * int(rsv.get("missionsPlayed") or 0)
+          rsv.get("missionsPlayed") == 1 and rsv.get("liftCap") == 2000
           and any(u.get("unitDef") == "corthud" for u in rsv.get("units") or []),
           json.dumps({k: rsv.get(k) for k in ("liftCap", "missionsPlayed", "perMission", "base")}))
     check("hub lastResult has the manifest and a verdict word", isinstance(lr.get("manifest"), dict) and bool(lr.get("verdict")))
