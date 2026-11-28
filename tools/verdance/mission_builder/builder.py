@@ -290,6 +290,9 @@ FIXED_PS1_FAULTS = {
                          "started it, so every BARbarian on the field stood idle (Koom, 2026-11-13).",
     "random_start_points": "StartPosType 1 dropped each team's engine commander on one of the map's own start "
                            "points in random order, not on its seat: an AI's commander in the company's pad.",
+    "enemy_anchor_on_pad": "A job aimed at the company's own pad (or a presence job whose nearest standing zone "
+                           "was the pad) anchored the enemy there: its camp or living-shell seat, and the Null "
+                           "Mercs foothold (zero deploy-to-enemy axis), started in the pad.",
     # not fixed, moot: "rock_jungle_grace" (the visit-tier raptor pace always sets the grace now)
 }
 
@@ -299,6 +302,9 @@ FIXED_PS1_FAULTS = {
 # matches nothing: the engine logs "unknown skirmish AI" and the team plays with no AI at all.
 NATIVE_AI_VERSIONS = {"barb": "stable"}
 LUA_AI_VERSION = "<not-versioned>"
+
+# An enemy anchor this close to the company's pad (normalised map units) is in the pad.
+PAD_FOOTPRINT = 0.1
 
 
 def ai_version(short_name: Any) -> str:
@@ -502,6 +508,9 @@ def _build(ws: Path, intent: Dict[str, Any], state: Any, *, intent_path: str, st
                 enemy_center = best
             log(fmt("Presence: nothing stands in {0}; the job is to establish presence there (was {1}).",
                     target_zone_id, presence_from))
+    if not ps1_faults and math.dist(enemy_center, deploy_center) < PAD_FOOTPRINT:
+        enemy_center = _anchor_off_pad(zone_map, _standing_pocket_zones(ws, state, map_id), deploy_center,
+                                       enemy_center, log)
     presence_kind = iin(objective_kind, ("seize_lane", "gate_control", "hold_plateau"))
     fortify_kind = iin(objective_kind, ("fortify_zone", "home_founding"))
     env = g(intent, "environment")
@@ -1501,6 +1510,25 @@ def _standing_pocket_zones(ws: Path, state: Any, map_id: str) -> Optional[CIDict
         if zid and zid not in scarred and S(g(pk, "pocketId")) not in dead:
             zones[zid] = True
     return zones
+
+
+def _anchor_off_pad(zone_map: Any, standing: Optional[CIDict], pad: List[float], old: List[float],
+                    log: Log) -> List[float]:
+    """Where the enemy anchors when the job points into the company's pad (FIXED_PS1_FAULTS
+    ["enemy_anchor_on_pad"]): the zone nearest the old anchor that is clear of the pad, a standing one
+    if any is. The job's target does not move; only the seats hung off the anchor do."""
+    from verdance.world.theaters import PAD_CLEARANCE
+    clear = []
+    for z in arr(g(zone_map, "zones")):
+        c = zone_center(z, None)
+        if T(c) and math.dist(c, pad) >= PAD_CLEARANCE:
+            clear.append((S(g(z, "zoneId")), c))
+    lived_in = [(zid, c) for zid, c in clear if standing is not None and zid in standing]
+    if not clear:
+        return old
+    zid, best = min(lived_in or clear, key=lambda row: math.dist(row[1], old))
+    log(fmt("Enemy anchor was in the company's pad; moved off it to {0}.", zid))
+    return best
 
 
 def _hero_temper(state: Any, drop: List[str], ws: Path, log: Log) -> Dict[str, Dict[str, float]]:

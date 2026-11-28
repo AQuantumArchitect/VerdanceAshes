@@ -157,6 +157,7 @@ details.advanced summary { color:var(--steam); }
   border-color:var(--edge); padding:.55rem 1.1rem; font-size:var(--fs-md);
 }
 .btn-primary:hover:not(:disabled) { filter:brightness(1.12); }
+.btn-primary[aria-busy="true"] { cursor:wait; }
 .btn-primary.dropping { opacity:.85; cursor:wait; background:color-mix(in srgb, var(--edge) 35%, transparent); }
 .btn-buy { color:var(--tnb); border-color:color-mix(in srgb, var(--tnb) 40%, transparent); margin-top:.3rem; }
 .btn-buy:hover:not(:disabled) { background:color-mix(in srgb, var(--tnb) 10%, transparent); }

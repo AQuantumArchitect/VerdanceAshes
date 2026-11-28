@@ -28,8 +28,8 @@ downloads them from the same place it always does.
    - It auto-detects your BAR install: the standard installer
      (`%LOCALAPPDATA%\Programs\Beyond-All-Reason\data`), Program Files, then
      Steam libraries. If it cannot find one it **asks you for the path** to the
-     `data` folder (the one containing `engine\` and `games\`) and remembers it
-     in `verdance_config.json`.
+     `data` folder (the one containing `engine\`; a stock install has no `games\`
+     yet, and SETUP makes it) and remembers it in `verdance_config.json`.
    - It needs an engine: if BAR has never been launched there is no
      `engine\*\spring.exe` yet. Launch BAR once, then run SETUP again.
    - It copies `VerdanceAshes.sdd` into BAR's `data\games\` folder, set to depend
@@ -67,7 +67,7 @@ field units carry forward; a new enemy camp reseeds at the new target.
 ## Troubleshooting
 
 - **"Could not locate a Beyond All Reason data directory"** -- re-run SETUP.bat and
-  enter the `data` folder that contains `engine\` and `games\` when it asks. You can
+  enter the `data` folder that contains `engine\` when it asks. You can
   also edit `barDataRoot` in `verdance_config.json` by hand; it is authoritative.
 - **"No engine with spring.exe found"** -- BAR is installed but has never run.
   Launch BAR once so it installs an engine, then run SETUP.bat again.
@@ -88,6 +88,10 @@ field units carry forward; a new enemy camp reseeds at the new target.
   `runtime\python\python.exe -m verdance.world.map_provisioner --check-all`
   from the game folder with `set PYTHONPATH=tools` first (or just run SETUP.bat again).
   As a last resort, join any BAR lobby on that map once and let the client pull it.
+- **"BAR has ..., but the campaign needs exactly ..."** -- BAR has another version of
+  a campaign map (e.g. Greenest Fields 1.3.1; the campaign uses 1.3). It does not
+  count, and a lobby may fetch the newer one. The message names the file the campaign
+  needs and the folder it goes in; run SETUP.bat again once you are online.
 - **Mission ends but nothing advances** -- check the kernel's status page
   (`http://127.0.0.1:8770/api/status`) and BAR's `data\infolog.txt` for
   `VA_RESULT_JSON` lines. Then export a feedback bundle (below).

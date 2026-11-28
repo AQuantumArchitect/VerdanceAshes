@@ -1,7 +1,7 @@
 -- va_active.lua's quiet echo, run under plain Lua with a stub engine (tests/test_quiet_echo.py).
 -- VA_ lines go to Spring.Log at L_DEPRECATED (BAR's chat drops that priority; the infolog keeps it);
 -- everything else still echoes; va_echo=1 and a plain BAR game leave Spring.Echo alone.
-local PATH = "mod/VerdanceAshes.sdd/LuaRules/Configs/va_active.lua"
+local PATH = "mod/VerdanceAshes.sdd/luarules/configs/va_active.lua"
 
 local function fresh(opts)
   local echoed, logged = {}, {}

@@ -353,34 +353,139 @@ step("tnb chip draws beside the metal bar", function()
 end)
 -- Playtest 2026-11-13 (#17): "The raptor bar should get moved slightly over to the side." On raptor
 -- ground the rail drags BAR's Raptor Stats Panel (a stand-in with BAR's placement and drag code) left,
--- clear of the rail, and keeps its own place at the top.
-step("raptor panel is moved clear of the rail (#17)", function()
-  local vx, vy = 1920, 1080
-  local s = 0.75 + vx * vy / 1e7
-  local pw, ph = 300 * s, 210 * s
+-- clear of the rail, and keeps its own place at the top. Where it can't (#35), the rail stands aside.
+local function raptorPanel(vx, vy)
   local panel = { enabled = true, moving = false }
-  local function updatePos(x, y) panel.x1 = math.min(vx * 0.94 - pw / 2, x); panel.y1 = math.min(vy * 0.89 - ph / 2, y) end
-  updatePos(vx - 320, vy - 300)
-  function panel:MousePress(x, y) if self.enabled and x > self.x1 and x < self.x1 + pw and y > self.y1 and y < self.y1 + ph then self.moving = true; return true end end
+  local function updatePos(x, y) panel.x1 = math.min(vx * 0.94 - panel.w / 2, x); panel.y1 = math.min(vy * 0.89 - panel.h / 2, y) end
+  function panel.place(w, h) vx, vy = w, h; local s = 0.75 + w * h / 1e7; panel.w, panel.h = 300 * s, 210 * s; updatePos(w - 320, h - 300) end
+  panel.place(vx, vy)
+  function panel:MousePress(x, y) if self.enabled and x > self.x1 and x < self.x1 + self.w and y > self.y1 and y < self.y1 + self.h then self.moving = true; return true end return false end
   function panel:MouseMove(x, y, dx, dy) if self.enabled and self.moving then updatePos(self.x1 + dx, self.y1 + dy) end end
-  function panel:MouseRelease() self.moving = nil end
-  local before = panel.x1
-  local railLeft = vx - 10 - 272
-  assert(before + pw > railLeft, "the stand-in starts overlapping the rail, as in the playtest")
-  local saved = { Spring.GetTeamList, Spring.GetTeamLuaAI, widgetHandler.FindWidget }
+  function panel:MouseRelease() self.moving = false end
+  return panel
+end
+
+-- A fresh rail on raptor ground at a view size; body(rail, view, tick, draw, log) runs with the stubs in.
+local function onRaptorGround(vx, vy, find, body)
+  local view = { vx, vy }
+  local teams, luaAI, geometry, echo = Spring.GetTeamList, Spring.GetTeamLuaAI, Spring.GetViewGeometry, Spring.Echo
+  local findWidget, modal = widgetHandler.FindWidget, WG.vaExfilModal
+  local terminal = RULES.va_terminal
+  local log = {}
   Spring.GetTeamList = function() return { 0, 1 } end
   Spring.GetTeamLuaAI = function(t) return t == 1 and "RaptorsAI" or "" end
-  widgetHandler.FindWidget = function(_, name) if name == "Raptor Stats Panel" then return panel end end
-  local path
-  for _, n in ipairs(WIDGET_PATHS) do if n:find("gui_verdance_sidebar.lua", 1, true) then path = n end end
-  local rail = LOADW(path, "sidebar_raptor")
-  rail:Initialize()
-  rail:GameFrame(60)
-  Spring.GetTeamList, Spring.GetTeamLuaAI, widgetHandler.FindWidget = saved[1], saved[2], saved[3]
-  assert(panel.x1 < before, "panel not moved: " .. tostring(panel.x1))
-  assert(panel.x1 + pw <= railLeft - 8, "panel still under the rail: right edge " .. tostring(panel.x1 + pw) .. " rail " .. railLeft)
-  assert(not panel.moving, "the drag was released")
-  if rail.Shutdown then rail:Shutdown() end
+  Spring.GetViewGeometry = function() return view[1], view[2] end
+  Spring.Echo = function(m) if tostring(m):find("VA_UI_RAPTOR_PANEL", 1, true) then log[#log + 1] = tostring(m) end echo(m) end
+  widgetHandler.FindWidget = find
+  WG.vaExfilModal, RULES.va_terminal = false, 0
+  local ok, err = pcall(function()
+    local path
+    for _, n in ipairs(WIDGET_PATHS) do if n:find("gui_verdance_sidebar.lua", 1, true) then path = n end end
+    local rail = LOADW(path, "sidebar_raptor")
+    rail:Initialize()
+    rail:GameFrame(60)
+    local function tick(n) for _ = 1, n or 1 do rail:Update(1) end end
+    local function draw() rail:DrawScreen(); local b = assert(WG.vaRail.box, "rail not drawn"); return { x1 = b[1], y1 = b[2], x2 = b[3], y2 = b[4] } end
+    body(rail, view, tick, draw, log)
+    rail:Shutdown()
+  end)
+  Spring.GetTeamList, Spring.GetTeamLuaAI, Spring.GetViewGeometry, Spring.Echo = teams, luaAI, geometry, echo
+  widgetHandler.FindWidget, WG.vaExfilModal, RULES.va_terminal = findWidget, modal, terminal
+  if not ok then error(err, 0) end
+end
+
+local function apart(panel, box, what)
+  local hit = panel.x1 < box.x2 and panel.x1 + panel.w > box.x1 and panel.y1 < box.y2 and panel.y1 + panel.h > box.y1
+  assert(not hit, what .. ": panel " .. panel.x1 .. ".." .. (panel.x1 + panel.w) .. " under rail " .. box.x1 .. ".." .. box.x2)
+end
+local function atTop(box, vx, vy, what) assert(box.x2 == vx - 10 and box.x1 == vx - 282 and box.y2 == vy - 88, what .. ": rail not in its corner: " .. box.x1 .. ".." .. box.x2 .. " top " .. box.y2) end
+local function aside(box, vx, vy, what) assert(box.x2 < vx - 10 and box.x1 >= 0 and box.y2 == vy - 88, what .. ": rail not aside at full height: " .. box.x1 .. ".." .. box.x2 .. " top " .. box.y2) end
+local function logged(log, part) local n = 0; for _, m in ipairs(log) do if m:find(part, 1, true) then n = n + 1 end end return n end
+local function named(panel) return function(_, name) if name == "Raptor Stats Panel" then return panel end end end
+local VIEWS = { { 1920, 1080 }, { 1280, 720 }, { 2560, 1440 }, { 1024, 768 } }
+
+step("raptor panel is moved clear of the rail (#17)", function()
+  for _, v in ipairs(VIEWS) do
+    local vx, vy = v[1], v[2]
+    local what = vx .. "x" .. vy
+    local panel = raptorPanel(vx, vy)
+    local before = panel.x1
+    assert(before + panel.w > vx - 282, what .. ": the stand-in starts overlapping the rail, as in the playtest")
+    if vy == 720 then assert(panel.y1 == vy - 300, "the short view is one where vsy - 300 wins") end
+    onRaptorGround(vx, vy, named(panel), function(_, _, tick, draw, log)
+      apart(panel, draw(), what .. " before the first look")
+      tick(3)
+      assert(panel.x1 < before, what .. ": panel not moved: " .. tostring(panel.x1))
+      assert(panel.x1 + panel.w <= vx - 290, what .. ": panel still under the rail: right edge " .. tostring(panel.x1 + panel.w))
+      assert(not panel.moving, "the drag was released")
+      local box = draw(); atTop(box, vx, vy, what); apart(panel, box, what)
+      assert(logged(log, "moved left") == 1, what .. ": one nudge logged, not " .. logged(log, "moved left"))
+    end)
+  end
+end)
+step("no raptor panel: the rail stays at the top (#35)", function()
+  for _, v in ipairs(VIEWS) do
+    onRaptorGround(v[1], v[2], function() end, function(_, _, tick, draw, log)
+      atTop(draw(), v[1], v[2], "before the first look"); tick(3); atTop(draw(), v[1], v[2], "after")
+      assert(logged(log, "not found") == 1, "said once")
+    end)
+  end
+end)
+step("the raptor panel arrives late, is made anew, or the view changes (#35)", function()
+  local panel
+  onRaptorGround(1920, 1080, function() return panel end, function(rail, view, tick, draw, log)
+    local function check(what, vx, vy)
+      apart(panel, draw(), what .. ", before a look")
+      tick()
+      local box = draw(); atTop(box, vx, vy, what); apart(panel, box, what)
+    end
+    tick(2); atTop(draw(), 1920, 1080, "not loaded yet")
+    panel = raptorPanel(1920, 1080); check("loads late", 1920, 1080)
+    panel = raptorPanel(1920, 1080); check("made anew in BAR's spot", 1920, 1080)
+    view[1], view[2] = 1280, 720; panel.place(1280, 720); rail:ViewResize(1280, 720); check("resized", 1280, 720)
+    panel.place(1280, 720); tick()   -- same widget, same view, put back: caught at the next look
+    local box = draw(); atTop(box, 1280, 720, "put back"); apart(panel, box, "put back")
+    assert(logged(log, "moved left") == 4, "each nudge logged: " .. logged(log, "moved left"))
+  end)
+end)
+step("a raptor panel that will not move: the rail stands aside (#35)", function()
+  for _, v in ipairs(VIEWS) do
+    local vx, vy = v[1], v[2]
+    local deaf = raptorPanel(vx, vy); deaf.enabled = false                 -- takes no input
+    local stuck = raptorPanel(vx, vy); stuck.MouseMove = function() end    -- grabs, never moves
+    local off = raptorPanel(vx, vy); off.x1 = off.x1 - 60; off.MouseMove = function() end   -- stuck off BAR's spot
+    for name, panel in pairs({ deaf = deaf, stuck = stuck, off = off }) do
+      local what = vx .. "x" .. vy .. " " .. name
+      local x1 = panel.x1
+      onRaptorGround(vx, vy, named(panel), function(_, _, tick, draw, log)
+        tick(6)
+        local box = draw(); aside(box, vx, vy, what); apart(panel, box, what)
+        assert(panel.x1 == x1 and not panel.moving, what .. ": panel disturbed")
+        assert(logged(log, "fallback") == 1 and logged(log, "moved left") == 0, what .. ": one fallback line")
+      end)
+    end
+  end
+end)
+step("a raptor panel that keeps coming back is not fought for ever (#35)", function()
+  local panel = raptorPanel(1920, 1080)
+  onRaptorGround(1920, 1080, named(panel), function(_, _, tick, draw, log)
+    for _ = 1, 6 do tick(); panel.place(1920, 1080) end
+    assert(logged(log, "moved left") == 3 and logged(log, "fallback") == 1, "nudges " .. logged(log, "moved left"))
+    local box = draw(); aside(box, 1920, 1080, "coming back"); apart(panel, box, "coming back")
+  end)
+end)
+step("the raptor panel is found by its file, and left alone under a held mouse button (#35)", function()
+  local panel = raptorPanel(1920, 1080); panel.whInfo = { basename = "gui_raptorstatspanel.lua" }
+  local x1 = panel.x1
+  widgetHandler.widgets = { panel }
+  Spring.GetMouseState = function() return 0, 0, true end
+  local ok, err = pcall(onRaptorGround, 1920, 1080, function() end, function(_, _, tick, draw)
+    tick(2); assert(panel.x1 == x1, "moved while the button was down"); apart(panel, draw(), "button down")
+    Spring.GetMouseState = nil
+    tick(); local box = draw(); atTop(box, 1920, 1080, "by file"); apart(panel, box, "by file")
+  end)
+  widgetHandler.widgets, Spring.GetMouseState = nil, nil
+  if not ok then error(err, 0) end
 end)
 step("every Verdance widget that registers globals asks for the real handler", function()
   for _, n in ipairs(WIDGET_PATHS) do
