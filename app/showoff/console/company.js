@@ -313,16 +313,25 @@ function renderCompanyIntro() {
       ? `Ready: you are <b>${crewHeroName(state.crewYou)}</b>, with ${state.crewBand.concat(coreIds).map(crewHeroName).join(", ")}`
       : (needYou ? "Click a card below to choose who you are" : `Pick <b>${cap - picks.length}</b> more`);
   }
-  if (sealBtn) {
-    sealBtn.disabled = picks.length !== cap || needYou;
-    sealBtn.textContent = picks.length === cap ? "Confirm company" : `Confirm (${picks.length} of ${cap})`;
-  }
+  paintSealButton(sealBtn);
+}
+
+/* One painter for Confirm company: a re-render while the seal is in flight must not re-arm it. */
+function paintSealButton(sealBtn) {
+  if (!sealBtn) return;
+  const cap = crewSeatCap(), n = formationPicks().length;
+  sealBtn.disabled = state.sealBusy || n !== cap || !state.crewYou;
+  sealBtn.textContent = state.sealBusy ? "Sealing company…" : (n === cap ? "Confirm company" : `Confirm (${n} of ${cap})`);
+  sealBtn.setAttribute("aria-busy", String(state.sealBusy));
 }
 
 export async function sealCompany() {
+  if (state.sealBusy) return; // silent: the button already says it is sealing
   if (companySealed()) return toast("Company already sealed", "ok");
   if (!state.crewYou || formationPicks().length !== crewSeatCap()) return toast("Choose who you are, then " + (crewSeatCap() - 1) + " others", "err");
   if (!state.hostLive) return toast("Start PLAY.bat and keep its window open to seal the company", "err");
+  state.sealBusy = true;
+  paintSealButton($("btn-seal-company-intro"));
   try {
     toast("Sealing company…");
     const { ok, data: j } = await api.sealCompany(formationPicks());
@@ -342,6 +351,9 @@ export async function sealCompany() {
     showCoach(false); // after first seal, show the how-to coach once
   } catch (e) {
     toast("Seal failed: " + e.message, "err");
+  } finally {
+    state.sealBusy = false;
+    paintSealButton($("btn-seal-company-intro"));
   }
 }
 

@@ -19,6 +19,7 @@ export const state = {
   crewBand: [], // preamble companions; after seal = who drops (at-base = owned − this)
   crewYou: null, // preamble: the first pick, the hero the player is
   buyBusy: false,
+  sealBusy: false,
   warm: { phase: "idle", locked: false, timer: null, poll: null, startedAt: 0 },
   selectedZoneId: null, // last marked / clicked theater zone (recruit tease)
   padNote: null, // {mapId,text} — why the last Pad click was refused (shown in #marks-sum)
