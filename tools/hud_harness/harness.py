@@ -228,6 +228,31 @@ step("every zone we control is outlined on the ground (#14)", function()
   RULES.va_lift_zones = nil
   assert(outlines() == "", "nothing held but the pad: no outlines")
 end)
+-- Issue #34: the outlines say what they mean. Once a sortie, the first time ground besides the pad
+-- is outlined, a boxed Ketha prompt says it is safe to extract; the pad alone says nothing.
+step("outlined ground is said to be safe to extract, once (#34)", function()
+  local said, echoed = {}, {}
+  local realSay, realEcho = WG.vaVoice.say, Spring.Echo
+  WG.vaVoice.say = function(who, text, sec, acc, amb, tag, boxed)
+    if tag == "lift_zone_cue" then said[#said + 1] = { who = who, text = text, ambient = amb, boxed = boxed } end
+    return realSay(who, text, sec, acc, amb, tag, boxed)
+  end
+  Spring.Echo = function(s, ...) if tostring(s):find("^VA_UI_LIFT_ZONE_CUE") then echoed[#echoed + 1] = s end; return realEcho(s, ...) end
+  local function scan(list) RULES.va_lift_zones = list; mm:Update(); FRAME = FRAME + 60; sb:GameFrame(FRAME) end
+  scan(nil)
+  scan(WG.vaBoard.padId .. ",NOT_A_ZONE")
+  assert(#said == 0, "fired with only the pad outlined")
+  WG.vaSortieBegan = false; scan("TRJ_NW_MUSTER")
+  assert(#said == 0, "fired before the drop began")
+  WG.vaSortieBegan = true; scan("TRJ_SE_MUSTER," .. WG.vaBoard.padId .. ",NOT_A_ZONE,TRJ_NW_MUSTER")
+  scan(nil); scan("TRJ_NW_MUSTER")
+  WG.vaVoice.say, Spring.Echo = realSay, realEcho
+  assert(#said == 1, "once a sortie, not " .. #said)
+  assert(said[1].who == "Ketha" and said[1].boxed and not said[1].ambient, "a boxed Ketha prompt that is never dropped")
+  assert(said[1].text:find("Outlined ground is safe to extract", 1, true), said[1].text)
+  assert(echoed[1] == "VA_UI_LIFT_ZONE_CUE zones=TRJ_NW_MUSTER,TRJ_SE_MUSTER", "cued off the outlined zones: " .. tostring(echoed[1]))
+  RULES.va_lift_zones = nil; mm:Update()
+end)
 step("voice draw", function() WG.vaVoice.say("Ketha", "Test line", 5); vo:DrawScreen() end)
 step("hero tags", function() ht:GameFrame(30); ht:DrawScreenEffects() end)
 -- hero card click: find rect
