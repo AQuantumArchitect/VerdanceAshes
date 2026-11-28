@@ -8,6 +8,7 @@ pass/fail counts. Exit code 0 means everything that ran passed.
 
     python3 tests/run_tests.py                 # whole suite
     python3 tests/run_tests.py belief kernel   # only files whose name contains a word
+    python3 tests/run_tests.py --deselect test_hero_temper   # skip a file or test by name
     UMWELT_SRC=/path/to/umwelt/src python3 tests/run_tests.py   # with the belief field present
 """
 from __future__ import annotations
@@ -68,9 +69,32 @@ def _bootstrap_fresh_tree() -> None:
     print("fresh tree: wrote the save SETUP would (state/campaign_state.json, mission 1)")
 
 
+def _parse_argv(argv: list[str]) -> tuple[list[str], bool, list[str]]:
+    """Positional name filters, -v, and repeatable --deselect NAME (file stem or test name)."""
+    words: list[str] = []
+    deselects: list[str] = []
+    verbose = False
+    i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "-v":
+            verbose = True
+        elif a == "--deselect":
+            if i + 1 >= len(argv):
+                raise SystemExit("tests/run_tests.py: --deselect needs a file or test name")
+            deselects.append(argv[i + 1])
+            i += 2
+            continue
+        elif a.startswith("-"):
+            raise SystemExit(f"tests/run_tests.py: unknown option {a}")
+        else:
+            words.append(a)
+        i += 1
+    return words, verbose, deselects
+
+
 def main(argv: list[str]) -> int:
-    words = [a for a in argv if not a.startswith("-")]
-    verbose = "-v" in argv
+    words, verbose, deselects = _parse_argv(argv)
     for p in (str(TOOLS), str(ROOT)):
         if p not in sys.path:
             sys.path.insert(0, p)
@@ -89,6 +113,15 @@ def main(argv: list[str]) -> int:
     passed = failed = skipped = 0
     failures: list[tuple[str, str]] = []
     skips: list[str] = []
+    if deselects:
+        kept: list[Path] = []
+        for f in files:
+            if f.stem in deselects or f.name in deselects:
+                skipped += 1
+                skips.append(f"{f.name}: deselected")
+            else:
+                kept.append(f)
+        files = kept
     for path in files:
         try:
             mod = _load(path)
@@ -106,7 +139,13 @@ def main(argv: list[str]) -> int:
         loader = unittest.TestLoader()
         for name, obj in vars(mod).items():
             if inspect.isclass(obj) and issubclass(obj, unittest.TestCase) and obj is not unittest.TestCase:
-                suite.addTests(loader.loadTestsFromTestCase(obj))
+                for case in loader.loadTestsFromTestCase(obj):
+                    test_name = case.id().split(".")[-1]
+                    if test_name in deselects:
+                        skipped += 1
+                        skips.append(f"{path.name}::{test_name}: deselected")
+                    else:
+                        suite.addTest(case)
         if suite.countTestCases():
             stream = io.StringIO()
             res = unittest.TextTestRunner(stream=stream, verbosity=2 if verbose else 1).run(suite)
@@ -127,6 +166,10 @@ def main(argv: list[str]) -> int:
                 continue
             if getattr(obj, "__module__", None) != mod.__name__:
                 continue  # imported from elsewhere
+            if name in deselects:
+                skipped += 1
+                skips.append(f"{path.name}::{name}: deselected")
+                continue
             if not _runnable(obj):
                 skipped += 1
                 skips.append(f"{path.name}::{name}: needs a fixture")
