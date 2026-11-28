@@ -1,5 +1,7 @@
-# Local CI: what .github/workflows/ci.yml does, on this PC, with the real Umwelt pin.
-# GitHub Actions minutes are scarce, so this is the gate before every push to master.
+# Local CI: the ship gate, on this PC, with the real Umwelt pin.
+# Linux hub tests also run on the self-hosted box runner; the Windows ship dry run
+# in GitHub Actions stays workflow_dispatch only. This script remains the gate
+# before every push to master.
 #   scripts\test\ci.bat              hub tests + ship dry run
 #   scripts\test\ci.bat -TestsOnly   hub tests only
 # Needs export\venv and export\cache\umwelt (scripts\test\autopilot.bat makes both the first time).

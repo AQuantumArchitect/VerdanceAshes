@@ -1,27 +1,55 @@
 name: CI
-# Manual only: Actions minutes are scarce. CI runs locally on the dev PC before every push
-# (scripts\test\ci.bat: the hub tests with the real Umwelt pin, then this same ship dry run).
+# Local `scripts\test\ci.bat` remains the ship gate (hub tests with the real
+# Umwelt pin, then the ship dry run). Linux checks on the self-hosted box
+# runner are a free convenience check and do not replace that. The Windows
+# ship dry run stays workflow_dispatch only so it does not spend GitHub-hosted
+# minutes.
 on:
+  push:
+    branches: [master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   hub-tests:
-    runs-on: windows-latest
+    # Box self-hosted runner (labels self-hosted, box). Avoid ubuntu-latest so
+    # CI does not consume billed GitHub-hosted minutes.
+    runs-on: [self-hosted, box]
     timeout-minutes: 30
+    # Untrusted fork PRs must not run on the self-hosted runner.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
+      # Use the box system Python in a fresh venv (same isolation pattern as
+      # semantica4 box CI). Skip actions/setup-python so a missing toolcache or
+      # hosted download cannot fail the job.
+      - name: Isolate Python for this job
+        run: |
+          env_dir="$(mktemp -d "$RUNNER_TEMP/va-ci-python.XXXXXX")"
+          python3 -m venv "$env_dir"
+          echo "$env_dir/bin" >> "$GITHUB_PATH"
       - name: Hub tests
-        run: python tests/run_tests.py
+        run: |
+          # Known pre-existing failures on Linux, also fail on master:
+          # - test_hero_temper: needs Umwelt (private; not cloned on the box runner)
+          # - test_quiet_echo: Linux path case, being fixed in #26
+          # Deselect in CI only; local ci.bat still runs the full suite.
+          python tests/run_tests.py --deselect test_hero_temper --deselect test_quiet_echo
 
   ship-dry-run:
     runs-on: windows-latest
     timeout-minutes: 30
+    if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
