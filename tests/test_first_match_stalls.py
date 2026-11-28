@@ -8,6 +8,7 @@ Three places a new player stalled, from the stock-BAR rehearsal and a walk throu
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +40,56 @@ def test_to_win_says_what_the_game_checks():
     assert kept["required"].startswith("Be the last commander standing")
     no_zone = operation_summary({"effect": {"objectiveArchetype": "eco_raid"}})
     assert no_zone["required"].startswith("Destroy the required raid targets")
+
+
+def _words(text):
+    """Plain words on one line: tags and bold marks dropped, wrapping undone."""
+    return " ".join(re.sub(r"<[^>]+>|\*\*", "", text).split())
+
+
+def _read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+def _coach():
+    html = _read("app/showoff/index.html")
+    return _words(html[html.index('<div class="sheet-card coach-card">'):html.index('id="coach-skip"')])
+
+
+def _shipped(name):
+    """A doc where it sits in the workspace (docs/release/) or in a built zip (docs/)."""
+    path = ROOT / "docs" / "release" / name
+    return _words((path if path.is_file() else ROOT / "docs" / name).read_text(encoding="utf-8"))
+
+
+def test_new_player_text_follows_the_current_first_match():
+    """Issue #36: the coach kept the old target wording, and the shipped docs kept older buttons."""
+    texts = {"coach": _coach()}
+    for name in ("START_HERE.txt", "INSTALL.md", "PLAYTESTING.md", "README.md"):
+        texts[name] = _shipped(name)
+    for where, text in texts.items():
+        for stale in ("decoy's", "decoy farms", "southeast plateau", "koom", "destroy the required raid targets",
+                      "mark the target", "choose a green", "ready the drop", "lock drop", "briefing table"):
+            assert stale not in text.lower(), (where, stale)
+        for button in ("Choose this job", "Camp talks", "Who goes", "What comes", "Drop when ready"):
+            assert button in text, (where, button)
+
+
+def test_the_named_buttons_are_the_hubs():
+    html = _read("app/showoff/index.html")
+    ops = _read("app/showoff/console/operations.js")
+    assert 'id="btn-deploy">Choose this job<' in html and 'id="btn-seal-company-intro">Confirm company<' in html
+    for tab in ("Camp talks", "Who goes", "What comes"):
+        assert f"<b>{tab}</b><span>" in html
+    assert 'phase === "ready" ? "Drop"' in ops and ': "Drop when ready";' in ops
+
+
+def test_new_player_text_covers_extract_and_the_drop_screen():
+    for text in (_coach(), _shipped("START_HERE.txt")):
+        assert "Northwest Bastion" in text and "press EXTRACT" in text and "the cue says" in text
+        assert "outlined ground is safe to extract" in text.lower()
+        assert "no builder is boarding" in text
+        assert "capped at 1,000 metal" in text or "capped at 1000 metal" in text
 
 
 def test_a_failed_mod_sync_says_why():

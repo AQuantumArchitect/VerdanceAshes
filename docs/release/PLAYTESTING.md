@@ -12,13 +12,13 @@ RESET.bat   start over
 ```
 
 1. **First light** — read the welcome card (**How this works** reopens it anytime).
-2. **Choose a sortie** — green cards in the center. Stay on home ground first.
-3. **Briefing table** — green = objective, blue = landing. Defaults are usually fine.
+2. **Pick a job** — the first one comes with its target and pad already marked.
+3. **Choose this job** — the field loads in Beyond All Reason behind the hub. The
+   first load of a new map downloads it first; the hub shows the progress.
    The minimap paints what the company **believes** about each zone, not the truth.
-4. **Launch, then Drop** — Launch loads the field in Beyond All Reason behind the hub
-   while you pick who goes; Drop sends them in and brings BAR to the front. The first
-   Launch on a new map downloads it first; the hub shows the progress.
-5. **Play** — briefing (Space to dismiss), clear the objective, extract if prompted.
+4. **Camp talks, Who goes, What comes** — then **Drop** (**Drop when ready** while
+   the field loads). It sends the company in and brings BAR to the front.
+5. **Play** — briefing (Space to dismiss), clear the objective, extract when cued.
    After a win, **1 / 2 / 3** can take the next pocket on the same map.
 6. **Bring it home** — bridge usually auto-applies. Fallback: **After the fight — bring it home**.
 7. Hire mercs, talk to Ketha, rest, or take the next drop.

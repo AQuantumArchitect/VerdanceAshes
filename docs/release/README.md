@@ -19,9 +19,10 @@ One path, from the folder you unzipped (or cloned):
    mission 1.
 3. Run **`PLAY.bat`** every session and leave the window open.
 4. On the war map:
-   - choose a green **sortie**
-   - confirm the objective on the briefing table (defaults are fine)
-   - **Launch** (the field loads behind the hub), pick who goes, then **Drop**
+   - pick a job (the first one has its target and pad already marked)
+   - **Choose this job** (the field loads behind the hub)
+   - go through **Camp talks**, **Who goes** and **What comes**, then **Drop**
+     (**Drop when ready** while the field loads)
 5. Play the BAR mission (briefing → objective → extract).
 6. The kernel's BAR bridge brings the result home automatically.
    If the map does not move: **After the fight — bring it home**.

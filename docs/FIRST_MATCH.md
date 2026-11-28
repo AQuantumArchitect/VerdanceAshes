@@ -10,6 +10,10 @@ Greenest Fields), and where they stall. Written 2026-11-02 for issue #4, from tw
   rapid game, as beyondallreason.info installs it. The company was played by BARb (hard_aggressive),
   so its choices are a bot's, but every number the HUD showed is in the log.
 
+The hub button names below are the ones seen on 2026-11-02. The sortie flow of 2026-11-03/04
+replaced **Ready the drop** with **Choose this job**, and **Lock drop** with **Drop** (**Drop when
+ready** while the field loads).
+
 Times in the match are game time from frame 0. **Stall** marks a place a player waits, guesses or
 gives up. **Fixed** names the change on branch `claude/issue-4`.
 

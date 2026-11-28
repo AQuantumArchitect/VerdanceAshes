@@ -49,9 +49,9 @@ downloads them from the same place it always does.
 opened in your browser) and leaves it running -- leave the window open:
 
 ```
-planet -> field -> sortie -> Ready the drop (BAR loads behind the hub)
-       -> confirm the party -> confirm the reserve -> mercenaries -> Lock drop
-       -> the company lands when the field is ready -> unpause in BAR -> play
+job -> Choose this job (BAR loads behind the hub)
+       -> Camp talks -> Who goes -> What comes (reserve, mercenaries)
+       -> Drop (Drop when ready while the field loads) -> unpause in BAR -> play
    |-- the kernel's BAR bridge brings the result home automatically
    +-- back on the war map: hire mercs, rest, talk, or take the next drop
 ```
