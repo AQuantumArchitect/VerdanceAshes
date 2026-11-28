@@ -632,12 +632,24 @@ end
 -- once a match, when the required work is done and extraction is the next move. A recorded Ketha
 -- line plays from EXTRACT_VO when the file ships; until then BAR's beep6 is the placeholder sound,
 -- and the line goes up as a boxed prompt in the voice stack.
+-- The slot is sounds/va/ in the mutator (its README): dropping the file in is the whole hookup.
 local EXTRACT_VO = "sounds/va/ketha_extract.ogg"   -- placeholder path: no recording ships yet
 local extractCued = false
+-- True only when the line started. The engine is asked only for a file that is there and begins
+-- like an Ogg (a missing or 0-byte one never gets that far), and only its `true` counts as played.
+local function playExtractLine()
+  local ok, played = pcall(function()
+    if not VFS.FileExists(EXTRACT_VO) then return false end
+    local data = VFS.LoadFile(EXTRACT_VO)
+    if type(data) ~= "string" or data:sub(1, 4) ~= "OggS" then return false end
+    return Spring.PlaySoundFile(EXTRACT_VO, 1.0, "ui")
+  end)
+  return ok and played == true
+end
 local function extractCue(text)
   if extractCued then return end
   extractCued = true
-  local played = Spring.PlaySoundFile and Spring.PlaySoundFile(EXTRACT_VO, 1.0, "ui")
+  local played = playExtractLine()
   if not played then playUi("beep6", 1.0) end
   if WG and WG.vaVoice then
     WG.vaVoice.say("Ketha", text, 9, Ash and Ash.COL and Ash.COL.steam, false, "extract_cue", true)

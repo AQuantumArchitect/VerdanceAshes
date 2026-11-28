@@ -313,19 +313,67 @@ end)
 -- Playtest 2026-11-13 (#19): "we need some sort of like voice line telling us to extract". Once the
 -- required work is done the rail cues extraction once: the recorded line when it ships, BAR's beep6
 -- as the placeholder until then, and a boxed Ketha prompt.
+-- The recorded line's slot (#27). The harness decides what is in it, whatever the repo holds.
+local VO = "sounds/va/ketha_extract.ogg"
+-- A stand-in, not audio and not a recorded line: only the Ogg page magic. The engine is a stub here.
+local VO_FIXTURE = "OggS" .. string.rep("\0", 24)
+-- Fire the cue twice with `file` in the slot (nil = no file) and the engine answering `answer` for
+-- it (a function may raise). BAR's own sounds always play.
+local function cueRun(file, answer, fire)
+  local r = { tried = {}, beeps = 0, said = {}, logs = {} }
+  local real = { VFS.FileExists, VFS.LoadFile, Spring.PlaySoundFile, Spring.Echo, WG.vaVoice.say }
+  VFS.FileExists = function(p) if p == VO then return file ~= nil end; return real[1](p) end
+  VFS.LoadFile = function(p) if p == VO then return file end; return real[2](p) end
+  Spring.PlaySoundFile = function(f)
+    f = tostring(f); r.tried[#r.tried + 1] = f
+    if f == VO then if type(answer) == "function" then return answer() end; return answer end
+    if f:find("beep6", 1, true) then r.beeps = r.beeps + 1 end
+    return true
+  end
+  Spring.Echo = function(s) if tostring(s):find("VA_UI_EXTRACT_CUE", 1, true) then r.logs[#r.logs + 1] = s end end
+  WG.vaVoice.say = function(who, text, sec, acc, amb, tag, boxed) r.said[#r.said + 1] = { who = who, text = text, tag = tag, boxed = boxed }; return real[5](who, text, sec, acc, amb, tag, boxed) end
+  local ok, err = pcall(function() fire(); fire() end)
+  VFS.FileExists, VFS.LoadFile, Spring.PlaySoundFile, Spring.Echo, WG.vaVoice.say = table.unpack(real, 1, 5)
+  assert(ok, err)
+  local p = r.said[1]
+  assert(#r.said == 1 and p.who == "Ketha" and p.text:find("EXTRACT", 1, true) and p.boxed, "one boxed Ketha prompt, not " .. #r.said)
+  assert(#r.logs == 1, "one cue log, not " .. #r.logs)
+  return r
+end
+local function placeholder(r, what)
+  assert(r.beeps == 1, what .. ": beep6 once, not " .. r.beeps)
+  assert(r.logs[1] == "VA_UI_EXTRACT_CUE vo=placeholder:beep6", what .. ": " .. r.logs[1])
+end
 step("extraction cue: a sound and a Ketha prompt, once (#19)", function()
-  local played, said = {}, {}
-  local realPlay, realSay = Spring.PlaySoundFile, WG.vaVoice.say
-  Spring.PlaySoundFile = function(f) played[#played + 1] = tostring(f); return not tostring(f):find("ketha_extract", 1, true) end
-  WG.vaVoice.say = function(who, text, sec, acc, amb, tag, boxed) said[#said + 1] = { who = who, text = text, tag = tag, boxed = boxed }; return realSay(who, text, sec, acc, amb, tag, boxed) end
-  GLOBALS.VerdanceMissionEvent("all_objectives_complete", "x")
-  GLOBALS.VerdanceMissionEvent("all_objectives_complete", "x")
-  Spring.PlaySoundFile, WG.vaVoice.say = realPlay, realSay
-  assert(played[1] and played[1]:find("ketha_extract", 1, true), "tries the recorded line first: " .. tostring(played[1]))
-  local beep = false
-  for _, f in ipairs(played) do if f:find("beep6", 1, true) then beep = true end end
-  assert(beep, "falls back to BAR's beep6: " .. table.concat(played, ","))
-  assert(#said == 1 and said[1].who == "Ketha" and said[1].text:find("EXTRACT", 1, true) and said[1].boxed, "one boxed Ketha prompt, not " .. #said)
+  local r = cueRun(nil, false, function() GLOBALS.VerdanceMissionEvent("all_objectives_complete", "x") end)
+  placeholder(r, "no recording")
+  for _, f in ipairs(r.tried) do assert(f ~= VO, "a missing file is not handed to the engine") end
+end)
+step("extraction cue: each slot state plays one sound (#27)", function()
+  local path
+  for _, n in ipairs(WIDGET_PATHS) do if n:find("gui_verdance_sidebar.lua", 1, true) then path = n end end
+  local saved = WG.vaExtractCue
+  -- the cue is once per widget load, so each case loads its own rail
+  local function case(file, answer)
+    LOADW(path, "sidebar_cue")
+    return cueRun(file, answer, function() WG.vaExtractCue() end)
+  end
+  local r = case(VO_FIXTURE, true)
+  assert(#r.tried == 1 and r.tried[1] == VO, "the recorded line alone: " .. table.concat(r.tried, ","))
+  assert(r.beeps == 0, "no beep6 over the recorded line")
+  assert(r.logs[1] == "VA_UI_EXTRACT_CUE vo=" .. VO, r.logs[1])
+  for what, answer in pairs({ ["play false"] = false, ["play 0"] = 0, ["play error"] = function() error("bad ogg") end, ["play nothing"] = function() end }) do
+    r = case(VO_FIXTURE, answer)
+    assert(r.tried[1] == VO, what .. ": tries the recorded line first: " .. tostring(r.tried[1]))
+    placeholder(r, what)
+  end
+  for what, file in pairs({ ["0-byte file"] = "", ["not an ogg"] = "placeholder" }) do
+    r = case(file, true)
+    placeholder(r, what)
+    for _, f in ipairs(r.tried) do assert(f ~= VO, what .. " is not handed to the engine") end
+  end
+  placeholder(case(nil, true), "missing file")
+  WG.vaExtractCue = saved
 end)
 step("sortie over", function() RULES.va_terminal = 1; RULES.va_status = "extracted"; ex:Update(); ex:DrawScreen(); GLOBALS.VerdanceMissionEvent("sortie_over", "extracted"); sb:DrawScreen(); mm:DrawWorld() end)
 step("mission events", function() RULES.va_terminal = 0; GLOBALS.VerdanceMissionEvent("objective_complete", "x"); GLOBALS.VerdanceHeroEvent("down", "grath", "Grath", 0, 1, 2); GLOBALS.VerdanceBeat("bark", "Ketha", "ambient line", 5); GLOBALS.VerdanceBeat("wave_warning", 1, 2, 3, "north"); GLOBALS.VerdanceVetRank(101, "green", "hardened", 1, 2, 3, "m"); vo:DrawScreen() end)
