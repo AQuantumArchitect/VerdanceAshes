@@ -109,7 +109,7 @@ class DropScreen(unittest.TestCase):
         for hub, cap, tab in zip((first, hub_payload(state)), ("1000", "2000"), ("1,000", "2,000")):
             s = screens([hub])[0]
             shows_no_zero_limit(s)
-            self.assertIn(f"drop limit <b>{cap}</b>", s["html"])
+            self.assertIn(f"drop limit <b>{tab}</b>", s["html"])
             self.assertIn('class="rv-meter"', s["html"])
             self.assertIn("Nothing in reserve yet", s["html"])
             self.assertEqual(s["tab"].replace(" ", " "), f"drop limit {tab}")
@@ -120,7 +120,7 @@ class DropScreen(unittest.TestCase):
         hub = hub_payload(state)
         s = screens([hub])[0]
         shows_no_zero_limit(s)
-        self.assertIn("</b> of 1000", s["html"])
+        self.assertIn("</b> of 1,000", s["html"])
         self.assertTrue(s["tab"].endswith(" of 1,000"), s["tab"])
         self.assertEqual(s["sent"], hub["reserve"]["suggested"])
 
@@ -149,7 +149,7 @@ class DropScreen(unittest.TestCase):
             self.assertFalse(s["sendsChoice"])
             self.assertNotIn("Nothing in reserve yet", s["html"])
         s = screens([{"reserve": unreadable}])[0]
-        self.assertIn("drop limit <b>1000</b>", s["html"])
+        self.assertIn("drop limit <b>1,000</b>", s["html"])
 
     def test_the_drop_sheet_takes_its_tab_line_and_its_choice_from_reserve_js(self):
         ops = (CONSOLE / "operations.js").read_text(encoding="utf-8")

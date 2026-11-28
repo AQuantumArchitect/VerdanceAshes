@@ -19,6 +19,7 @@ function dropLimit() {
 function reserveLoaded() { return Array.isArray(surface().units) && !surface().unreadable; }
 const row = (def) => (surface().units || []).find(u => u.unitDef === def) || {};
 const valueOf = (def) => row(def).value || 0;
+const metal = (v) => Math.round(Number(v) || 0).toLocaleString("en-US");
 export function bringValue(bring) {
   return Object.entries(bring || {}).reduce((s, [d, n]) => s + valueOf(d) * n, 0);
 }
@@ -34,8 +35,8 @@ export function chosenBring() { return reserveLoaded() ? { ...reserveBring() } :
 export function reserveTabStatus() {
   const cap = dropLimit();
   if (!cap) return "mercenaries and gear";
-  if (!reserveLoaded() || !surface().units.length) return `drop limit ${cap.toLocaleString()}`;
-  return `dropping ${Math.round(bringValue(reserveBring())).toLocaleString()} of ${cap.toLocaleString()}`;
+  if (!reserveLoaded() || !surface().units.length) return `drop limit ${metal(cap)}`;
+  return `dropping ${metal(bringValue(reserveBring()))} of ${metal(cap)}`;
 }
 
 function setCount(def, n) {
@@ -49,22 +50,27 @@ function setCount(def, n) {
   if (n) bring[def] = n; else delete bring[def];
 }
 
+// The limit's rule shows with or without a reserve: before anything is home, the player should
+// already know what they may bring and that it grows. The numbers are the kernel's.
+function limitRule(s) {
+  if (!s.base || !s.perMission) return "";
+  return `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">` +
+    `The drop limit starts at ${metal(s.base)} metal and grows by ${metal(s.perMission)} with every sortie you fight.</p>`;
+}
+
 export function renderReserve(locked) {
   const host = $("drop-reserve");
   if (!host) return;
   const s = surface();
   const cap = dropLimit();
   const meter = (used) => cap ? `<div class="rv-meter"><i style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></div>` : "";
-  const growth = Number(s.perMission) > 0
-    ? `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">The drop limit grows by ${Number(s.perMission).toLocaleString()} metal with every sortie you play.</p>`
-    : "";
   const padRule = `<p class="rv-rule">Only what stands on the pad at extract comes home. What you build and leave becomes a holding.</p>`;
   if (!reserveLoaded() || !s.units.length) {
     const why = reserveLoaded()
       ? "Nothing in reserve yet. What you build, raise or capture and get onto the pad comes home and waits here."
       : "The reserve did not load. Restart PLAY.bat to reload the hub.";
-    host.innerHTML = `<div class="drop-squad-kicker">The reserve${cap ? ` · drop limit <b>${cap}</b>` : ""}</div>` +
-      meter(0) + growth + `<p class="hint">${why}</p>` + padRule;
+    host.innerHTML = `<div class="drop-squad-kicker">The reserve${cap ? ` · drop limit <b>${metal(cap)}</b>` : ""}</div>` +
+      meter(0) + limitRule(s) + `<p class="hint">${why}</p>` + padRule;
     return;
   }
   const bring = reserveBring();
@@ -84,7 +90,7 @@ export function renderReserve(locked) {
     const canDrop = !locked && n > 0;
     return `<li class="rv-row${n ? " on" : ""}${""}">` +
       `<span class="rv-name">${esc(u.name)}${u.builder ? ` <i class="rv-tag">builder</i>` : ""}</span>` +
-      `<span class="rv-each">${Math.round(u.value)} each</span>` +
+      `<span class="rv-each">${metal(u.value)} each</span>` +
       `<span class="rv-step">` +
         `<button type="button" data-rv-minus="${esc(u.unitDef)}" aria-label="One fewer ${esc(u.name)}" ${canDrop ? "" : "disabled"}>−</button>` +
         `<b>${n}</b><small>of ${u.count}</small>` +
@@ -92,9 +98,9 @@ export function renderReserve(locked) {
       `</span></li>`;
   }).join("");
   host.innerHTML =
-    `<div class="drop-squad-kicker">The reserve · dropping <b>${Math.round(used)}</b>${cap ? ` of ${cap}` : ""}` +
+    `<div class="drop-squad-kicker">The reserve · dropping <b>${metal(used)}</b>${cap ? ` of ${metal(cap)}` : ""}` +
     (locked ? "" : ` <button type="button" class="btn-ghost rv-suggest" data-rv-suggest="1">Suggested</button>`) + `</div>` +
-    meter(used) + growth +
+    meter(used) + limitRule(s) +
     builderNote + `<ul class="rv-rows">${rows}</ul>` + padRule;
 }
 

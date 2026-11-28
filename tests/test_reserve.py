@@ -110,3 +110,15 @@ def test_builders_are_marked_and_suggested_first():
 def test_the_drop_screen_warns_when_no_builder_boards():
     js = (ROOT / "app" / "showoff" / "console" / "reserve.js").read_text(encoding="utf-8")
     assert "No builders boarding" in js and "u.builder" in js and "rv-tag" in js
+    assert 'class="rv-builders warn" role="alert"' in js
+
+
+def test_the_drop_screen_shows_the_limit_with_an_empty_reserve():
+    """Playtest 2026-11-13 (#20): the limit and its rule show before anything is in the reserve."""
+    surf = R.hub_surface({"history": [], "roster": {"reserve": {}}}, ROOT)
+    assert surf["units"] == [] and surf["liftCap"] == surf["base"] == surf["perMission"] == 1000
+    js = (ROOT / "app" / "showoff" / "console" / "reserve.js").read_text(encoding="utf-8")
+    empty = js.split("if (!reserveLoaded() || !s.units.length) {", 1)[1].split("return;", 1)[0]
+    assert "drop limit <b>${metal(cap)}</b>" in empty and "limitRule(s)" in empty
+    assert "The drop limit starts at ${metal(s.base)} metal and grows by ${metal(s.perMission)}" in js
+    assert js.count("limitRule(s)") == 3  # defined once, shown empty and filled
