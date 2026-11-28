@@ -202,7 +202,7 @@ end
 local route = { stage = nil, from = nil, to = nil, painted = nil }
 local lastClick = { t = 0, id = nil }
 
-local function say(speaker, text, seconds, accent) if WG and WG.vaVoice then WG.vaVoice.say(speaker, text, seconds, accent) end end
+local function say(speaker, text, seconds, accent, ambient, tag, boxed) if WG and WG.vaVoice then WG.vaVoice.say(speaker, text, seconds, accent, ambient, tag, boxed) end end
 local playUi = Hud.sound
 local function over() return S.sortieOver or Hud.over() end
 
@@ -621,10 +621,28 @@ local function refreshRoute()
   if WG then WG.vaRoute = { stage = route.stage, from = route.from, to = route.to } end
 end
 
+-- What the outlines mean (issue #34): once a sortie, when ground other than the pad is first
+-- outlined, a boxed Ketha prompt says it is safe to extract. It asks the board for the very zones
+-- it outlines (groundOutlineIds, read off va_lift_zones: the exfil gadget's safeZone). The pad has
+-- its own ring, so the pad alone says nothing. Not before the drop begins: the card owns the screen.
+local liftCued = false
+local function liftZoneCue()
+  if liftCued or not Hud.begun() or over() or Hud.modal() then return end
+  local b = Hud.board()
+  if not b or not (WG and WG.vaVoice) then return end
+  local _, outlined = b:groundOutlineIds()
+  if #outlined == 0 then return end
+  liftCued = true
+  say("Ketha", "Outlined ground is safe to extract. Everything of yours there that can move lifts, same as the pad.",
+      9, Ash and Ash.COL and Ash.COL.steam, false, "lift_zone_cue", true)
+  Spring.Echo("VA_UI_LIFT_ZONE_CUE zones=" .. table.concat(outlined, ","))
+end
+
 local function refresh()
   poll()
   buildRail()
   refreshRoute()
+  liftZoneCue()
 end
 
 -- ---------------------------------------------------------------- events: what the rail says aloud

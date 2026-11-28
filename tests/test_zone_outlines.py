@@ -5,7 +5,8 @@ have those zones show up for all zones that I control. so that way I know who's 
   so a zone is listed exactly when a unit of ours standing there lifts; taken mid-fight it joins within a
   scan, lost it leaves (run by tests/test_exfil_gadget.py).
 - tools/hud_harness/harness.py (here): the minimap widget outlines every listed zone on the ground but the
-  pad (which keeps its ring), and the outlines follow the list.
+  pad (which keeps its ring), and the outlines follow the list. The sidebar says once a sortie that
+  outlined ground is safe to extract, the first time ground besides the pad is outlined (issue #34).
 Skipped where liblua5.4 is not installed."""
 import os
 import subprocess
@@ -30,6 +31,14 @@ def test_every_zone_we_control_is_outlined_on_the_ground():
     out = r.stdout + r.stderr
     assert r.returncode == 0 and "HARNESS PASSED" in out, out[-3000:]
     assert "ok   every zone we control is outlined on the ground (#14)" in out, out[-3000:]
+    assert "ok   outlined ground is said to be safe to extract, once (#34)" in out, out[-3000:]
+
+
+def test_the_safe_to_extract_cue_reads_the_outline_list():
+    src = (ROOT / "mod" / "VerdanceAshes.sdd" / "luaui" / "Widgets" / "gui_verdance_sidebar.lua").read_text(encoding="utf-8")
+    body = src[src.index("local function liftZoneCue()"):src.index("local function refresh()")]
+    assert "groundOutlineIds()" in body, "the cue must ask the board for the zones it outlines, not keep a second list"
+    assert "safe to extract" in body
 
 
 def test_the_outline_list_is_the_extraction_rule():

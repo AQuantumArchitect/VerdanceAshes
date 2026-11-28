@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The outlines say what they mean** (#34). Once a sortie, the first time ground besides the pad is outlined, a boxed Ketha prompt says: "Outlined ground is safe to extract. Everything of yours there that can move lifts, same as the pad."
 - **The extract line has a slot** (#27). A recorded Ketha line named `ketha_extract.ogg` goes in the mod's `sounds/va/` folder, with no code change. Until then you still hear BAR's beep once, as you do if the file is empty, isn't an ogg or doesn't play. No recording ships yet.
 - **New-player text matches the current first match** (#36). The welcome card names the Northwest Bastion, not "Armada's decoy's farms". It and START_HERE follow today's buttons: Choose this job, then Camp talks, Who goes, What comes and Drop. They also cover the extract cue, outlined ground, the drop limit that starts at 1,000, and the no-builder warning. The other shipped docs follow the same buttons.
 - **The rail and BAR's raptor panel never share the corner** (#35). The rail keeps checking the panel (including if it loads late, is recreated, or the window is resized). If the panel can't be moved, the rail stands aside; if there is no panel, the rail stays in the top-right corner.
