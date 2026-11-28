@@ -2,7 +2,8 @@
 
 - #17 "The raptor bar should get moved slightly over to the side": the rail drags BAR's Raptor Stats
   Panel left, clear of itself (tools/hud_harness/harness.py, with a stand-in that uses BAR's own
-  placement and drag code).
+  placement and drag code). #35: at several view sizes the two never overlap; where the panel can't
+  be moved the rail stands left of it, and with no panel the rail keeps its corner.
 - #18 "the raptor turrets should not drop tenebrium ... I don't even think they should drop
   anything": raptors leave no Tenebrium shard and lay no eggs (tools/hud_harness/raptor_loot_test.lua).
 - #19 "we need some sort of like voice line telling us to extract": once the required work is done,
@@ -36,6 +37,11 @@ def test_raptor_panel_moves_and_extract_cue_plays():
     out = _harness()
     assert "HARNESS PASSED" in out, out[-3000:]
     for line in ("ok   raptor panel is moved clear of the rail (#17)",
+                 "ok   no raptor panel: the rail stays at the top (#35)",
+                 "ok   the raptor panel arrives late, is made anew, or the view changes (#35)",
+                 "ok   a raptor panel that will not move: the rail stands aside (#35)",
+                 "ok   a raptor panel that keeps coming back is not fought for ever (#35)",
+                 "ok   the raptor panel is found by its file, and left alone under a held mouse button (#35)",
                  "ok   extraction cue: a sound and a Ketha prompt, once (#19)",
                  "ok   extraction cue: each slot state plays one sound (#27)",
                  "ok   every Verdance widget that registers globals asks for the real handler"):
