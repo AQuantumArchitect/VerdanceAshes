@@ -18,7 +18,7 @@ gives up. **Fixed** names the change on branch `claude/issue-4`.
 | When | What the player sees | What they learn or feel | Stall |
 |---|---|---|---|
 | 0:00 | PLAY.bat opens the war map at 127.0.0.1:8770 with "Who are you?" over it: pick yourself and two more; Ketha always comes. | The company is people. Choosing feels good; **Recommend a team** works for anyone who doesn't want to read five cards. | — |
-| ~0:30 | **Confirm company**. The seal takes a few seconds and the modal stays up meanwhile. | — | Small: no busy state on the button, so a second click is tempting. Not fixed here. |
+| ~0:30 | **Confirm company**. The seal takes a few seconds and the modal stays up meanwhile. | — | Small: no busy state on the button, so a second click is tempting. Not fixed here. **Closed** later by issue #32: the button is disabled and reads "Sealing company…" until the seal succeeds or fails, and a second click is ignored. |
 | ~0:40 | Operations. The bottom rail shows five steps; four are already ticked (job, pad, target picked for mission 1). One button: **Ready the drop**. | Clear next action. | — |
 | ~0:40 | The job card: "break the Armada's decoy's farms **on the southeast plateau** ... Hold the plateau too and the road to Koom Valley opens." The map and the rail say **Take Northwest Bastion**. "To win: Destroy the required raid targets." | Three different goals on one screen. | **Stall 2.** The card was written before the target moved next door (2026-10-25), and "To win" named the contract (eco raid) instead of what the game checks (clear and hold). **Fixed:** the card names the Northwest Bastion; "To win" says what taking a zone means, with the numbers. |
 | ~1:00 | **Into the field**: party, reserve, mercenaries (recommended), then **Lock drop**. BAR starts loading behind the hub. | — | If the copy into BAR fails, the hub said only "mod sync failed". **Fixed:** it now says why (the installer's first error line). |
@@ -65,7 +65,6 @@ ends in overtime, which wakes the map. Nothing ends the sortie but the player.
   first lesson. The bot moved her, so a human may keep her back. Luke's call: whether Ketha's
   wreck should get a longer grace in mission 1, or whether the first column should sit further
   from the pad.
-- The seal button's missing busy state (above).
 - Overtime pacing after a completed objective: not reached in this run, so not judged.
 - A hands-on two-minute play on a stock install. The rehearsal is a bot. A human pass on the
   0.14.2 build is still wanted: does the player find the Bastion without reading, and does the
