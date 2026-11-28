@@ -177,3 +177,15 @@ def hub_surface(state: Dict[str, Any], workspace: Optional[Path] = None) -> Dict
             "buildersInReserve": sum(n for d, n in reserve.items() if is_builder_def(d)),
             "suggested": default_bring(reserve, cap, workspace),
             "perMission": round(DROP_PER_MISSION), "base": round(LIFT_BASE)}
+
+
+def unreadable_surface(state: Dict[str, Any]) -> Dict[str, Any]:
+    """For the hub when ``hub_surface`` fails (a bad row in the reserve or the cost table). The
+    drop limit still reads true, or its 1k start if even that fails, and never 0. ``unreadable``
+    keeps the hub from calling the reserve empty."""
+    try:
+        cap = lift_cap(state)
+    except Exception:  # noqa: BLE001
+        cap = LIFT_BASE
+    return {"units": [], "unreadable": True, "liftCap": round(cap), "suggested": {},
+            "perMission": round(DROP_PER_MISSION), "base": round(LIFT_BASE)}

@@ -4,10 +4,19 @@
 //
 // One row per unit type, with how many board and − / + (playtest, 2026-11-04: 22 identical kit
 // tiles read as noise).
+//
+// The drop limit is never below the kernel's starting 1k, so a missing, zero or junk liftCap means
+// "not loaded", and the screen then prints no limit (playtest, 2026-11-13: "it's giving me zero").
 import { state } from "./state.js";
 import { $, esc } from "./render.js";
 
-function surface() { return state.hub.reserve || { units: [], liftCap: 0, suggested: {} }; }
+function surface() { return state.hub.reserve || {}; }
+function dropLimit() {
+  const n = Number(surface().liftCap);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+// false: the hub sent no reserve, or the kernel could not read it. That is not an empty reserve.
+function reserveLoaded() { return Array.isArray(surface().units) && !surface().unreadable; }
 const row = (def) => (surface().units || []).find(u => u.unitDef === def) || {};
 const valueOf = (def) => row(def).value || 0;
 export function bringValue(bring) {
@@ -18,10 +27,20 @@ export function reserveBring() {
   if (!state.reserveBring) resetReserveBring();
   return state.reserveBring;
 }
+// What the drop and the deploy plan send. With no reserve loaded the player chose nothing, so send
+// no choice and the kernel boards its suggestion; an empty {} would board nothing.
+export function chosenBring() { return reserveLoaded() ? { ...reserveBring() } : undefined; }
+// The "What comes" tab's status line. An empty reserve shows the limit alone, with no "0 of".
+export function reserveTabStatus() {
+  const cap = dropLimit();
+  if (!cap) return "mercenaries and gear";
+  if (!reserveLoaded() || !surface().units.length) return `drop limit ${cap.toLocaleString()}`;
+  return `dropping ${Math.round(bringValue(reserveBring())).toLocaleString()} of ${cap.toLocaleString()}`;
+}
 
 function setCount(def, n) {
   const bring = reserveBring();
-  const cap = Number(surface().liftCap) || 0;
+  const cap = dropLimit() ?? Infinity;   // not loaded: the kernel still trims at the drop
   const have = row(def).count || 0;
   n = Math.max(0, Math.min(have, n));
   const others = bringValue(bring) - valueOf(def) * (bring[def] || 0);
@@ -34,25 +53,32 @@ export function renderReserve(locked) {
   const host = $("drop-reserve");
   if (!host) return;
   const s = surface();
+  const cap = dropLimit();
+  const meter = (used) => cap ? `<div class="rv-meter"><i style="width:${Math.min(100, used / cap * 100).toFixed(1)}%"></i></div>` : "";
+  const growth = Number(s.perMission) > 0
+    ? `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">The drop limit grows by ${Number(s.perMission).toLocaleString()} metal with every sortie you play.</p>`
+    : "";
   const padRule = `<p class="rv-rule">Only what stands on the pad at extract comes home. What you build and leave becomes a holding.</p>`;
-  if (!(s.units || []).length) {
-    host.innerHTML = `<div class="drop-squad-kicker">The reserve</div>` +
-      `<p class="hint">Nothing in reserve yet. What you build, raise or capture and get onto the pad comes home and waits here.</p>` + padRule;
+  if (!reserveLoaded() || !s.units.length) {
+    const why = reserveLoaded()
+      ? "Nothing in reserve yet. What you build, raise or capture and get onto the pad comes home and waits here."
+      : "The reserve did not load. Restart PLAY.bat to reload the hub.";
+    host.innerHTML = `<div class="drop-squad-kicker">The reserve${cap ? ` · drop limit <b>${cap}</b>` : ""}</div>` +
+      meter(0) + growth + `<p class="hint">${why}</p>` + padRule;
     return;
   }
   const bring = reserveBring();
   const used = bringValue(bring);
-  const cap = Number(s.liftCap) || 0;
-  const room = cap - used;
+  const room = (cap ?? Infinity) - used;
   // Builders (playtest 2026-11-13: "most of my build units [are gone] ... I didn't really check
   // carefully"). Say plainly when the reserve has constructors and none are boarding.
-  const buildersHere = (s.units || []).filter(u => u.builder).reduce((a, u) => a + u.count, 0);
-  const buildersBoarding = (s.units || []).filter(u => u.builder).reduce((a, u) => a + (bring[u.unitDef] || 0), 0);
+  const buildersHere = s.units.filter(u => u.builder).reduce((a, u) => a + u.count, 0);
+  const buildersBoarding = s.units.filter(u => u.builder).reduce((a, u) => a + (bring[u.unitDef] || 0), 0);
   const builderNote = !buildersHere ? "" : buildersBoarding
     ? `<p class="rv-builders ok">Builders boarding: <b>${buildersBoarding}</b> of ${buildersHere}.</p>`
     : `<p class="rv-builders warn" role="alert">No builders boarding. ${buildersHere} wait in the reserve; ` +
       `without one you land with no one to build or repair. Add a builder (marked below) or press Suggested.</p>`;
-  const rows = (s.units || []).map(u => {
+  const rows = s.units.map(u => {
     const n = bring[u.unitDef] || 0;
     const canAdd = !locked && n < u.count && u.value <= room;
     const canDrop = !locked && n > 0;
@@ -66,10 +92,9 @@ export function renderReserve(locked) {
       `</span></li>`;
   }).join("");
   host.innerHTML =
-    `<div class="drop-squad-kicker">The reserve · dropping <b>${Math.round(used)}</b> of ${cap}` +
+    `<div class="drop-squad-kicker">The reserve · dropping <b>${Math.round(used)}</b>${cap ? ` of ${cap}` : ""}` +
     (locked ? "" : ` <button type="button" class="btn-ghost rv-suggest" data-rv-suggest="1">Suggested</button>`) + `</div>` +
-    `<div class="rv-meter"><i style="width:${cap ? Math.min(100, used / cap * 100).toFixed(1) : 0}%"></i></div>` +
-    `<p class="rv-note" title="How much of the reserve a drop can start with, in metal value">The drop limit grows by ${Number(s.perMission || 0).toLocaleString()} metal with every sortie you play.</p>` +
+    meter(used) + growth +
     builderNote + `<ul class="rv-rows">${rows}</ul>` + padRule;
 }
 
