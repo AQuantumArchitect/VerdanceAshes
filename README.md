@@ -11,8 +11,8 @@ You plan the war from a map. You fight short sorties in BAR. Between missions th
 There is one path. Windows 10/11.
 
 ```
-SETUP.bat     once   — finds BAR (asks for the path if it cannot), installs the mutator, writes mission 1
-PLAY.bat      every session — leave the window open while you play
+PLAY.bat      every session — leave the window open while you play. First launch runs SETUP for you
+SETUP.bat     once   — same setup, if you want to do that step yourself (asks for the BAR path if it cannot find it)
 RESET.bat     start the campaign over (your old save lands in state\backups\)
 ```
 
@@ -33,7 +33,7 @@ In the hub: **System menu → Export feedback bundle**. It writes `export/feedba
 SHIP.bat
 ```
 
-Writes `export/dist/VerdanceAshes_vX.Y.Z` and a zip. It downloads the embeddable Python, installs numpy + scipy into it (the belief world's substrate; `-SkipScience` opts out) and vendors the Umwelt package when a clone is found (`UMWELT_SRC`, a sibling `..\umwelt`, or `~\umwelt`). Recipients unzip anywhere, run `SETUP.bat`, then `PLAY.bat`.
+Writes `export/dist/VerdanceAshes_vX.Y.Z` and a zip. It downloads the embeddable Python, installs numpy + scipy into it (the belief world's substrate; `-SkipScience` opts out) and vendors the Umwelt package when a clone is found (`UMWELT_SRC`, a sibling `..\umwelt`, or `~\umwelt`). Recipients unzip anywhere and run `PLAY.bat` (it runs SETUP on the first launch if needed).
 
 Steam, GitHub Releases, and a Steam AppID are not wired yet. The dist zip is the publishing path.
 

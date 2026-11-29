@@ -16,7 +16,8 @@ from pathlib import Path
 
 from verdance_kernel.api import CampaignKernel
 from verdance_kernel.bar_bridge import BarBridge
-from verdance_kernel.paths import showoff_dir
+from verdance_kernel.first_run import needs_setup, run_setup, start_play_log
+from verdance_kernel.paths import resolve_workspace, showoff_dir
 from verdance_kernel.server import make_handler
 
 
@@ -197,22 +198,54 @@ def launch(
     enable_bridge: bool = True,
     rebuild: bool = True,
 ) -> int:
-    kernel = CampaignKernel(workspace)
+    ws = resolve_workspace(workspace)
+    play_log = start_play_log(ws)
+    try:
+        return _launch(
+            ws,
+            host=host,
+            port=port,
+            no_ui=no_ui,
+            prefer_browser=prefer_browser,
+            enable_bridge=enable_bridge,
+            rebuild=rebuild,
+        )
+    finally:
+        play_log.close()
+
+
+def _launch(
+    ws: Path,
+    *,
+    host: str,
+    port: int,
+    no_ui: bool,
+    prefer_browser: bool,
+    enable_bridge: bool,
+    rebuild: bool,
+) -> int:
+    kernel = CampaignKernel(ws)
     showoff = showoff_dir(kernel.ws)
     if not (showoff / "index.html").is_file():
         print(f"ERROR: missing {showoff / 'index.html'}", file=sys.stderr)
         return 2
 
+    # A fresh ship / unzip has empty state\\ and no verdance_config.json (issue #48).
+    # Run the same steps as SETUP.bat, non-interactively, then continue into launch.
+    if needs_setup(kernel.ws):
+        setup_rc = run_setup(kernel.ws)
+        if setup_rc != 0:
+            return setup_rc
+
     _bar_mod_banner(Path(kernel.ws))
     _ensure_campaign_maps(Path(kernel.ws))
 
-    # A fresh clone / unzip has no campaign yet; the rebuild below would fail with a
-    # message about war_map.json. Say the one true thing instead.
+    # Safety net if SETUP reported success but still wrote no save.
     state_file = Path(kernel.ws) / "state" / "campaign_state.json"
     if rebuild and not state_file.is_file() and not (Path(kernel.ws) / "outbox" / "war_map.json").is_file():
         print(
             f"ERROR: no campaign yet ({state_file} missing).\n"
-            f"  Run SETUP.bat once: it finds BAR, installs the mutator and writes mission 1.\n"
+            f"  Run SETUP.bat: it finds BAR, installs the mutator and writes mission 1.\n"
             f"  Then run PLAY.bat again.",
             file=sys.stderr,
         )

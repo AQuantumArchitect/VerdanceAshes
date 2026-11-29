@@ -20,5 +20,10 @@ if "%VA_JOIN_HOST%"=="" ( echo No address given. & pause & exit /b 2 )
 if not "%~1"=="" shift
 "%VERDANCE_PY%" -m verdance_kernel join --workspace "%VERDANCE_ROOT%" --to "%VA_JOIN_HOST%" %1 %2
 set ERR=%ERRORLEVEL%
+if %ERR% neq 0 (
+  echo.
+  echo  JOIN did not start. Exit code: %ERR%.
+  echo  The lines above say why.
+)
 pause
 exit /b %ERR%

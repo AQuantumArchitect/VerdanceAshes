@@ -14,19 +14,20 @@ and the next fight is grown from that living world.
 One path, from the folder you unzipped (or cloned):
 
 1. Install Beyond All Reason and launch it once (so it installs an engine).
-2. Run **`SETUP.bat`** once. It finds your BAR install (and asks for the
-   `data` folder path if it cannot), copies the mutator into BAR, and writes
-   mission 1.
-3. Run **`PLAY.bat`** every session and leave the window open.
-4. On the war map:
+2. Run **`PLAY.bat`** and leave the window open. The first time, it runs SETUP
+   for you (finds BAR, installs the mutator, writes mission 1). You can still
+   run **`SETUP.bat`** first if you want; it asks for the `data` folder path
+   if it cannot find BAR. If something goes wrong the window stays open, and
+   a copy of what it printed is in `logs\play_*.txt`.
+3. On the war map:
    - pick a job (the first one has its target and pad already marked)
    - **Choose this job** (the field loads behind the hub)
    - go through **Camp talks**, **Who goes** and **What comes**, then **Drop**
      (**Drop when ready** while the field loads)
-5. Play the BAR mission (briefing → objective → extract).
-6. The kernel's BAR bridge brings the result home automatically.
+4. Play the BAR mission (briefing → objective → extract).
+5. The kernel's BAR bridge brings the result home automatically.
    If the map does not move: **After the fight — bring it home**.
-7. Repeat: hire mercs, rest, talk, or take the next drop.
+6. Repeat: hire mercs, rest, talk, or take the next drop.
 
 **`RESET.bat`** starts the campaign over (your old save is kept in `state\backups\`).
 

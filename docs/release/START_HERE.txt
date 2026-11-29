@@ -11,13 +11,16 @@ ONE PATH
    close BAR again after that. Keep BAR closed while you play this.
 2. Unzip this folder somewhere you can write, e.g. Documents\VerdanceAshes
    (not Program Files).
-3. Double-click SETUP.bat (once). If Windows says "Windows protected your
-   PC", click "More info" then "Run anyway". SETUP finds BAR (and asks for
-   the path to BAR's "data" folder if it cannot), installs the campaign into
-   BAR, downloads the seven campaign maps (about 670 MB the first time) and
-   writes mission 1.
-4. Double-click PLAY.bat. Your browser opens the war map at
-   http://127.0.0.1:8770. Leave the PLAY window open while you play.
+3. Double-click PLAY.bat. If Windows says "Windows protected your PC",
+   click "More info" then "Run anyway". The first time, PLAY runs SETUP
+   for you: it finds BAR, installs the campaign, downloads the seven
+   campaign maps (about 670 MB the first time) and writes mission 1.
+   You can still run SETUP.bat yourself first if you want. If PLAY cannot
+   find BAR it will say so and wait; then run SETUP.bat so it can ask for
+   the path to BAR's "data" folder.
+   Your browser opens the war map at http://127.0.0.1:8770. Leave the
+   PLAY window open while you play. If something goes wrong the window
+   stays open, and a copy of what it printed is in logs\play_*.txt.
      - Pick who you are and two more, then Confirm company
      - Your first job (take the Northwest Bastion on Greenest Fields) has
        its target and pad already marked: press Choose this job. BAR starts
@@ -32,13 +35,13 @@ ONE PATH
    PLAY re-checks the maps every time it starts and fetches any that are
    missing.
    RESET.bat starts the campaign over (old save kept in state\backups).
-5. Play the sortie in BAR. Space dismisses the briefing. When the cue says
+4. Play the sortie in BAR. Space dismisses the briefing. When the cue says
    extraction is open, load the pad with what you're keeping and press
    EXTRACT. Other outlined ground is safe to extract from too.
    After a win, 1/2/3 can keep fighting on the same map.
-6. When the match ends, the kernel bridge brings the result home.
+5. When the match ends, the kernel bridge brings the result home.
    If the map does not move: After the fight - bring it home
-7. Talk, rest, hire mercs, or take the next drop.
+6. Talk, rest, hire mercs, or take the next drop.
 
 Python is embedded under runtime\: nothing else to install.
 
