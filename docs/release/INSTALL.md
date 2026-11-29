@@ -23,24 +23,28 @@ downloads them from the same place it always does.
 
 1. Unzip the package anywhere you like (e.g. `Documents\VerdanceAshes`).
    Avoid folders that need admin rights (like `Program Files`).
-2. Double-click `SETUP.bat` (once). If Windows shows "Windows protected your PC"
+2. Double-click `PLAY.bat`. If Windows shows "Windows protected your PC"
    (it does for any downloaded .bat), click **More info**, then **Run anyway**.
+   The first time, PLAY runs the SETUP steps for you (you can still double-click
+   `SETUP.bat` first if you prefer):
    - It auto-detects your BAR install: the standard installer
      (`%LOCALAPPDATA%\Programs\Beyond-All-Reason\data`), Program Files, then
-     Steam libraries. If it cannot find one it **asks you for the path** to the
-     `data` folder (the one containing `engine\`; a stock install has no `games\`
-     yet, and SETUP makes it) and remembers it in `verdance_config.json`.
+     Steam libraries. If it cannot find one it tells you why and waits; run
+     `SETUP.bat` yourself so it can **ask you for the path** to the `data`
+     folder (the one containing `engine\`; a stock install has no `games\`
+     yet, and SETUP makes it) and remember it in `verdance_config.json`.
    - It needs an engine: if BAR has never been launched there is no
-     `engine\*\spring.exe` yet. Launch BAR once, then run SETUP again.
+     `engine\*\spring.exe` yet. Launch BAR once, then run PLAY (or SETUP) again.
    - It copies `VerdanceAshes.sdd` into BAR's `data\games\` folder, set to depend
      on the Beyond All Reason version your launcher downloaded (every drop
      re-checks, so BAR updates are picked up).
    - It downloads the seven campaign maps into BAR's `data\maps\` folder (about 670 MB
      the first time, from BAR's own map service; maps already there are skipped).
      PLAY.bat checks them again every time it starts, and each drop checks its own map.
-   - It writes a fresh campaign state (mission 1).
-3. Double-click `PLAY.bat` to play. Leave the window open.
-4. `RESET.bat` starts the campaign over whenever you want (old save kept in
+   - It writes a fresh campaign state (mission 1), then opens the war map.
+     Leave the PLAY window open. If something goes wrong the window stays open,
+     and a copy of what it printed is in `logs\play_*.txt`.
+3. `RESET.bat` starts the campaign over whenever you want (old save kept in
    `state\backups\`).
 
 ## The play loop

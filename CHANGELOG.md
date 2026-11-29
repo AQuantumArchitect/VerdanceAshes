@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **First PLAY on a fresh copy sets the campaign up** (#48). The shipped zip has an empty `state\` folder and no BAR config. A shortcut or double-click of `PLAY.bat` used to print "no campaign yet — run SETUP.bat once" and close the window in about a second, so the war map never opened. PLAY now runs the same SETUP steps itself, without a prompt, then opens the war map. If BAR cannot be found or SETUP fails, the window stays open, says why, and a copy of the console is written to `logs\play_*.txt`. You can still run `SETUP.bat` first (it can ask for the path to BAR's data folder). The war map also has a favicon, so the old favicon 404s are gone.
+
 - **The drop screen shows the drop limit even with an empty reserve** (#33). It used to hide the limit until something was in the reserve. It now shows the current limit, and says the limit starts at 1,000 and grows by 1,000 with every sortie you fight.
 - **The outlines say what they mean** (#34). Once a sortie, the first time ground besides the pad is outlined, a boxed Ketha prompt says: "Outlined ground is safe to extract. Everything of yours there that can move lifts, same as the pad."
 - **The extract line has a slot** (#27). A recorded Ketha line named `ketha_extract.ogg` goes in the mod's `sounds/va/` folder, with no code change. Until then you still hear BAR's beep once, as you do if the file is empty, isn't an ogg or doesn't play. No recording ships yet.

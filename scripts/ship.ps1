@@ -555,5 +555,5 @@ Write-Host ""
 Write-Host "=== Ship complete ==="
 Write-Host "Folder: $staging"
 Write-Host "Files:  $($files.Count)"
-Write-Host "Send the zip. Recipients unzip anywhere, run SETUP.bat once, then PLAY.bat."
+Write-Host "Send the zip. Recipients unzip anywhere and run PLAY.bat (it runs SETUP on the first launch if needed). SETUP.bat is still there if they want to do that step first."
 if ($InstallToMyGames) { Write-Host "Play:   Documents\My Games\VerdanceAshes\PLAY.bat (deployed copy)" }

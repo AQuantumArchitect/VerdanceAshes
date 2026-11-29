@@ -14,6 +14,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+from verdance_kernel.first_run import bat_pauses_after_kernel_failure  # noqa: E402
 
 REQUIRED_FIELDS = (
     "schemaVersion", "name", "version", "builtAt", "sourceCommit", "umweltCommit", "fileCount",
@@ -54,6 +58,14 @@ def check(staging: Path) -> list[str]:
     # ship.ps1 counts the files before it writes the manifest itself, hence the +1.
     if n != m["fileCount"] + 1:
         bad.append(f"manifest fileCount {m['fileCount']} + manifest != files on disk {n}")
+    # A fresh ship must not include a campaign save: first PLAY runs SETUP (issue #48).
+    if (staging / "state" / "campaign_state.json").is_file():
+        bad.append("fresh ship must not include state/campaign_state.json")
+    play = staging / "app" / "bin" / "PLAY.bat"
+    if not play.is_file():
+        bad.append("missing: app/bin/PLAY.bat")
+    elif not bat_pauses_after_kernel_failure(play.read_text(encoding="utf-8", errors="replace"), "launch"):
+        bad.append("app/bin/PLAY.bat must pause when verdance_kernel launch exits non-zero")
     return bad
 
 
