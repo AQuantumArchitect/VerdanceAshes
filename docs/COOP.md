@@ -10,7 +10,7 @@ One player per hero, one company. Everyone commands the whole company; each play
 
 ## Host
 
-1. `PLAY.bat` as usual. In **The company**, under **Players**, give a friend one of the company's heroes ("Add a player as"). Player 1 is always you.
+1. `PLAY.bat` as usual. In **The company**, under **Players**, give a friend one of the company's heroes ("Add a player as"). Player 1 is always you. Every player's hero boards every drop, locked on the Who goes screen like Ketha; if one is away, fallen or lost, the screen says so.
 2. The Players list shows this PC's addresses. Send one to your friend (the LAN one on the same network, the VPN one otherwise).
 3. Pick the sortie. While it runs, the launcher hands the sortie out to joining players. The drop waits, paused, until everyone is in, and the sidebar says who it is waiting for. To start without someone, type `/luarules va_go` in the game's chat.
 
