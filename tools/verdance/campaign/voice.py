@@ -14,6 +14,7 @@ from verdance.common import load_json
 from .schema import CAMPAIGN_ID
 from .acts import ACT_NAMES, act_for_mission, finale_plan_for_state
 from .hydrology import hydrology_beats
+from . import knowledge as _knowledge
 
 # ---------------------------------------------------------------------------
 # Ketha voice: data-driven, deterministic dialogue selection.
@@ -118,6 +119,35 @@ def _occasions_briefing_lines(state: Dict[str, Any], workspace: Optional[Path]) 
     return out[:5]
 
 
+def knowledge_lines(state: Dict[str, Any], voice: Dict[str, Any], map_id: str,
+                    objective: Dict[str, Any]) -> List[Dict[str, str]]:
+    """What the company knows and how well: a stale read of the target zone says its band out
+    loud, and fresh rumors are voiced as rumors with their source (verdance.campaign.knowledge)."""
+    params = _knowledge.load_knowledge_params(workspace_hint(voice))
+    if not params:
+        return []
+    seed = (state.get("campaignId", CAMPAIGN_ID), state.get("missionNumber", 1))
+    speaker = voice.get("speaker", "ketha")
+    out: List[Dict[str, str]] = []
+
+    def say(pool_key: str, fields: Dict[str, str], tag: str, *extra: Any) -> None:
+        text = pick_line(voice, pool_key, *seed, *extra)
+        if text:
+            out.append({"speaker": speaker, "text": text.format_map(fields), "tag": tag})
+
+    target = str(objective.get("targetZoneId") or "")
+    zone_mem = ((state.get("zoneMemory") or {}).get(map_id) or {}).get(target)
+    stale_at = float((params.get("voice") or {}).get("staleWidthAt", 1.0))
+    if isinstance(zone_mem, dict) and float((zone_mem.get("knowledge") or {}).get("width", 0.0)) >= stale_at:
+        seen = zone_mem.get("measuredAtDrop") is not None
+        say("briefing.intel.stale" if seen else "briefing.intel.unseen",
+            _knowledge.stale_zone_fields(map_id, zone_mem), "intel", target)
+    for rumor in _knowledge.fresh_rumors(state, params):
+        say("briefing.rumor." + str(rumor.get("about")), _knowledge.rumor_fields(rumor, params),
+            "rumor", rumor.get("mapId"), rumor.get("zoneId"), rumor.get("heardAtDrop"))
+    return out
+
+
 def generate_briefing(state: Dict[str, Any], voice: Dict[str, Any], map_id: str, family: str,
                       objective: Dict[str, Any], pressure: Dict[str, Any],
                       esc_plan: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -163,6 +193,8 @@ def generate_briefing(state: Dict[str, Any], voice: Dict[str, Any], map_id: str,
         add("briefing.secondary_required", "escalation")
     elif esc_secs:
         add("briefing.secondary_bonus", "escalation")
+
+    lines.extend(knowledge_lines(state, voice, map_id, objective))
 
     # The standing war line: Null Mercs vs Armada is the main conflict, and
     # Ketha reads the mercs by reputation - allied guns or wary neighbors.

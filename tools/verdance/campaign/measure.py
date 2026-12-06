@@ -518,10 +518,15 @@ def expected_presence_band(map_id: str, zone_mem: Dict[str, Any]) -> Dict[str, i
     center = max(0.0, pressure * developed)
     if family == "wild":
         center = max(center, float(abstract.get("hazardPressure", 0.0) or 0.0) * FAMILY_CALIBRATION[family]["hazardDivisor"])
+    # Stale reads are honestly vaguer: the knowledge stamp (verdance.campaign.knowledge) keeps
+    # the centre and opens the band by the zone's confidence width. No stamp, no widening.
+    knowledge = zone_mem.get("knowledge") or {}
+    low_scale = clamp(float(knowledge.get("bandLowScale", 1.0) or 0.0), 0.0, 1.0)
+    high_scale = max(1.0, float(knowledge.get("bandHighScale", 1.0) or 1.0))
     return {
-        "low": int(max(0, center * 0.65)),
+        "low": int(max(0, center * 0.65 * low_scale)),
         "center": int(center),
-        "high": int(center * 1.35 + 1),
+        "high": int(center * 1.35 * high_scale + 1),
     }
 
 

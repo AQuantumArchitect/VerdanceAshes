@@ -371,6 +371,22 @@
       "Drained. That's a whole valley of ore nobody's holding yet.",
       "Floor's dry. Move -- greed wins this one.",
       "The water's gone and it left the metal behind. Take it."
+    ],
+    "briefing.intel.stale": [
+      "Last eyes on {zone} were {drops} Drops ago. Count anywhere from {low} to {high}.",
+      "{zone} is a {drops}-Drop-old read. Could be {low}, could be {high}. Plan for the high."
+    ],
+    "briefing.intel.unseen": [
+      "Nobody of ours has stood in {zone}. Anywhere from {low} to {high}, and that's a guess.",
+      "{zone} we've never measured. {low} to {high} is the honest range."
+    ],
+    "briefing.rumor.clash": [
+      "Rumor, from {source}: guns in {zone} {when}, {winner} pushing {loser}. Unconfirmed.",
+      "Scouts at {source} heard {winner} and {loser} trading fire in {zone}, {when}. Hearsay."
+    ],
+    "briefing.rumor.flip": [
+      "Rumor, from {source}: {zone} went to {faction} {when}. Nobody's seen the flags.",
+      "Word from {source} says {faction} took {zone}, {when}. Treat it as a rumor until we look."
     ]
   },
   "titles": {
