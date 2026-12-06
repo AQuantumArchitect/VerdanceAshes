@@ -528,6 +528,47 @@ def company_deploy_band(state: Dict[str, Any]) -> List[str]:
     return out
 
 
+def player_hero_away(state: Dict[str, Any], hid: str) -> str:
+    """Where a player's hero is when away from camp: 'posted' / 'transit' / 'field', else ''."""
+    rec = (((state.get("camp") or {}).get("people") or {}).get(str(hid)) or {})
+    where = str(rec.get("where") or "") if isinstance(rec, dict) else ""
+    return where if where in ("posted", "transit", "field") else ""
+
+
+def boarding_player_heroes(state: Dict[str, Any]) -> List[str]:
+    """The players' heroes who can board this drop: not fallen, not away from camp."""
+    from verdance.company import players as _players
+    if not (state.get("company") or {}).get("sealed"):
+        return []
+    return [h for h in _players.players(state)
+            if hero_is_deployable(state, h) and not player_hero_away(state, h)]
+
+
+def player_hero_notes(state: Dict[str, Any], packs: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """One plain line per player whose hero cannot board: who, which hero, and where they are."""
+    from verdance.company import players as _players
+    packs = packs or load_crew_packs()
+    out: List[Dict[str, Any]] = []
+    company = state.get("company") or {}
+    if not company.get("sealed"):
+        return out
+    you = str(company.get("you") or "")
+    for i, hid in enumerate(_players.players(state)):
+        away = player_hero_away(state, hid)
+        status = hero_status(state, hid)
+        if hero_is_deployable(state, hid) and not away:
+            continue
+        who = "you" if hid == you else f"player {i + 1}"
+        hero = ((packs.get("heroes") or {}).get(hid) or {}).get("name") or hid
+        if not hero_is_deployable(state, hid):
+            where = "fallen" if status == "dead" else "lost"
+        else:
+            where = {"posted": "posted to a zone", "transit": "on the road", "field": "away in the field"}[away]
+        out.append({"player": i, "who": who, "heroId": hid, "hero": hero, "where": away or status,
+                    "note": f"{who[0].upper()}{who[1:]}: {hero} is {where} and cannot board this drop."})
+    return out
+
+
 def company_deploy_aces(state: Dict[str, Any], packs: Optional[Dict[str, Any]] = None) -> List[str]:
     packs = packs or load_crew_packs()
     company = state.get("company") or {}
@@ -543,7 +584,8 @@ def sortie_roster(
 ) -> tuple:
     """Who this Drop actually ships.
 
-    Core always comes. ``requested_band`` is the hub Dropping list (non-core).
+    Core always comes, then each player's hero (``players.players``) when it can board, then
+    ``requested_band``, the hub Dropping list (non-core).
     None means every living pack in the company. An empty list means core only.
     Ids that are not in the sealed living company are ignored.
     """
@@ -554,11 +596,13 @@ def sortie_roster(
     allowed = company_deploy_band(state)
     allowed_set = set(allowed)
     core_set = set(living_core)
+    # Each player's hero always boards, like core (docs/COOP.md), unless they cannot.
+    mine = [h for h in boarding_player_heroes(state) if h not in core_set]
     if requested_band is None:
-        band = list(allowed)
+        band = list(mine) + [h for h in allowed if h not in mine]
     else:
-        band = []
-        seen = set()
+        band = list(mine)
+        seen = set(mine)
         for raw in requested_band:
             hid = str(raw or "")
             if not hid or hid in seen or hid in core_set:
@@ -1326,4 +1370,7 @@ def hub_company_surface(state: Dict[str, Any], workspace: Optional[Path] = None)
         "encounterPerSortie": _encounter_per_sortie(workspace),
         "deployAces": company_deploy_aces(state, packs) if sealed else core_hero_ids(packs),
         "deployBand": deploy_band,
+        # the players' heroes who board no matter what, and a plain note for any who cannot
+        "playerBoard": boarding_player_heroes(state) if sealed else [],
+        "playerNotes": player_hero_notes(state, packs) if sealed else [],
     }

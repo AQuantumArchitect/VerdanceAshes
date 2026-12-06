@@ -114,13 +114,27 @@ export function heroIsDeployable(id) {
   if (ace && ace.deployable === false) return false;
   return !heroAway(id);
 }
+// Each player's hero always boards, like core: [{heroId, tag}] where tag names the player.
+export function playerHeroLocks() {
+  const rows = Array.isArray(companySurface().players) ? companySurface().players : [];
+  const core = new Set(crewCoreIds());
+  return rows.filter(p => p && p.heroId && !core.has(p.heroId))
+    .map(p => ({ heroId: String(p.heroId), who: p.player === 0 ? "you" : `player ${Number(p.player) + 1}` }));
+}
+export function playerHeroIds() { return playerHeroLocks().map(p => p.heroId).filter(heroIsDeployable); }
+// One plain line per player whose hero cannot board (away, fallen, lost); the server words it.
+export function playerHeroNotes() {
+  const rows = companySurface().playerNotes;
+  return Array.isArray(rows) ? rows.map(n => String((n && n.note) || "")).filter(Boolean) : [];
+}
 export function livingCoreIds() { return crewCoreIds().filter(heroIsDeployable); }
 export function droppingPackIds() {
   // Packs on this Drop. Before the first hub sync, assume the whole company so a fast
   // click cannot ship core-only by accident.
   const core = new Set(crewCoreIds());
-  if (companySealed() && !state.sortieSynced) return companyOwnedBand().filter(id => !core.has(id) && heroIsDeployable(id));
-  return state.crewBand.filter(id => !core.has(id) && heroIsDeployable(id));
+  const mine = playerHeroIds().filter(id => !core.has(id));
+  const rest = (companySealed() && !state.sortieSynced) ? companyOwnedBand() : state.crewBand;
+  return [...new Set(mine.concat(rest.filter(id => !core.has(id) && heroIsDeployable(id))))];
 }
 export function sealedDeployAces() { return livingCoreIds().concat(droppingPackIds()); }
 export function companyMemberIds() {
@@ -485,7 +499,7 @@ function renderCompanyPlayers() {
   if (!el) return;
   const c = companySurface();
   if (!companySealed()) { el.innerHTML = ""; return; }
-  const players = list(c.players);
+  const players = Array.isArray(c.players) ? c.players : [];   // rows {player, heroId}, not ids
   const could = list(c.playerCandidates);
   const locked = dropRosterSealed();
   const rows = players.map(p => {
@@ -505,7 +519,8 @@ function renderCompanyPlayers() {
     state.coopInfo = {};
     api.coopInfo().then(r => { state.coopInfo = (r && r.data) || r || {}; renderCompanyPlayers(); }).catch(() => {});
   }
-  el.innerHTML = `<h3>Players <span class="cc-hint">one per hero</span></h3><ul class="cr-list">${rows}</ul>${add}<p class="cr-note">${how}</p>`;
+  const notes = playerHeroNotes().map(n => `<p class="cr-note">${esc(n)}</p>`).join("");
+  el.innerHTML = `<h3>Players <span class="cc-hint">one per hero</span></h3><ul class="cr-list">${rows}</ul>${notes}${add}<p class="cr-note">${how}</p>`;
   const others = players.slice(1).map(p => p.heroId);
   const send = async (next) => {
     if (!state.hostLive) return toast("Start PLAY.bat and keep its window open to change the players", "err");
