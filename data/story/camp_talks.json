@@ -1,6 +1,6 @@
 {
   "schemaVersion": "verdance-camp-talks/1.0",
-  "notes": "Camp/base talk stubs keyed by pairId + rank (C/B/A). Parametric from support_web_v1; hand scripts in camp_talks_authored.json win on merge (generated=false).",
+  "notes": "Camp talks keyed by pairId + rank (C/B/A). Written talks only (generated=false): the support web picks which pair talks, never the words. A pair with no written talk at a rank has no talk there. Check: tools/camp_talk_stubs_v1.py.",
   "talks": [
     {
       "id": "anvil__volt:C",
@@ -24,7 +24,7 @@
         },
         {
           "speaker": "anvil",
-          "line": "The river learns my weight."
+          "line": "The river learns my weight. Third crossing, it stopped arguing."
         },
         {
           "speaker": "volt",
@@ -43,124 +43,6 @@
           "line": "Spot meets siege. The ford gets a rumor, then a Turtle."
         }
       ]
-    },
-    {
-      "pairId": "anvil__volt",
-      "a": "anvil",
-      "b": "volt",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Anvil Mire makes Volt Lash stay one more minute."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "anvil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "volt",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__volt:B"
-    },
-    {
-      "pairId": "anvil__auditor",
-      "a": "auditor",
-      "b": "anvil",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__auditor:C"
-    },
-    {
-      "pairId": "anvil__auditor",
-      "a": "auditor",
-      "b": "anvil",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "anvil",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__auditor:B"
     },
     {
       "id": "anvil__brakhov:C",
@@ -184,7 +66,7 @@
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. You arrive wet."
         },
         {
           "speaker": "anvil",
@@ -203,178 +85,6 @@
           "line": "Plod recognizes plod. The map gets heavier."
         }
       ]
-    },
-    {
-      "pairId": "anvil__brakhov",
-      "a": "brakhov",
-      "b": "anvil",
-      "rank": "B",
-      "title": "Ways of arriving",
-      "polarity": "mirror",
-      "motif": "roast plod and wet plod",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Roast plod and wet plod. Same ledger, different ink."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Anvil Mire, Brakhov the Kiln almost recognizes a face."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "anvil",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__brakhov:B"
-    },
-    {
-      "pairId": "anvil__brakhov",
-      "a": "brakhov",
-      "b": "anvil",
-      "rank": "A",
-      "title": "Ways of arriving",
-      "polarity": "mirror",
-      "motif": "roast plod and wet plod",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Roast plod and wet plod. Same ledger, different ink."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Anvil Mire, Brakhov the Kiln almost recognizes a face."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "anvil",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "anvil",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Brakhov the Kiln and Anvil Mire leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__brakhov:A"
-    },
-    {
-      "pairId": "brakhov__fatboy",
-      "a": "brakhov",
-      "b": "fatboy",
-      "rank": "C",
-      "title": "two ways to arrive",
-      "polarity": "mirror",
-      "motif": "two ways to arrive",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Two ways to arrive. Same ledger, different ink."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Fatboy Contract, Brakhov the Kiln almost recognizes a face."
-        }
-      ],
-      "generated": true,
-      "id": "brakhov__fatboy:C"
-    },
-    {
-      "pairId": "brakhov__fatboy",
-      "a": "brakhov",
-      "b": "fatboy",
-      "rank": "B",
-      "title": "two ways to arrive",
-      "polarity": "mirror",
-      "motif": "two ways to arrive",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Two ways to arrive. Same ledger, different ink."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Fatboy Contract, Brakhov the Kiln almost recognizes a face."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "brakhov__fatboy:B"
     },
     {
       "id": "brakhov__vale:C",
@@ -398,7 +108,7 @@
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. Send the bill to the wall."
         },
         {
           "speaker": "vale",
@@ -461,212 +171,6 @@
       ]
     },
     {
-      "pairId": "brakhov__vale",
-      "a": "brakhov",
-      "b": "vale",
-      "rank": "A",
-      "title": "Heat and the bill",
-      "polarity": "rivalry",
-      "motif": "roast vs soft invoice",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Roast vs soft invoice. Brakhov the Kiln does not blink first. Neither does Vale Soft."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "vale",
-          "line": "The wall never saw the invoice."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Same wall. Different religion."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "vale",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "vale",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Brakhov the Kiln and Vale Soft leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "brakhov__vale:A"
-    },
-    {
-      "pairId": "bro__fatboy",
-      "a": "bro",
-      "b": "fatboy",
-      "rank": "C",
-      "title": "weight that stays",
-      "polarity": "attract",
-      "motif": "weight that stays",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Weight that stays. Something in Bro makes Fatboy Contract stay one more minute."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "bro__fatboy:C"
-    },
-    {
-      "pairId": "bro__fatboy",
-      "a": "bro",
-      "b": "fatboy",
-      "rank": "B",
-      "title": "weight that stays",
-      "polarity": "attract",
-      "motif": "weight that stays",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Weight that stays. Something in Bro makes Fatboy Contract stay one more minute."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "bro",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "bro__fatboy:B"
-    },
-    {
-      "pairId": "bro__volt",
-      "a": "bro",
-      "b": "volt",
-      "rank": "C",
-      "title": "anvil vs kite",
-      "polarity": "friction",
-      "motif": "anvil vs kite",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Anvil vs kite. Bro's method scrapes Volt Lash's."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The camp hears the argument before the words."
-        }
-      ],
-      "generated": true,
-      "id": "bro__volt:C"
-    },
-    {
-      "pairId": "bro__volt",
-      "a": "bro",
-      "b": "volt",
-      "rank": "B",
-      "title": "anvil vs kite",
-      "polarity": "friction",
-      "motif": "anvil vs kite",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Anvil vs kite. Bro's method scrapes Volt Lash's."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The camp hears the argument before the words."
-        },
-        {
-          "speaker": "bro",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "volt",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "bro__volt:B"
-    },
-    {
       "id": "commando__nox:C",
       "pairId": "commando__nox",
       "a": "commando",
@@ -688,7 +192,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Don't make me pay for the dirt."
         },
         {
           "speaker": "commando",
@@ -707,124 +211,6 @@
           "line": "Debt and mischief — a pad that bites sideways."
         }
       ]
-    },
-    {
-      "pairId": "commando__nox",
-      "a": "commando",
-      "b": "nox",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Cinder Hook makes Nox Tithe stay one more minute."
-        },
-        {
-          "speaker": "commando",
-          "line": "Mines before the argument."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "commando",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "commando__nox:B"
-    },
-    {
-      "pairId": "fatboy__lumen",
-      "a": "fatboy",
-      "b": "lumen",
-      "rank": "C",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Fatboy Contract makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "fatboy__lumen:C"
-    },
-    {
-      "pairId": "fatboy__lumen",
-      "a": "fatboy",
-      "b": "lumen",
-      "rank": "B",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Fatboy Contract makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "fatboy__lumen:B"
     },
     {
       "id": "fatboy__volt:C",
@@ -848,7 +234,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. Stand clear of the door."
         },
         {
           "speaker": "volt",
@@ -932,7 +318,7 @@
         },
         {
           "speaker": "grath",
-          "line": "Three wars unpaid."
+          "line": "Somebody owes me for this ridge."
         },
         {
           "speaker": "yeva",
@@ -951,276 +337,6 @@
           "line": "Line and fog — arrears with a silencer."
         }
       ]
-    },
-    {
-      "pairId": "grath__yeva",
-      "a": "grath",
-      "b": "yeva",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Grath Arrears makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "grath",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "grath__yeva:B"
-    },
-    {
-      "pairId": "auditor__halq",
-      "a": "halq",
-      "b": "auditor",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__halq:C"
-    },
-    {
-      "pairId": "auditor__halq",
-      "a": "halq",
-      "b": "auditor",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "halq",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__halq:B"
-    },
-    {
-      "pairId": "halq__kit",
-      "a": "halq",
-      "b": "kit",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "halq__kit:C"
-    },
-    {
-      "pairId": "halq__kit",
-      "a": "halq",
-      "b": "kit",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "halq",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kit",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "halq__kit:B"
-    },
-    {
-      "pairId": "halq__yeva",
-      "a": "halq",
-      "b": "yeva",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Sisu Halq makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "halq__yeva:C"
-    },
-    {
-      "pairId": "halq__yeva",
-      "a": "halq",
-      "b": "yeva",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Sisu Halq makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "halq",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "halq__yeva:B"
     },
     {
       "id": "brakhov__hearth:C",
@@ -1244,11 +360,11 @@
         },
         {
           "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
+          "line": "You run hot, Brakhov. I run long."
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. Long is for people with names."
         },
         {
           "speaker": "hearth",
@@ -1263,200 +379,6 @@
           "line": "Supply meets hunger. Neither calls it friendship. The company does."
         }
       ]
-    },
-    {
-      "pairId": "brakhov__hearth",
-      "a": "hearth",
-      "b": "brakhov",
-      "rank": "B",
-      "title": "supply meets hunger",
-      "polarity": "bond",
-      "motif": "supply meets hunger",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Supply meets hunger. Hearth keeps the quiet. Brakhov the Kiln fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "brakhov",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "brakhov__hearth:B"
-    },
-    {
-      "pairId": "bro__hearth",
-      "a": "hearth",
-      "b": "bro",
-      "rank": "C",
-      "title": "supply meets hunger",
-      "polarity": "bond",
-      "motif": "supply meets hunger",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Supply meets hunger. Hearth keeps the quiet. Bro fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        }
-      ],
-      "generated": true,
-      "id": "bro__hearth:C"
-    },
-    {
-      "pairId": "bro__hearth",
-      "a": "hearth",
-      "b": "bro",
-      "rank": "B",
-      "title": "supply meets hunger",
-      "polarity": "bond",
-      "motif": "supply meets hunger",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Supply meets hunger. Hearth keeps the quiet. Bro fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "bro",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "bro__hearth:B"
-    },
-    {
-      "pairId": "fatboy__hearth",
-      "a": "hearth",
-      "b": "fatboy",
-      "rank": "C",
-      "title": "supply meets hunger",
-      "polarity": "bond",
-      "motif": "supply meets hunger",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Supply meets hunger. Hearth keeps the quiet. Fatboy Contract fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        }
-      ],
-      "generated": true,
-      "id": "fatboy__hearth:C"
-    },
-    {
-      "pairId": "fatboy__hearth",
-      "a": "hearth",
-      "b": "fatboy",
-      "rank": "B",
-      "title": "supply meets hunger",
-      "polarity": "bond",
-      "motif": "supply meets hunger",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Supply meets hunger. Hearth keeps the quiet. Fatboy Contract fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "House learned to knock."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "fatboy",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "fatboy__hearth:B"
     },
     {
       "id": "hearth__lumen:C",
@@ -1480,7 +402,7 @@
         },
         {
           "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
+          "line": "Two quiet suns on one pad. Somebody's wasting light."
         },
         {
           "speaker": "lumen",
@@ -1499,102 +421,6 @@
           "line": "Two kinds of stay. The lights approve."
         }
       ]
-    },
-    {
-      "pairId": "hearth__lumen",
-      "a": "hearth",
-      "b": "lumen",
-      "rank": "B",
-      "title": "Quiet suns",
-      "polarity": "bond",
-      "motif": "coal furniture and grid saint",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Coal furniture and grid saint. Hearth keeps the quiet. Sister Lumen fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "hearth__lumen:B"
-    },
-    {
-      "pairId": "hearth__lumen",
-      "a": "hearth",
-      "b": "lumen",
-      "rank": "A",
-      "title": "Quiet suns",
-      "polarity": "bond",
-      "motif": "coal furniture and grid saint",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Coal furniture and grid saint. Hearth keeps the quiet. Sister Lumen fills it."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "hearth",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "lumen",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Hearth and Sister Lumen leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "hearth__lumen:A"
     },
     {
       "id": "kettle__mira:C",
@@ -1639,102 +465,6 @@
       ]
     },
     {
-      "pairId": "kettle__mira",
-      "a": "mira",
-      "b": "kettle",
-      "rank": "B",
-      "title": "Ceiling for confetti",
-      "polarity": "bond",
-      "motif": "fireworks need a clear sky",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Fireworks need a clear sky. Mira Barrage keeps the quiet. Saint Kettle fills it."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "kettle",
-          "line": "Sky-saint, chainsaw soul."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "mira",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kettle",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "kettle__mira:B"
-    },
-    {
-      "pairId": "kettle__mira",
-      "a": "mira",
-      "b": "kettle",
-      "rank": "A",
-      "title": "Ceiling for confetti",
-      "polarity": "bond",
-      "motif": "fireworks need a clear sky",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Fireworks need a clear sky. Mira Barrage keeps the quiet. Saint Kettle fills it."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "kettle",
-          "line": "Sky-saint, chainsaw soul."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "mira",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kettle",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "mira",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "kettle",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Mira Barrage and Saint Kettle leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "kettle__mira:A"
-    },
-    {
       "id": "kit__mira:C",
       "pairId": "kit__mira",
       "a": "kit",
@@ -1777,558 +507,6 @@
       ]
     },
     {
-      "pairId": "kit__mira",
-      "a": "mira",
-      "b": "kit",
-      "rank": "B",
-      "title": "Two confettis",
-      "polarity": "mirror",
-      "motif": "parade and walking fireworks",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Parade and walking fireworks. Same ledger, different ink."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Kit Sparkler, Mira Barrage almost recognizes a face."
-        },
-        {
-          "speaker": "mira",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kit",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "kit__mira:B"
-    },
-    {
-      "pairId": "kit__mira",
-      "a": "mira",
-      "b": "kit",
-      "rank": "A",
-      "title": "Two confettis",
-      "polarity": "mirror",
-      "motif": "parade and walking fireworks",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Parade and walking fireworks. Same ledger, different ink."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Kit Sparkler, Mira Barrage almost recognizes a face."
-        },
-        {
-          "speaker": "mira",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kit",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "mira",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "kit",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Mira Barrage and Kit Sparkler leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "kit__mira:A"
-    },
-    {
-      "pairId": "lumen__noctua",
-      "a": "noctua",
-      "b": "lumen",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Noctua Bay makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "noctua",
-          "line": "Dreams in flight paths."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "lumen__noctua:C"
-    },
-    {
-      "pairId": "lumen__noctua",
-      "a": "noctua",
-      "b": "lumen",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Noctua Bay makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "noctua",
-          "line": "Dreams in flight paths."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "noctua",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "lumen__noctua:B"
-    },
-    {
-      "pairId": "auditor__odessa",
-      "a": "odessa",
-      "b": "auditor",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__odessa:C"
-    },
-    {
-      "pairId": "auditor__odessa",
-      "a": "odessa",
-      "b": "auditor",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__odessa:B"
-    },
-    {
-      "pairId": "odessa__yeva",
-      "a": "odessa",
-      "b": "yeva",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Odessa Krail makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "odessa__yeva:C"
-    },
-    {
-      "pairId": "odessa__yeva",
-      "a": "odessa",
-      "b": "yeva",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Odessa Krail makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "odessa__yeva:B"
-    },
-    {
-      "pairId": "kit__quill",
-      "a": "quill",
-      "b": "kit",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "kit__quill:C"
-    },
-    {
-      "pairId": "kit__quill",
-      "a": "quill",
-      "b": "kit",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "quill",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kit",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "kit__quill:B"
-    },
-    {
-      "pairId": "auditor__rusk",
-      "a": "rusk",
-      "b": "auditor",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__rusk:C"
-    },
-    {
-      "pairId": "auditor__rusk",
-      "a": "rusk",
-      "b": "auditor",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Ledger with legs."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "auditor",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "auditor__rusk:B"
-    },
-    {
-      "pairId": "rusk__yeva",
-      "a": "rusk",
-      "b": "yeva",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Rusk Halloway makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "rusk__yeva:C"
-    },
-    {
-      "pairId": "rusk__yeva",
-      "a": "rusk",
-      "b": "yeva",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Rusk Halloway makes Whisper-of-Ash Yeva stay one more minute."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "rusk__yeva:B"
-    },
-    {
       "id": "noctua__solarium:C",
       "pairId": "noctua__solarium",
       "a": "noctua",
@@ -2350,7 +528,7 @@
         },
         {
           "speaker": "noctua",
-          "line": "Dreams in flight paths."
+          "line": "Dreams in flight paths. Yours stay on the ground."
         },
         {
           "speaker": "solarium",
@@ -2369,352 +547,6 @@
           "line": "Sky map, pad garden. Spot meets stay — and both get fed."
         }
       ]
-    },
-    {
-      "pairId": "noctua__solarium",
-      "a": "solarium",
-      "b": "noctua",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Solarium makes Noctua Bay stay one more minute."
-        },
-        {
-          "speaker": "solarium",
-          "line": "Spreadsheets, then sunlight."
-        },
-        {
-          "speaker": "noctua",
-          "line": "Dreams in flight paths."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "solarium",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "noctua",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "noctua__solarium:B"
-    },
-    {
-      "pairId": "solarium__tick",
-      "a": "solarium",
-      "b": "tick",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Solarium makes Tick Stream stay one more minute."
-        },
-        {
-          "speaker": "solarium",
-          "line": "Spreadsheets, then sunlight."
-        },
-        {
-          "speaker": "tick",
-          "line": "Speaks in plurals."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "solarium__tick:C"
-    },
-    {
-      "pairId": "solarium__tick",
-      "a": "solarium",
-      "b": "tick",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Solarium makes Tick Stream stay one more minute."
-        },
-        {
-          "speaker": "solarium",
-          "line": "Spreadsheets, then sunlight."
-        },
-        {
-          "speaker": "tick",
-          "line": "Speaks in plurals."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "solarium",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "tick",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "solarium__tick:B"
-    },
-    {
-      "pairId": "grath__spoke",
-      "a": "spoke",
-      "b": "grath",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Grath Arrears stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "grath__spoke:C"
-    },
-    {
-      "pairId": "grath__spoke",
-      "a": "spoke",
-      "b": "grath",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Grath Arrears stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "grath",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "grath__spoke:B"
-    },
-    {
-      "pairId": "halq__spoke",
-      "a": "spoke",
-      "b": "halq",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Sisu Halq stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "halq__spoke:C"
-    },
-    {
-      "pairId": "halq__spoke",
-      "a": "spoke",
-      "b": "halq",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Sisu Halq stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "halq",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "halq__spoke:B"
-    },
-    {
-      "pairId": "lumen__spoke",
-      "a": "spoke",
-      "b": "lumen",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "lumen__spoke:C"
-    },
-    {
-      "pairId": "lumen__spoke",
-      "a": "spoke",
-      "b": "lumen",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "lumen__spoke:B"
     },
     {
       "id": "nox__spoke:C",
@@ -2738,7 +570,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Tell me before the next one."
         },
         {
           "speaker": "spoke",
@@ -2757,124 +589,6 @@
           "line": "Tithe gets a scout. Scout gets a reason to come home."
         }
       ]
-    },
-    {
-      "pairId": "nox__spoke",
-      "a": "spoke",
-      "b": "nox",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Spoke makes Nox Tithe stay one more minute."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "nox__spoke:B"
-    },
-    {
-      "pairId": "quill__stride",
-      "a": "stride",
-      "b": "quill",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "stride",
-          "line": "Baked speed, bad manners."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "quill__stride:C"
-    },
-    {
-      "pairId": "quill__stride",
-      "a": "stride",
-      "b": "quill",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "stride",
-          "line": "Baked speed, bad manners."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "stride",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "quill",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "quill__stride:B"
     },
     {
       "id": "lumen__tick:C",
@@ -2898,7 +612,7 @@
         },
         {
           "speaker": "lumen",
-          "line": "Tithe the grid."
+          "line": "Tithe the grid. Your factory drinks from it too."
         },
         {
           "speaker": "tick",
@@ -2917,428 +631,6 @@
           "line": "Holy furniture. Swarm sight. The pad learns it has peripheral vision."
         }
       ]
-    },
-    {
-      "pairId": "lumen__tick",
-      "a": "tick",
-      "b": "lumen",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Tick Stream makes Sister Lumen stay one more minute."
-        },
-        {
-          "speaker": "tick",
-          "line": "Speaks in plurals."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Tithe the grid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "tick",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "lumen",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "lumen__tick:B"
-    },
-    {
-      "pairId": "kit__twitch",
-      "a": "twitch",
-      "b": "kit",
-      "rank": "C",
-      "title": "grins that escalate",
-      "polarity": "mirror",
-      "motif": "grins that escalate",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Grins that escalate. Same ledger, different ink."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Kit Sparkler, Twitcher almost recognizes a face."
-        }
-      ],
-      "generated": true,
-      "id": "kit__twitch:C"
-    },
-    {
-      "pairId": "kit__twitch",
-      "a": "twitch",
-      "b": "kit",
-      "rank": "B",
-      "title": "grins that escalate",
-      "polarity": "mirror",
-      "motif": "grins that escalate",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Grins that escalate. Same ledger, different ink."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "kit",
-          "line": "Fireworks at walking distance."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Kit Sparkler, Twitcher almost recognizes a face."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "kit",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "kit__twitch:B"
-    },
-    {
-      "pairId": "mira__twitch",
-      "a": "twitch",
-      "b": "mira",
-      "rank": "C",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Twitcher makes Mira Barrage stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "mira__twitch:C"
-    },
-    {
-      "pairId": "mira__twitch",
-      "a": "twitch",
-      "b": "mira",
-      "rank": "B",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Twitcher makes Mira Barrage stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "mira",
-          "line": "Napalm is confetti."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "mira",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "mira__twitch:B"
-    },
-    {
-      "pairId": "twitch__veil",
-      "a": "twitch",
-      "b": "veil",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Twitcher makes Veil & Compass stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "twitch__veil:C"
-    },
-    {
-      "pairId": "twitch__veil",
-      "a": "twitch",
-      "b": "veil",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Twitcher makes Veil & Compass stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "veil",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "twitch__veil:B"
-    },
-    {
-      "pairId": "nox__vale",
-      "a": "vale",
-      "b": "nox",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Vale Soft makes Nox Tithe stay one more minute."
-        },
-        {
-          "speaker": "vale",
-          "line": "The wall never saw the invoice."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "nox__vale:C"
-    },
-    {
-      "pairId": "nox__vale",
-      "a": "vale",
-      "b": "nox",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Vale Soft makes Nox Tithe stay one more minute."
-        },
-        {
-          "speaker": "vale",
-          "line": "The wall never saw the invoice."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "vale",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "nox__vale:B"
-    },
-    {
-      "pairId": "odessa__vane",
-      "a": "vane",
-      "b": "odessa",
-      "rank": "C",
-      "title": "flock vs tread command",
-      "polarity": "tension",
-      "motif": "flock vs tread command",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock vs tread command. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "odessa__vane:C"
-    },
-    {
-      "pairId": "odessa__vane",
-      "a": "vane",
-      "b": "odessa",
-      "rank": "B",
-      "title": "flock vs tread command",
-      "polarity": "tension",
-      "motif": "flock vs tread command",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock vs tread command. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "vane",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "odessa__vane:B"
     },
     {
       "id": "quill__vane:C",
@@ -3383,330 +675,6 @@
       ]
     },
     {
-      "pairId": "quill__vane",
-      "a": "vane",
-      "b": "quill",
-      "rank": "B",
-      "title": "Who gives the order",
-      "polarity": "tension",
-      "motif": "flock captain vs tread marshal",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock captain vs tread marshal. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "vane",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "quill",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "quill__vane:B"
-    },
-    {
-      "pairId": "quill__vane",
-      "a": "vane",
-      "b": "quill",
-      "rank": "A",
-      "title": "Who gives the order",
-      "polarity": "tension",
-      "motif": "flock captain vs tread marshal",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock captain vs tread marshal. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "vane",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "quill",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "vane",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "quill",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Ash-Captain Vane and Ash-Marshal Quill leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "quill__vane:A"
-    },
-    {
-      "pairId": "rusk__vane",
-      "a": "vane",
-      "b": "rusk",
-      "rank": "C",
-      "title": "flock vs tread command",
-      "polarity": "tension",
-      "motif": "flock vs tread command",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock vs tread command. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "rusk__vane:C"
-    },
-    {
-      "pairId": "rusk__vane",
-      "a": "vane",
-      "b": "rusk",
-      "rank": "B",
-      "title": "flock vs tread command",
-      "polarity": "tension",
-      "motif": "flock vs tread command",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Flock vs tread command. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "vane",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "rusk__vane:B"
-    },
-    {
-      "pairId": "grath__veil",
-      "a": "veil",
-      "b": "grath",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Veil & Compass makes Grath Arrears stay one more minute."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "grath__veil:C"
-    },
-    {
-      "pairId": "grath__veil",
-      "a": "veil",
-      "b": "grath",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Veil & Compass makes Grath Arrears stay one more minute."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "veil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "grath",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "grath__veil:B"
-    },
-    {
-      "pairId": "halq__veil",
-      "a": "veil",
-      "b": "halq",
-      "rank": "C",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Veil & Compass makes Sisu Halq stay one more minute."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "halq__veil:C"
-    },
-    {
-      "pairId": "halq__veil",
-      "a": "veil",
-      "b": "halq",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Veil & Compass makes Sisu Halq stay one more minute."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "halq",
-          "line": "Shoots map coordinates."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "veil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "halq",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "halq__veil:B"
-    },
-    {
       "id": "nox__veil:C",
       "pairId": "nox__veil",
       "a": "nox",
@@ -3728,7 +696,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Is fog a cheaper creditor?"
         },
         {
           "speaker": "veil",
@@ -3747,124 +715,6 @@
           "line": "Debt pad. Fog contract. The ledger and the haze shake hands."
         }
       ]
-    },
-    {
-      "pairId": "nox__veil",
-      "a": "veil",
-      "b": "nox",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Veil & Compass makes Nox Tithe stay one more minute."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "veil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "nox__veil:B"
-    },
-    {
-      "pairId": "quill__verse",
-      "a": "verse",
-      "b": "quill",
-      "rank": "C",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "verse",
-          "line": "Counts missiles out loud."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "quill__verse:C"
-    },
-    {
-      "pairId": "quill__verse",
-      "a": "verse",
-      "b": "quill",
-      "rank": "B",
-      "title": "kite vs hold",
-      "polarity": "tension",
-      "motif": "kite vs hold",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Kite vs hold. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "verse",
-          "line": "Counts missiles out loud."
-        },
-        {
-          "speaker": "quill",
-          "line": "Orders walk on treads."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "verse",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "quill",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "quill__verse:B"
     },
     {
       "id": "commando__warder:C",
@@ -3972,7 +822,7 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked it. They left you the ford."
         },
         {
           "speaker": "anvil",
@@ -3991,276 +841,6 @@
           "line": "Snipe and plod — a cruel, complete sentence."
         }
       ]
-    },
-    {
-      "pairId": "anvil__yeva",
-      "a": "yeva",
-      "b": "anvil",
-      "rank": "B",
-      "title": "spot meets siege",
-      "polarity": "attract",
-      "motif": "spot meets siege",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Spot meets siege. Something in Whisper-of-Ash Yeva makes Anvil Mire stay one more minute."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Ghosts already walked it."
-        },
-        {
-          "speaker": "anvil",
-          "line": "The river learns my weight."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "yeva",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "anvil",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "anvil__yeva:B"
-    },
-    {
-      "pairId": "hearth__odessa",
-      "a": "hearth",
-      "b": "odessa",
-      "rank": "C",
-      "title": "threshold and hearth",
-      "polarity": "attract",
-      "motif": "threshold and hearth",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Threshold and hearth. Something in Hearth makes Odessa Krail stay one more minute."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "hearth__odessa:C"
-    },
-    {
-      "pairId": "hearth__odessa",
-      "a": "hearth",
-      "b": "odessa",
-      "rank": "B",
-      "title": "threshold and hearth",
-      "polarity": "attract",
-      "motif": "threshold and hearth",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Threshold and hearth. Something in Hearth makes Odessa Krail stay one more minute."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "hearth",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "hearth__odessa:B"
-    },
-    {
-      "pairId": "twitch__vale",
-      "a": "twitch",
-      "b": "vale",
-      "rank": "C",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Twitcher makes Vale Soft stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "vale",
-          "line": "The wall never saw the invoice."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        }
-      ],
-      "generated": true,
-      "id": "twitch__vale:C"
-    },
-    {
-      "pairId": "twitch__vale",
-      "a": "twitch",
-      "b": "vale",
-      "rank": "B",
-      "title": "push meets refuse",
-      "polarity": "attract",
-      "motif": "push meets refuse",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Push meets refuse. Something in Twitcher makes Vale Soft stay one more minute."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Grins with a welder."
-        },
-        {
-          "speaker": "vale",
-          "line": "The wall never saw the invoice."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The hearth notices before either of you does."
-        },
-        {
-          "speaker": "twitch",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "vale",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "twitch__vale:B"
-    },
-    {
-      "pairId": "infestor__volt",
-      "a": "infestor",
-      "b": "volt",
-      "rank": "C",
-      "title": "grow quiet vs see loud",
-      "polarity": "tension",
-      "motif": "grow quiet vs see loud",
-      "unlock": {
-        "coDeploy": 1,
-        "campLevelMin": 0,
-        "bondMin": 0
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Grow quiet vs see loud. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "infestor",
-          "line": "Company grows itself."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        }
-      ],
-      "generated": true,
-      "id": "infestor__volt:C"
-    },
-    {
-      "pairId": "infestor__volt",
-      "a": "infestor",
-      "b": "volt",
-      "rank": "B",
-      "title": "grow quiet vs see loud",
-      "polarity": "tension",
-      "motif": "grow quiet vs see loud",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Grow quiet vs see loud. The room gets smaller when both of you stand in it."
-        },
-        {
-          "speaker": "infestor",
-          "line": "Company grows itself."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Not enemies. Not easy."
-        },
-        {
-          "speaker": "infestor",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "volt",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "infestor__volt:B"
     },
     {
       "id": "ketha__vane:C",
@@ -4292,7 +872,7 @@
         },
         {
           "speaker": "vane",
-          "line": "Pack is one thought."
+          "line": "Pack is one thought. You're in it."
         },
         {
           "speaker": "ketha",
@@ -4347,60 +927,6 @@
       ]
     },
     {
-      "pairId": "ketha__vane",
-      "a": "vane",
-      "b": "ketha",
-      "rank": "A",
-      "title": "Pack memory",
-      "polarity": "bond",
-      "motif": "captain and unfinished sentences",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Captain and unfinished sentences. Ash-Captain Vane keeps the quiet. Ketha fills it."
-        },
-        {
-          "speaker": "vane",
-          "line": "Pack is one thought."
-        },
-        {
-          "speaker": "ketha",
-          "line": "Wrecks are unfinished sentences."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You two keep finding the same fire."
-        },
-        {
-          "speaker": "vane",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "ketha",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "vane",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "ketha",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Ash-Captain Vane and Ketha leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "ketha__vane:A"
-    },
-    {
       "id": "veil__volt:C",
       "pairId": "veil__volt",
       "a": "veil",
@@ -4422,11 +948,11 @@
         },
         {
           "speaker": "veil",
-          "line": "Fog is the payroll."
+          "line": "Fog is the payroll. Light's the leak."
         },
         {
           "speaker": "volt",
-          "line": "Sight is a wound you give them."
+          "line": "Sight is a wound you give them. Fog just postpones it."
         },
         {
           "speaker": "veil",
@@ -4441,102 +967,6 @@
           "line": "Eyes department, divided. Productive. Loud."
         }
       ]
-    },
-    {
-      "pairId": "veil__volt",
-      "a": "veil",
-      "b": "volt",
-      "rank": "B",
-      "title": "See or hide",
-      "polarity": "friction",
-      "motif": "fog payroll vs lightning wound",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Fog payroll vs lightning wound. Veil & Compass's method scrapes Volt Lash's."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The camp hears the argument before the words."
-        },
-        {
-          "speaker": "veil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "volt",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "veil__volt:B"
-    },
-    {
-      "pairId": "veil__volt",
-      "a": "veil",
-      "b": "volt",
-      "rank": "A",
-      "title": "See or hide",
-      "polarity": "friction",
-      "motif": "fog payroll vs lightning wound",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Fog payroll vs lightning wound. Veil & Compass's method scrapes Volt Lash's."
-        },
-        {
-          "speaker": "veil",
-          "line": "Fog is the payroll."
-        },
-        {
-          "speaker": "volt",
-          "line": "Sight is a wound you give them."
-        },
-        {
-          "speaker": "narrator",
-          "line": "The camp hears the argument before the words."
-        },
-        {
-          "speaker": "veil",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "volt",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "veil",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "volt",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Veil & Compass and Volt Lash leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "veil__volt:A"
     },
     {
       "id": "grath__nox:C",
@@ -4560,11 +990,11 @@
         },
         {
           "speaker": "grath",
-          "line": "Three wars unpaid."
+          "line": "Three wars unpaid. You?"
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Interest compounds."
         },
         {
           "speaker": "grath",
@@ -4579,102 +1009,6 @@
           "line": "Arrears recognize arrears."
         }
       ]
-    },
-    {
-      "pairId": "grath__nox",
-      "a": "grath",
-      "b": "nox",
-      "rank": "B",
-      "title": "Two debts",
-      "polarity": "mirror",
-      "motif": "wages and weather arrears",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Wages and weather arrears. Same ledger, different ink."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Nox Tithe, Grath Arrears almost recognizes a face."
-        },
-        {
-          "speaker": "grath",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "grath__nox:B"
-    },
-    {
-      "pairId": "grath__nox",
-      "a": "grath",
-      "b": "nox",
-      "rank": "A",
-      "title": "Two debts",
-      "polarity": "mirror",
-      "motif": "wages and weather arrears",
-      "unlock": {
-        "coDeploy": 3,
-        "campLevelMin": 2,
-        "bondMin": 55
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Wages and weather arrears. Same ledger, different ink."
-        },
-        {
-          "speaker": "grath",
-          "line": "Three wars unpaid."
-        },
-        {
-          "speaker": "nox",
-          "line": "Still paying for the last sky."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Looking at Nox Tithe, Grath Arrears almost recognizes a face."
-        },
-        {
-          "speaker": "grath",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "nox",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        },
-        {
-          "speaker": "grath",
-          "line": "If the next wall takes one of us, the other finishes the work."
-        },
-        {
-          "speaker": "nox",
-          "line": "That's not a promise. That's logistics."
-        },
-        {
-          "speaker": "narrator",
-          "line": "Support locks. Grath Arrears and Nox Tithe leave the hearth different."
-        }
-      ],
-      "generated": true,
-      "id": "grath__nox:A"
     },
     {
       "id": "spoke__tick:C",
@@ -4698,7 +1032,7 @@
         },
         {
           "speaker": "spoke",
-          "line": "Only trusts wheels."
+          "line": "Wheels. Always wheels."
         },
         {
           "speaker": "tick",
@@ -4717,48 +1051,6 @@
           "line": "Sight, two dialects. The company is richer for the argument."
         }
       ]
-    },
-    {
-      "pairId": "spoke__tick",
-      "a": "spoke",
-      "b": "tick",
-      "rank": "B",
-      "title": "How eyes multiply",
-      "polarity": "sibling",
-      "motif": "wheels and plurals",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Wheels and plurals. Same dirt. Different scar."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Only trusts wheels."
-        },
-        {
-          "speaker": "tick",
-          "line": "Speaks in plurals."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You argue like people who already shared a trench."
-        },
-        {
-          "speaker": "spoke",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "tick",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "spoke__tick:B"
     },
     {
       "id": "odessa__rusk:C",
@@ -4782,7 +1074,7 @@
         },
         {
           "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
+          "line": "Gate, jammed gat, a lie. Every door's a lie."
         },
         {
           "speaker": "odessa",
@@ -4801,48 +1093,6 @@
           "line": "Sibling dirt. They'll die arguing which threshold mattered."
         }
       ]
-    },
-    {
-      "pairId": "odessa__rusk",
-      "a": "rusk",
-      "b": "odessa",
-      "rank": "B",
-      "title": "Two hinges",
-      "polarity": "sibling",
-      "motif": "gate door and ford door",
-      "unlock": {
-        "coDeploy": 2,
-        "campLevelMin": 1,
-        "bondMin": 25
-      },
-      "beats": [
-        {
-          "speaker": "narrator",
-          "line": "Gate door and ford door. Same dirt. Different scar."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Fords are doors."
-        },
-        {
-          "speaker": "narrator",
-          "line": "You argue like people who already shared a trench."
-        },
-        {
-          "speaker": "rusk",
-          "line": "Still hearing you in the kit after the Drop."
-        },
-        {
-          "speaker": "odessa",
-          "line": "Then keep hearing it. The ash does not edit us clean."
-        }
-      ],
-      "generated": true,
-      "id": "odessa__rusk:B"
     },
     {
       "id": "bro__yeva:C",
@@ -4866,7 +1116,7 @@
         },
         {
           "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
+          "line": "Yeah. I'll take that wall. The one with your ghosts on it?"
         },
         {
           "speaker": "yeva",
@@ -6152,7 +2402,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. You never learned to leave."
         },
         {
           "speaker": "mammoth",
@@ -6334,7 +2584,7 @@
         },
         {
           "speaker": "phoenix",
-          "line": "You made me a road."
+          "line": "You cleared me a lane."
         },
         {
           "speaker": "thresh",
@@ -7000,7 +3250,7 @@
         },
         {
           "speaker": "stride",
-          "line": "Exactly."
+          "line": "Nobody ever does. That's the job."
         }
       ]
     },
@@ -7412,11 +3662,11 @@
         },
         {
           "speaker": "twitch",
-          "line": "Grins with a welder."
+          "line": "Grins with a welder. Check under your pillow."
         },
         {
           "speaker": "commando",
-          "line": "Mines before the argument."
+          "line": "Mines before the argument. Your bench had it coming."
         },
         {
           "speaker": "twitch",
@@ -7510,7 +3760,7 @@
         },
         {
           "speaker": "cauter",
-          "line": "Riot as punctuation."
+          "line": "Riot as punctuation. That wall got a full stop."
         },
         {
           "speaker": "kit",
@@ -8012,7 +4262,7 @@
         },
         {
           "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
+          "line": "Yeah. We'll take that wall. Both of us, probably."
         },
         {
           "speaker": "halbard",
@@ -8220,7 +4470,7 @@
         },
         {
           "speaker": "infestor",
-          "line": "Company grows itself."
+          "line": "Company grows itself. In good soil."
         },
         {
           "speaker": "solarium",
@@ -8314,7 +4564,7 @@
         },
         {
           "speaker": "infestor",
-          "line": "Company grows itself."
+          "line": "Company grows itself. Names are for the ones who stop."
         },
         {
           "speaker": "ketha",
@@ -8506,11 +4756,11 @@
         },
         {
           "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
+          "line": "Gate's jammed shut. Your side?"
         },
         {
           "speaker": "warder",
-          "line": "Owns a circle of dirt."
+          "line": "Circle's quiet."
         },
         {
           "speaker": "rusk",
@@ -8578,7 +4828,7 @@
         },
         {
           "speaker": "rusk",
-          "line": "You moved."
+          "line": "You left the circle."
         },
         {
           "speaker": "warder",
@@ -8608,11 +4858,11 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked the fog. You walked behind them."
         },
         {
           "speaker": "vale",
-          "line": "The wall never saw the invoice."
+          "line": "The wall never saw the invoice. Nor you."
         },
         {
           "speaker": "yeva",
@@ -8902,7 +5152,7 @@
         },
         {
           "speaker": "mask",
-          "line": "Every throne needs a spare."
+          "line": "Every throne needs a spare. I'm not sure I'm even that."
         },
         {
           "speaker": "bro",
@@ -9660,7 +5910,7 @@
         },
         {
           "speaker": "commando",
-          "line": "Mines before the argument."
+          "line": "Mines before the argument. Stay behind the flags."
         },
         {
           "speaker": "loom",
@@ -10156,7 +6406,7 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked this field."
         },
         {
           "speaker": "noctua",
@@ -10586,7 +6836,7 @@
         },
         {
           "speaker": "starlight",
-          "line": "Mine."
+          "line": "That one's mine."
         },
         {
           "speaker": "warder",
@@ -14538,7 +10788,7 @@
         },
         {
           "speaker": "thresh",
-          "line": "Weather comes from above."
+          "line": "Weather comes from above. Always has."
         },
         {
           "speaker": "kettle",
@@ -14644,7 +10894,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. Ground shakes for a mile."
         },
         {
           "speaker": "thresh",
@@ -14742,7 +10992,7 @@
         },
         {
           "speaker": "anvil",
-          "line": "The river learns my weight."
+          "line": "The river learns my weight. Every stone of it."
         },
         {
           "speaker": "gale",
@@ -14844,7 +11094,7 @@
         },
         {
           "speaker": "mask",
-          "line": "Every throne needs a spare."
+          "line": "Every throne needs a spare. Walk mine."
         },
         {
           "speaker": "pavise",
@@ -14942,7 +11192,7 @@
         },
         {
           "speaker": "rumor",
-          "line": "Everything changes sides eventually."
+          "line": "Everything changes sides eventually. Those four did it this morning."
         },
         {
           "speaker": "auditor",
@@ -15032,7 +11282,7 @@
         },
         {
           "speaker": "veil",
-          "line": "Fog is the payroll."
+          "line": "Fog is the payroll. You're not on it."
         },
         {
           "speaker": "rumor",

@@ -7,7 +7,7 @@
     "topEdges": 64,
     "heroCount": 64,
     "edgeCount": 198,
-    "talkCount": 417,
+    "talkCount": 324,
     "authoredSeeds": 154,
     "umweltAxes": [
       "energy",
@@ -3262,11 +3262,7 @@
       "bHook": "The river learns my weight.",
       "aGlyph": "+mob·+off·−pad·+led",
       "bGlyph": "+off·−mob·+pad",
-      "talkIds": {
-        "C": "anvil__auditor:C",
-        "B": "anvil__auditor:B",
-        "A": "anvil__auditor:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "stay meets stride",
         "boost": 0.55,
@@ -3329,9 +3325,7 @@
       "aGlyph": "−ene·+off·−mob·+hea",
       "bGlyph": "+off·−mob·+pad",
       "talkIds": {
-        "C": "anvil__brakhov:C",
-        "B": "anvil__brakhov:B",
-        "A": "anvil__brakhov:A"
+        "C": "anvil__brakhov:C"
       },
       "umwelt": {
         "motif": "shared offense mark",
@@ -3444,9 +3438,7 @@
       "aGlyph": "+off·−mob·+pad",
       "bGlyph": "+mob·+sig·+fog·−pad",
       "talkIds": {
-        "C": "anvil__volt:C",
-        "B": "anvil__volt:B",
-        "A": "anvil__volt:A"
+        "C": "anvil__volt:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -3507,9 +3499,7 @@
       "aGlyph": "+mob·−pad·+sig·+fog",
       "bGlyph": "+off·−mob·+pad",
       "talkIds": {
-        "C": "anvil__yeva:C",
-        "B": "anvil__yeva:B",
-        "A": "anvil__yeva:A"
+        "C": "anvil__yeva:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -3926,11 +3916,7 @@
       "bHook": "Ledger with legs.",
       "aGlyph": "+pad·+off·−mob·+led",
       "bGlyph": "+mob·+off·−pad·+led",
-      "talkIds": {
-        "C": "auditor__halq:C",
-        "B": "auditor__halq:B",
-        "A": "auditor__halq:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -4045,11 +4031,7 @@
       "bHook": "Ledger with legs.",
       "aGlyph": "+pad·+off·−mob",
       "bGlyph": "+mob·+off·−pad·+led",
-      "talkIds": {
-        "C": "auditor__odessa:C",
-        "B": "auditor__odessa:B",
-        "A": "auditor__odessa:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -4132,11 +4114,7 @@
       "bHook": "Ledger with legs.",
       "aGlyph": "+pad·+off·−mob",
       "bGlyph": "+mob·+off·−pad·+led",
-      "talkIds": {
-        "C": "auditor__rusk:C",
-        "B": "auditor__rusk:B",
-        "A": "auditor__rusk:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -4394,11 +4372,7 @@
       "bHook": "House learned to knock.",
       "aGlyph": "−ene·+off·−mob·+hea",
       "bGlyph": "+off·−mob·−ene·+pad",
-      "talkIds": {
-        "C": "brakhov__fatboy:C",
-        "B": "brakhov__fatboy:B",
-        "A": "brakhov__fatboy:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "shared offense mark",
         "boost": 0.529,
@@ -4468,9 +4442,7 @@
       "aGlyph": "+ene·−mob·+pad·−off",
       "bGlyph": "−ene·+off·−mob·+hea",
       "talkIds": {
-        "C": "brakhov__hearth:C",
-        "B": "brakhov__hearth:B",
-        "A": "brakhov__hearth:A"
+        "C": "brakhov__hearth:C"
       },
       "umwelt": {
         "motif": "supply meets hunger",
@@ -4624,8 +4596,7 @@
       "bGlyph": "+fog·+off·−ene·+led",
       "talkIds": {
         "C": "brakhov__vale:C",
-        "B": "brakhov__vale:B",
-        "A": "brakhov__vale:A"
+        "B": "brakhov__vale:B"
       },
       "umwelt": {
         "motif": "shared offense mark",
@@ -4687,11 +4658,7 @@
       "bHook": "House learned to knock.",
       "aGlyph": "+off·−mob·−ene·+led",
       "bGlyph": "+off·−mob·−ene·+pad",
-      "talkIds": {
-        "C": "bro__fatboy:C",
-        "B": "bro__fatboy:B",
-        "A": "bro__fatboy:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "shared offense mark",
         "boost": 0.372,
@@ -4805,11 +4772,7 @@
       "bHook": "Yeah. I'll take that wall.",
       "aGlyph": "+ene·−mob·+pad·−off",
       "bGlyph": "+off·−mob·−ene·+led",
-      "talkIds": {
-        "C": "bro__hearth:C",
-        "B": "bro__hearth:B",
-        "A": "bro__hearth:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "supply meets hunger",
         "boost": 0.62,
@@ -4918,11 +4881,7 @@
       "bHook": "Sight is a wound you give them.",
       "aGlyph": "+off·−mob·−ene·+led",
       "bGlyph": "+mob·+sig·+fog·−pad",
-      "talkIds": {
-        "C": "bro__volt:C",
-        "B": "bro__volt:B",
-        "A": "bro__volt:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "stay meets stride",
         "boost": 0.55,
@@ -5234,9 +5193,7 @@
       "aGlyph": "+fog·+mob·+cra·+pad",
       "bGlyph": "−mob·+pad·+led·−off",
       "talkIds": {
-        "C": "commando__nox:C",
-        "B": "commando__nox:B",
-        "A": "commando__nox:A"
+        "C": "commando__nox:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -5328,8 +5285,7 @@
       "bGlyph": "+fog·+mob·+cra·+pad",
       "talkIds": {
         "C": "commando__warder:C",
-        "B": "commando__warder:B",
-        "A": "commando__warder:A"
+        "B": "commando__warder:B"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -5603,11 +5559,7 @@
       "bHook": "House learned to knock.",
       "aGlyph": "+ene·−mob·+pad·−off",
       "bGlyph": "+off·−mob·−ene·+pad",
-      "talkIds": {
-        "C": "fatboy__hearth:C",
-        "B": "fatboy__hearth:B",
-        "A": "fatboy__hearth:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "supply meets hunger",
         "boost": 0.62,
@@ -5696,11 +5648,7 @@
       "bHook": "Tithe the grid.",
       "aGlyph": "+off·−mob·−ene·+pad",
       "bGlyph": "+ene·−off·−mob·+pad",
-      "talkIds": {
-        "C": "fatboy__lumen:C",
-        "B": "fatboy__lumen:B",
-        "A": "fatboy__lumen:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "push meets refuse",
         "boost": 0.62,
@@ -5848,8 +5796,7 @@
       "bGlyph": "+mob·+sig·+fog·−pad",
       "talkIds": {
         "C": "fatboy__volt:C",
-        "B": "fatboy__volt:B",
-        "A": "fatboy__volt:A"
+        "B": "fatboy__volt:B"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -6240,11 +6187,7 @@
       "bHook": "Three wars unpaid.",
       "aGlyph": "+mob·+sig·+fog·+led",
       "bGlyph": "+pad·+off·−mob·+led",
-      "talkIds": {
-        "C": "grath__spoke:C",
-        "B": "grath__spoke:B",
-        "A": "grath__spoke:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -6316,11 +6259,7 @@
       "bHook": "Three wars unpaid.",
       "aGlyph": "+sig·+fog·+mob·+led",
       "bGlyph": "+pad·+off·−mob·+led",
-      "talkIds": {
-        "C": "grath__veil:C",
-        "B": "grath__veil:B",
-        "A": "grath__veil:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -6387,9 +6326,7 @@
       "aGlyph": "+pad·+off·−mob·+led",
       "bGlyph": "+mob·−pad·+sig·+fog",
       "talkIds": {
-        "C": "grath__yeva:C",
-        "B": "grath__yeva:B",
-        "A": "grath__yeva:A"
+        "C": "grath__yeva:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -6539,11 +6476,7 @@
       "bHook": "Fireworks at walking distance.",
       "aGlyph": "+pad·+off·−mob·+led",
       "bGlyph": "+mob·−pad·+off",
-      "talkIds": {
-        "C": "halq__kit:C",
-        "B": "halq__kit:B",
-        "A": "halq__kit:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -6652,11 +6585,7 @@
       "bHook": "Shoots map coordinates.",
       "aGlyph": "+mob·+sig·+fog·+led",
       "bGlyph": "+pad·+off·−mob·+led",
-      "talkIds": {
-        "C": "halq__spoke:C",
-        "B": "halq__spoke:B",
-        "A": "halq__spoke:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -6784,11 +6713,7 @@
       "bHook": "Shoots map coordinates.",
       "aGlyph": "+sig·+fog·+mob·+led",
       "bGlyph": "+pad·+off·−mob·+led",
-      "talkIds": {
-        "C": "halq__veil:C",
-        "B": "halq__veil:B",
-        "A": "halq__veil:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -6883,11 +6808,7 @@
       "bHook": "Ghosts already walked it.",
       "aGlyph": "+pad·+off·−mob·+led",
       "bGlyph": "+mob·−pad·+sig·+fog",
-      "talkIds": {
-        "C": "halq__yeva:C",
-        "B": "halq__yeva:B",
-        "A": "halq__yeva:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -6983,9 +6904,7 @@
       "aGlyph": "+ene·−mob·+pad·−off",
       "bGlyph": "+ene·−off·−mob·+pad",
       "talkIds": {
-        "C": "hearth__lumen:C",
-        "B": "hearth__lumen:B",
-        "A": "hearth__lumen:A"
+        "C": "hearth__lumen:C"
       },
       "umwelt": {
         "motif": "shared energy mark",
@@ -7358,9 +7277,7 @@
       "aGlyph": "+off·+hea·−ene·−pad",
       "bGlyph": "+pad·+sky·−off",
       "talkIds": {
-        "C": "kettle__mira:C",
-        "B": "kettle__mira:B",
-        "A": "kettle__mira:A"
+        "C": "kettle__mira:C"
       },
       "umwelt": {
         "motif": "push meets refuse",
@@ -7590,9 +7507,7 @@
       "aGlyph": "+off·+hea·−ene·−pad",
       "bGlyph": "+mob·−pad·+off",
       "talkIds": {
-        "C": "kit__mira:C",
-        "B": "kit__mira:B",
-        "A": "kit__mira:A"
+        "C": "kit__mira:C"
       },
       "umwelt": {
         "motif": "shared offense mark",
@@ -7650,11 +7565,7 @@
       "bHook": "Fireworks at walking distance.",
       "aGlyph": "+off·+pad·+hea",
       "bGlyph": "+mob·−pad·+off",
-      "talkIds": {
-        "C": "kit__quill:C",
-        "B": "kit__quill:B",
-        "A": "kit__quill:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.299,
@@ -7712,11 +7623,7 @@
       "bHook": "Fireworks at walking distance.",
       "aGlyph": "+cra·+ene·−off·+pad",
       "bGlyph": "+mob·−pad·+off",
-      "talkIds": {
-        "C": "kit__twitch:C",
-        "B": "kit__twitch:B",
-        "A": "kit__twitch:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.54,
@@ -7828,11 +7735,7 @@
       "bHook": "Tithe the grid.",
       "aGlyph": "+mob·+sig·+fog·+sky",
       "bGlyph": "+ene·−off·−mob·+pad",
-      "talkIds": {
-        "C": "lumen__noctua:C",
-        "B": "lumen__noctua:B",
-        "A": "lumen__noctua:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -7918,11 +7821,7 @@
       "bHook": "Tithe the grid.",
       "aGlyph": "+mob·+sig·+fog·+led",
       "bGlyph": "+ene·−off·−mob·+pad",
-      "talkIds": {
-        "C": "lumen__spoke:C",
-        "B": "lumen__spoke:B",
-        "A": "lumen__spoke:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -7989,9 +7888,7 @@
       "aGlyph": "+sig·+fog·+mob·−off",
       "bGlyph": "+ene·−off·−mob·+pad",
       "talkIds": {
-        "C": "lumen__tick:C",
-        "B": "lumen__tick:B",
-        "A": "lumen__tick:A"
+        "C": "lumen__tick:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -8372,11 +8269,7 @@
       "bHook": "Napalm is confetti.",
       "aGlyph": "+cra·+ene·−off·+pad",
       "bGlyph": "+off·+hea·−ene·−pad",
-      "talkIds": {
-        "C": "mira__twitch:C",
-        "B": "mira__twitch:B",
-        "A": "mira__twitch:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "push meets refuse",
         "boost": 0.62,
@@ -8459,9 +8352,7 @@
       "aGlyph": "+ene·+cra·+pad·−off",
       "bGlyph": "+mob·+sig·+fog·+sky",
       "talkIds": {
-        "C": "noctua__solarium:C",
-        "B": "noctua__solarium:B",
-        "A": "noctua__solarium:A"
+        "C": "noctua__solarium:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -8661,9 +8552,7 @@
       "aGlyph": "+mob·+sig·+fog·+led",
       "bGlyph": "−mob·+pad·+led·−off",
       "talkIds": {
-        "C": "nox__spoke:C",
-        "B": "nox__spoke:B",
-        "A": "nox__spoke:A"
+        "C": "nox__spoke:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -8787,11 +8676,7 @@
       "bHook": "Still paying for the last sky.",
       "aGlyph": "+fog·+off·−ene·+led",
       "bGlyph": "−mob·+pad·+led·−off",
-      "talkIds": {
-        "C": "nox__vale:C",
-        "B": "nox__vale:B",
-        "A": "nox__vale:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -8850,9 +8735,7 @@
       "aGlyph": "+sig·+fog·+mob·+led",
       "bGlyph": "−mob·+pad·+led·−off",
       "talkIds": {
-        "C": "nox__veil:C",
-        "B": "nox__veil:B",
-        "A": "nox__veil:A"
+        "C": "nox__veil:C"
       },
       "umwelt": {
         "motif": "spot meets siege",
@@ -8920,11 +8803,7 @@
       "bHook": "Fords are doors.",
       "aGlyph": "+mob·−pad·+off·+sig",
       "bGlyph": "+pad·+off·−mob",
-      "talkIds": {
-        "C": "odessa__vane:C",
-        "B": "odessa__vane:B",
-        "A": "odessa__vane:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -8979,11 +8858,7 @@
       "bHook": "Ghosts already walked it.",
       "aGlyph": "+pad·+off·−mob",
       "bGlyph": "+mob·−pad·+sig·+fog",
-      "talkIds": {
-        "C": "odessa__yeva:C",
-        "B": "odessa__yeva:B",
-        "A": "odessa__yeva:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -9193,11 +9068,7 @@
       "bHook": "Orders walk on treads.",
       "aGlyph": "+mob·−pad·+off",
       "bGlyph": "+off·+pad·+hea",
-      "talkIds": {
-        "C": "quill__stride:C",
-        "B": "quill__stride:B",
-        "A": "quill__stride:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.296,
@@ -9253,9 +9124,7 @@
       "aGlyph": "+mob·−pad·+off·+sig",
       "bGlyph": "+off·+pad·+hea",
       "talkIds": {
-        "C": "quill__vane:C",
-        "B": "quill__vane:B",
-        "A": "quill__vane:A"
+        "C": "quill__vane:C"
       },
       "umwelt": {
         "motif": "pad functional circle",
@@ -9306,11 +9175,7 @@
       "bHook": "Orders walk on treads.",
       "aGlyph": "+mob·−pad·+led·+off",
       "bGlyph": "+off·+pad·+hea",
-      "talkIds": {
-        "C": "quill__verse:C",
-        "B": "quill__verse:B",
-        "A": "quill__verse:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.296,
@@ -9525,11 +9390,7 @@
       "bHook": "Gate, jammed gat, a lie.",
       "aGlyph": "+mob·−pad·+off·+sig",
       "bGlyph": "+pad·+off·−mob",
-      "talkIds": {
-        "C": "rusk__vane:C",
-        "B": "rusk__vane:B",
-        "A": "rusk__vane:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.55,
@@ -9611,11 +9472,7 @@
       "bHook": "Ghosts already walked it.",
       "aGlyph": "+pad·+off·−mob",
       "bGlyph": "+mob·−pad·+sig·+fog",
-      "talkIds": {
-        "C": "rusk__yeva:C",
-        "B": "rusk__yeva:B",
-        "A": "rusk__yeva:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -9733,11 +9590,7 @@
       "bHook": "Speaks in plurals.",
       "aGlyph": "+ene·+cra·+pad·−off",
       "bGlyph": "+sig·+fog·+mob·−off",
-      "talkIds": {
-        "C": "solarium__tick:C",
-        "B": "solarium__tick:B",
-        "A": "solarium__tick:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.62,
@@ -10096,11 +9949,7 @@
       "bHook": "Fog is the payroll.",
       "aGlyph": "+cra·+ene·−off·+pad",
       "bGlyph": "+sig·+fog·+mob·+led",
-      "talkIds": {
-        "C": "twitch__veil:C",
-        "B": "twitch__veil:B",
-        "A": "twitch__veil:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "spot meets siege",
         "boost": 0.61,
@@ -10195,11 +10044,7 @@
       "bHook": "Fords are doors.",
       "aGlyph": "+ene·−mob·+pad·−off",
       "bGlyph": "+pad·+off·−mob",
-      "talkIds": {
-        "C": "hearth__odessa:C",
-        "B": "hearth__odessa:B",
-        "A": "hearth__odessa:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "push meets refuse",
         "boost": 0.55,
@@ -10253,11 +10098,7 @@
       "bHook": "The wall never saw the invoice.",
       "aGlyph": "+cra·+ene·−off·+pad",
       "bGlyph": "+fog·+off·−ene·+led",
-      "talkIds": {
-        "C": "twitch__vale:C",
-        "B": "twitch__vale:B",
-        "A": "twitch__vale:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "push meets refuse",
         "boost": 0.62,
@@ -10325,11 +10166,7 @@
       "bHook": "Sight is a wound you give them.",
       "aGlyph": "+pad·+cra",
       "bGlyph": "+mob·+sig·+fog·−pad",
-      "talkIds": {
-        "C": "infestor__volt:C",
-        "B": "infestor__volt:B",
-        "A": "infestor__volt:A"
-      },
+      "talkIds": {},
       "umwelt": {
         "motif": "pad functional circle",
         "boost": 0.248,
@@ -10371,8 +10208,7 @@
       "bGlyph": "−off·+cra·+pad",
       "talkIds": {
         "C": "ketha__vane:C",
-        "B": "ketha__vane:B",
-        "A": "ketha__vane:A"
+        "B": "ketha__vane:B"
       },
       "umwelt": {
         "motif": "push meets refuse",
@@ -10425,9 +10261,7 @@
       "aGlyph": "+sig·+fog·+mob·+led",
       "bGlyph": "+mob·+sig·+fog·−pad",
       "talkIds": {
-        "C": "veil__volt:C",
-        "B": "veil__volt:B",
-        "A": "veil__volt:A"
+        "C": "veil__volt:C"
       },
       "umwelt": {
         "motif": "shared sight mark",
@@ -10488,9 +10322,7 @@
       "aGlyph": "+pad·+off·−mob·+led",
       "bGlyph": "−mob·+pad·+led·−off",
       "talkIds": {
-        "C": "grath__nox:C",
-        "B": "grath__nox:B",
-        "A": "grath__nox:A"
+        "C": "grath__nox:C"
       },
       "umwelt": {
         "motif": "shared pad mark",
@@ -10560,9 +10392,7 @@
       "aGlyph": "+mob·+sig·+fog·+led",
       "bGlyph": "+sig·+fog·+mob·−off",
       "talkIds": {
-        "C": "spoke__tick:C",
-        "B": "spoke__tick:B",
-        "A": "spoke__tick:A"
+        "C": "spoke__tick:C"
       },
       "umwelt": {
         "motif": "shared sight mark",
@@ -10632,9 +10462,7 @@
       "aGlyph": "+pad·+off·−mob",
       "bGlyph": "+pad·+off·−mob",
       "talkIds": {
-        "C": "odessa__rusk:C",
-        "B": "odessa__rusk:B",
-        "A": "odessa__rusk:A"
+        "C": "odessa__rusk:C"
       },
       "umwelt": {
         "motif": "shared pad mark",

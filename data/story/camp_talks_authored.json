@@ -32,7 +32,7 @@
         },
         {
           "speaker": "vane",
-          "line": "Pack is one thought."
+          "line": "Pack is one thought. You're in it."
         },
         {
           "speaker": "ketha",
@@ -150,7 +150,7 @@
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. Send the bill to the wall."
         },
         {
           "speaker": "vale",
@@ -276,11 +276,11 @@
         },
         {
           "speaker": "grath",
-          "line": "Three wars unpaid."
+          "line": "Three wars unpaid. You?"
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Interest compounds."
         },
         {
           "speaker": "grath",
@@ -360,7 +360,7 @@
         },
         {
           "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
+          "line": "Two quiet suns on one pad. Somebody's wasting light."
         },
         {
           "speaker": "lumen",
@@ -402,7 +402,7 @@
         },
         {
           "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
+          "line": "Gate, jammed gat, a lie. Every door's a lie."
         },
         {
           "speaker": "odessa",
@@ -444,7 +444,7 @@
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. You arrive wet."
         },
         {
           "speaker": "anvil",
@@ -486,11 +486,11 @@
         },
         {
           "speaker": "veil",
-          "line": "Fog is the payroll."
+          "line": "Fog is the payroll. Light's the leak."
         },
         {
           "speaker": "volt",
-          "line": "Sight is a wound you give them."
+          "line": "Sight is a wound you give them. Fog just postpones it."
         },
         {
           "speaker": "veil",
@@ -528,7 +528,7 @@
         },
         {
           "speaker": "spoke",
-          "line": "Only trusts wheels."
+          "line": "Wheels. Always wheels."
         },
         {
           "speaker": "tick",
@@ -654,11 +654,11 @@
         },
         {
           "speaker": "hearth",
-          "line": "Quiet sun. Won't go out."
+          "line": "You run hot, Brakhov. I run long."
         },
         {
           "speaker": "brakhov",
-          "line": "Name gone. Forward heat."
+          "line": "Name gone. Forward heat. Long is for people with names."
         },
         {
           "speaker": "hearth",
@@ -696,7 +696,7 @@
         },
         {
           "speaker": "anvil",
-          "line": "The river learns my weight."
+          "line": "The river learns my weight. Third crossing, it stopped arguing."
         },
         {
           "speaker": "volt",
@@ -738,7 +738,7 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked it. They left you the ford."
         },
         {
           "speaker": "anvil",
@@ -780,7 +780,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. Stand clear of the door."
         },
         {
           "speaker": "volt",
@@ -864,7 +864,7 @@
         },
         {
           "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
+          "line": "Yeah. I'll take that wall. The one with your ghosts on it?"
         },
         {
           "speaker": "yeva",
@@ -906,7 +906,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Is fog a cheaper creditor?"
         },
         {
           "speaker": "veil",
@@ -948,7 +948,7 @@
         },
         {
           "speaker": "grath",
-          "line": "Three wars unpaid."
+          "line": "Somebody owes me for this ridge."
         },
         {
           "speaker": "yeva",
@@ -990,7 +990,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Tell me before the next one."
         },
         {
           "speaker": "spoke",
@@ -1032,7 +1032,7 @@
         },
         {
           "speaker": "noctua",
-          "line": "Dreams in flight paths."
+          "line": "Dreams in flight paths. Yours stay on the ground."
         },
         {
           "speaker": "solarium",
@@ -1074,7 +1074,7 @@
         },
         {
           "speaker": "lumen",
-          "line": "Tithe the grid."
+          "line": "Tithe the grid. Your factory drinks from it too."
         },
         {
           "speaker": "tick",
@@ -1116,7 +1116,7 @@
         },
         {
           "speaker": "nox",
-          "line": "Still paying for the last sky."
+          "line": "Still paying for the last sky. Don't make me pay for the dirt."
         },
         {
           "speaker": "commando",
@@ -1464,7 +1464,7 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked this field."
         },
         {
           "speaker": "noctua",
@@ -1656,7 +1656,7 @@
         },
         {
           "speaker": "thresh",
-          "line": "Weather comes from above."
+          "line": "Weather comes from above. Always has."
         },
         {
           "speaker": "kettle",
@@ -1762,7 +1762,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. Ground shakes for a mile."
         },
         {
           "speaker": "thresh",
@@ -1860,7 +1860,7 @@
         },
         {
           "speaker": "anvil",
-          "line": "The river learns my weight."
+          "line": "The river learns my weight. Every stone of it."
         },
         {
           "speaker": "gale",
@@ -1962,7 +1962,7 @@
         },
         {
           "speaker": "mask",
-          "line": "Every throne needs a spare."
+          "line": "Every throne needs a spare. Walk mine."
         },
         {
           "speaker": "pavise",
@@ -2060,7 +2060,7 @@
         },
         {
           "speaker": "rumor",
-          "line": "Everything changes sides eventually."
+          "line": "Everything changes sides eventually. Those four did it this morning."
         },
         {
           "speaker": "auditor",
@@ -2150,7 +2150,7 @@
         },
         {
           "speaker": "veil",
-          "line": "Fog is the payroll."
+          "line": "Fog is the payroll. You're not on it."
         },
         {
           "speaker": "rumor",
@@ -2436,11 +2436,11 @@
         },
         {
           "speaker": "twitch",
-          "line": "Grins with a welder."
+          "line": "Grins with a welder. Check under your pillow."
         },
         {
           "speaker": "commando",
-          "line": "Mines before the argument."
+          "line": "Mines before the argument. Your bench had it coming."
         },
         {
           "speaker": "twitch",
@@ -2534,7 +2534,7 @@
         },
         {
           "speaker": "cauter",
-          "line": "Riot as punctuation."
+          "line": "Riot as punctuation. That wall got a full stop."
         },
         {
           "speaker": "kit",
@@ -3036,7 +3036,7 @@
         },
         {
           "speaker": "bro",
-          "line": "Yeah. I'll take that wall."
+          "line": "Yeah. We'll take that wall. Both of us, probably."
         },
         {
           "speaker": "halbard",
@@ -3244,7 +3244,7 @@
         },
         {
           "speaker": "infestor",
-          "line": "Company grows itself."
+          "line": "Company grows itself. In good soil."
         },
         {
           "speaker": "solarium",
@@ -3338,7 +3338,7 @@
         },
         {
           "speaker": "infestor",
-          "line": "Company grows itself."
+          "line": "Company grows itself. Names are for the ones who stop."
         },
         {
           "speaker": "ketha",
@@ -3530,11 +3530,11 @@
         },
         {
           "speaker": "rusk",
-          "line": "Gate, jammed gat, a lie."
+          "line": "Gate's jammed shut. Your side?"
         },
         {
           "speaker": "warder",
-          "line": "Owns a circle of dirt."
+          "line": "Circle's quiet."
         },
         {
           "speaker": "rusk",
@@ -3602,7 +3602,7 @@
         },
         {
           "speaker": "rusk",
-          "line": "You moved."
+          "line": "You left the circle."
         },
         {
           "speaker": "warder",
@@ -3632,11 +3632,11 @@
         },
         {
           "speaker": "yeva",
-          "line": "Ghosts already walked it."
+          "line": "Ghosts already walked the fog. You walked behind them."
         },
         {
           "speaker": "vale",
-          "line": "The wall never saw the invoice."
+          "line": "The wall never saw the invoice. Nor you."
         },
         {
           "speaker": "yeva",
@@ -3926,7 +3926,7 @@
         },
         {
           "speaker": "mask",
-          "line": "Every throne needs a spare."
+          "line": "Every throne needs a spare. I'm not sure I'm even that."
         },
         {
           "speaker": "bro",
@@ -4190,7 +4190,7 @@
         },
         {
           "speaker": "phoenix",
-          "line": "You made me a road."
+          "line": "You cleared me a lane."
         },
         {
           "speaker": "thresh",
@@ -4646,7 +4646,7 @@
         },
         {
           "speaker": "starlight",
-          "line": "Mine."
+          "line": "That one's mine."
         },
         {
           "speaker": "warder",
@@ -9598,7 +9598,7 @@
         },
         {
           "speaker": "stride",
-          "line": "Exactly."
+          "line": "Nobody ever does. That's the job."
         }
       ]
     },
@@ -10300,7 +10300,7 @@
         },
         {
           "speaker": "commando",
-          "line": "Mines before the argument."
+          "line": "Mines before the argument. Stay behind the flags."
         },
         {
           "speaker": "loom",
@@ -11326,7 +11326,7 @@
         },
         {
           "speaker": "fatboy",
-          "line": "House learned to knock."
+          "line": "House learned to knock. You never learned to leave."
         },
         {
           "speaker": "mammoth",

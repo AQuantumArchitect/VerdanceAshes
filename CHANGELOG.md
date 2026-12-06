@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Camp talks are all written ones** (#52). The 93 machine-made talks are gone: they had heroes reciting their own one-line hook and the same four filler lines across pairs. Pairs with no written talk at a rank simply have none there. 46 written lines that were a hook word for word, or that turned up in another pair's talk, are rewritten for that pair. The support web still picks which pair talks; it no longer supplies the words. `tools/camp_talk_stubs_v1.py` checks it.
+
 - **First PLAY on a fresh copy sets the campaign up** (#48). The shipped zip has an empty `state\` folder and no BAR config. A shortcut or double-click of `PLAY.bat` used to print "no campaign yet — run SETUP.bat once" and close the window in about a second, so the war map never opened. PLAY now runs the same SETUP steps itself, without a prompt, then opens the war map. If BAR cannot be found or SETUP fails, the window stays open, says why, and a copy of the console is written to `logs\play_*.txt`. You can still run `SETUP.bat` first (it can ask for the path to BAR's data folder). The war map also has a favicon, so the old favicon 404s are gone.
 
 - **The drop screen shows the drop limit even with an empty reserve** (#33). It used to hide the limit until something was in the reserve. It now shows the current limit, and says the limit starts at 1,000 and grows by 1,000 with every sortie you fight.

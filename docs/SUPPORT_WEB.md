@@ -256,8 +256,10 @@ Edges score from **umwelt molecule couples** (opposite polarity axes = functiona
 
 ## Camp talks (plug-in)
 
-Talk stubs live in `data/story/camp_talks.json` (pair × rank C/B/A).
-Hand scripts: `data/story/camp_talks_authored.json`.
+Talks live in `data/story/camp_talks.json` (pair × rank C/B/A), written ones only: the web picks
+which pair talks, never the words. A pair with no written talk at a rank has none there.
+Hand scripts: `data/story/camp_talks_authored.json`. `tools/camp_talk_stubs_v1.py` checks that no
+spoken line is its speaker's hook word for word and no line recurs across pairs.
 Unlock gates: `coDeploy`, `campLevelMin`, `bondMin`.
 
 ### Shipped thin
