@@ -131,6 +131,7 @@ from verdance.world import (
 )
 from verdance.belief import manifest as _mf, homecoming as _bh, intel_lua as _il
 from verdance.world.claim import claim_need
+from . import knowledge as _knowledge
 from verdance.world.graph_collapse import collapse_chips, collapse_payload, character_collapse_chips
 from verdance.readings import (
     readings as _readings,
@@ -336,6 +337,7 @@ def materialize_next_intent(state: Dict[str, Any], workspace: Optional[Path] = N
     if not finale_plan:
         objective = _cnc.as_territory_capture(objective)
 
+    _knowledge.refresh_zone_knowledge(state, workspace)
     pressure = zone_pressure_summary(state, map_id)
     zones = state.get("zoneMemory", {}).get(map_id, {})
     rehydrate = []
@@ -813,6 +815,7 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
     # just the telemetry zones: the offscreen tick must not re-estimate ground the sortie just
     # measured (playtest 2026-11-13: the Rock Jungle lanes the company held went back to the wild).
     measured_zones = live_zone_ids(measured_zones, result, workspace)
+    _knowledge.stamp_measured(state, map_id, measured_zones)
     door_changes = _roads.record_homecoming(state, result, workspace)
     graph_delta = apply_graph_deltas(state, result, elapsed)
     # The Eye's contracts name their enemy (verdance.world.eye_story); the result only names the job.
@@ -1003,7 +1006,11 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
         )
     except Exception:
         clash_report = None
+    # Clashes next to ground we just measured come home as rumors, with a source.
+    rumors = _knowledge.record_clash_rumors(state, (clash_report or {}).get("events") or [], workspace)
     bead = append_history_bead(state, result, elapsed, graph_delta)
+    if rumors:
+        bead["rumors"] = rumors
     if door_changes:
         bead["doors"] = door_changes
         tags = bead.setdefault("storyTags", [])
@@ -1049,6 +1056,8 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
         # The planet's water moves between missions, not during them: a basin
         # fills over a few sorties and drains over a few more.
         advance_planet_hydrology(state, workspace)
+    # Every read is one Drop older now; ground next to what we just measured ages slower.
+    _knowledge.refresh_zone_knowledge(state, workspace)
     # Consume a one-shot travel stamp from debrief/hub; lastSortie keeps Mode A
     # chains without stealing Ashwalker home onto a raid theater.
     travel = result.get("nextMapOverride") or result.get("travelIntent")
