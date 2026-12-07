@@ -158,6 +158,23 @@ def _campaign_lock(method):
     return locked
 
 
+def _find_build_commit(ws: Path) -> str | None:
+    """Shipped builds carry sourceCommit in release_manifest.json; a clone asks git."""
+    try:
+        data = json.loads((Path(ws) / "release_manifest.json").read_text(encoding="utf-8-sig"))
+        sha = str(data.get("sourceCommit") or "").strip()
+        if sha:
+            return sha[:7]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=str(ws), capture_output=True,
+                             text=True, timeout=5, check=True).stdout.strip()
+        return out or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 class CampaignKernel:
     """Authoritative campaign ops for one workspace."""
 
@@ -189,6 +206,12 @@ class CampaignKernel:
 
     # ── surface ──────────────────────────────────────────────
 
+    def build_commit(self) -> str | None:
+        """Short source SHA: release_manifest.json in a shipped build, git in a clone, else None."""
+        if not hasattr(self, "_build_commit"):
+            self._build_commit = _find_build_commit(self.ws)
+        return self._build_commit
+
     def status(self) -> dict[str, Any]:
         from verdance_kernel.phases import phase_status
 
@@ -198,6 +221,7 @@ class CampaignKernel:
         return {
             "schemaVersion": KERNEL_SCHEMA,
             "kernelVersion": __import__("verdance_kernel").__version__,
+            "buildCommit": self.build_commit(),
             "startedAt": self.started_at,
             "workspace": str(self.ws),
             "showoff": str(showoff_dir(self.ws)),

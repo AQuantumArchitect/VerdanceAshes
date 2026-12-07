@@ -118,3 +118,22 @@ def test_live_report_fresh_matching_and_stale():
     old = time.time() - 60
     os.utime(path, (old, old))
     assert k.live()["live"] is False  # BAR closed: the board goes back to belief
+
+
+def test_status_reports_build_commit():
+    import subprocess, tempfile
+    from unittest import mock
+    from verdance_kernel import api as kapi
+    ws = Path(tempfile.mkdtemp(prefix="va_build_"))
+    (ws / "release_manifest.json").write_text(json.dumps({"sourceCommit": "abcdef0123456789"}), encoding="utf-8-sig")
+    st = CampaignKernel(ws).status()
+    assert st["buildCommit"] == "abcdef0"
+    # no manifest: git answers
+    (ws / "release_manifest.json").unlink()
+    fake = subprocess.CompletedProcess([], 0, stdout="1234567\n", stderr="")
+    with mock.patch.object(kapi.subprocess, "run", return_value=fake) as run:
+        assert CampaignKernel(ws).status()["buildCommit"] == "1234567"
+        assert run.call_args[0][0] == ["git", "rev-parse", "--short", "HEAD"]
+    # neither
+    with mock.patch.object(kapi.subprocess, "run", side_effect=FileNotFoundError):
+        assert CampaignKernel(ws).status()["buildCommit"] is None
