@@ -4,7 +4,7 @@ import { state, availableMaps, deployChoicesForMap, companySealed } from "./stat
 import { api } from "./api.js";
 import { $, esc, pretty, toast, logLine } from "./render.js";
 import { beliefCountsForMap, focusMapAndRepaint } from "./board.js";
-import { renderCompany, syncCrewFromHub, showCompanyIntro, hideCompanyIntro } from "./company.js";
+import { renderCompany, syncCrewFromHub, showCompanyIntro, hideCompanyIntro, crewSeatCap } from "./company.js";
 import { pullHubState } from "./homecoming.js";
 
 /* ---- READY TO DROP: one honest checklist from /api/health, polled every 5 s while open ---- */
@@ -100,6 +100,10 @@ async function refreshHub() {
     toast("Refresh failed: " + e.message, "err");
   }
 }
+function seatsText() {
+  const n = crewSeatCap();
+  return "pick who goes: yourself and " + (n - 1) + " other" + (n - 1 === 1 ? "" : "s");
+}
 function forgetLocalPicks() {
   state.crewBand = [];
   state.crewYou = null;
@@ -107,88 +111,162 @@ function forgetLocalPicks() {
   state.knownCompanyIds = null;
   state.selectedZoneId = null;
 }
-async function resetCampaign() {
-  if (!state.hostLive) return toast("Open the wire first — or run RESET.bat from the workspace", "err");
-  const typed = window.prompt(
-    "FULL RESET (same as RESET.bat):\n" +
-      "• backup then wipe campaign_state\n" +
-      "• archive stale inbox/outbox results\n" +
-      "• clear Act-N mission lua (stops naked-com ghosts)\n" +
-      "• fresh mission 1 + starter Punch, metal 0×1km$\n\n" +
-      "Type YES to confirm:", "");
-  if (!typed || String(typed).trim().toUpperCase() !== "YES") return toast("Reset cancelled", "err");
-  try {
-    toast("Resetting campaign…");
-    const { ok, data: j } = await api.resetCampaign();
-    if (!ok || j.ok === false) return toast((j && (j.error || (j.reset && j.reset.error))) || "Reset failed", "err");
-    forgetLocalPicks();
-    await pullHubState();
-    syncCrewFromHub();
-    renderCompany();
-    showCompanyIntro();
-    const mn = (j && j.missionNumber) || (state.hub && state.hub.missionNumber) || 1;
-    logLine("Campaign reset — mission " + mn + ". Form the company (pick 3 packs) before Drop.");
-    toast("Campaign reset — pick your company to continue.", "ok");
-  } catch (e) {
-    toast("Reset failed: " + e.message, "err");
-  }
+/* ---- campaign panels: Save / Load / Reset open one inline panel under the buttons ---- */
+let panelKind = null;
+let panelBusy = false;
+function mk(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const k of kids) e.append(k);
+  return e;
 }
-async function saveCampaign() {
-  if (!state.hostLive) return toast("Start PLAY.bat and keep its window open", "err");
+function closePanel() {
+  panelKind = null;
+  const panel = $("cc-sys-panel");
+  panel.replaceChildren();
+  panel.hidden = true;
+}
+// Build the panel for one action. `go()` runs the request; the panel shows the busy state and any refusal.
+function openPanel(kind, title, intro, fields, actionLabel, busyLabel, go, enabled) {
+  panelKind = kind;
+  const panel = $("cc-sys-panel");
+  const msg = mk("p", { className: "cc-sys-msg", hidden: true });
+  msg.setAttribute("role", "alert");
+  const act = mk("button", { type: "button", className: "cc-sys-go", textContent: actionLabel });
+  act.setAttribute("aria-busy", "false");
+  const cancel = mk("button", { type: "button", className: "cc-sys-cancel", textContent: "Cancel", onclick: () => { if (!panelBusy) closePanel(); } });
+  const sync = () => { act.disabled = panelBusy || (enabled ? !enabled() : false); };
+  const run = async () => {
+    if (panelBusy || act.disabled) return;
+    panelBusy = true;
+    msg.hidden = true;
+    act.textContent = busyLabel;
+    act.setAttribute("aria-busy", "true");
+    sync();
+    let refusal = "";
+    try { refusal = (await go()) || ""; }
+    catch (e) { refusal = e.message || "Request failed"; }
+    panelBusy = false;
+    if (refusal) {
+      toast(refusal, "err");
+      if (panelKind !== kind) return;
+      msg.textContent = refusal;
+      msg.hidden = false;
+      act.textContent = actionLabel;
+      act.setAttribute("aria-busy", "false");
+      sync();
+    } else if (panelKind === kind) closePanel();
+  };
+  act.onclick = run;
+  panel.replaceChildren(mk("h3", { textContent: title }), mk("p", { className: "cc-sys-note", textContent: intro }),
+    ...fields(sync, run), msg, mk("div", { className: "cc-sys-row" }, act, cancel));
+  panel.hidden = false;
+  sync();
+}
+function needLive(text) {
+  if (state.hostLive) return false;
+  toast(text, "err");
+  return true;
+}
+const refusalOf = (ok, j, fallback) => (!ok || (j && j.ok === false)) ? ((j && (j.error || (j.reset && j.reset.error))) || fallback) : "";
+
+function resetCampaign() {
+  if (needLive("Open the wire first — or run RESET.bat from the workspace")) return;
+  let typed = "";
+  openPanel("reset", "Reset the campaign",
+    "A backup of the current campaign is kept first. Then the campaign starts over at mission 1 with an empty bag, and you form the company again.",
+    (sync, run) => {
+      const input = mk("input", { type: "text", className: "cc-sys-input", placeholder: "Type YES", autocomplete: "off", value: "",
+        oninput: () => { typed = input.value; sync(); },
+        onkeydown: (ev) => { if (ev.key === "Enter") run(); } });
+      input.setAttribute("aria-label", "Type YES to reset");
+      return [input];
+    },
+    "Reset campaign", "Resetting…",
+    async () => {
+      const { ok, data: j } = await api.resetCampaign();
+      const bad = refusalOf(ok, j, "Reset failed");
+      if (bad) return bad;
+      forgetLocalPicks();
+      await pullHubState();
+      syncCrewFromHub();
+      renderCompany();
+      showCompanyIntro();
+      const mn = (j && j.missionNumber) || (state.hub && state.hub.missionNumber) || 1;
+      logLine("Campaign reset — mission " + mn + ". Form the company — " + seatsText() + " — before Drop.");
+      toast("Campaign reset — pick who goes to continue.", "ok");
+      return "";
+    },
+    () => typed.trim().toUpperCase() === "YES");
+}
+function saveCampaign() {
+  if (needLive("Start PLAY.bat and keep its window open")) return;
   const mn = (state.hub && state.hub.missionNumber) || 1;
-  const name = window.prompt(
-    "Save campaign state to a named slot (state/saves/<name>/).\n" +
-      "Letters, numbers, dash, underscore. Leave blank for a timestamped slot.", "mission_" + mn);
-  if (name === null) return toast("Save cancelled", "err");
-  try {
-    toast("Saving…");
-    const { ok, data: j } = await api.saveCampaign(String(name || "").trim());
-    if (!ok || j.ok === false) return toast((j && j.error) || "Save failed", "err");
-    const slot = (j && j.slot) || name || "?";
-    logLine("Saved campaign → slot " + slot + " (mission " + ((j.meta && j.meta.missionNumber) || mn) + ")");
-    toast("Saved as “" + slot + "”", "ok");
-  } catch (e) {
-    toast("Save failed: " + e.message, "err");
-  }
+  let name = "mission_" + mn;
+  openPanel("save", "Save the campaign",
+    "Saves to a named slot. Letters, numbers, dash, underscore. Leave it blank for a timestamped slot.",
+    (sync, run) => {
+      const input = mk("input", { type: "text", className: "cc-sys-input", value: name, autocomplete: "off",
+        oninput: () => { name = input.value; sync(); },
+        onkeydown: (ev) => { if (ev.key === "Enter") run(); } });
+      input.setAttribute("aria-label", "Slot name");
+      return [input];
+    },
+    "Save", "Saving…",
+    async () => {
+      const { ok, data: j } = await api.saveCampaign(String(name || "").trim());
+      const bad = refusalOf(ok, j, "Save failed");
+      if (bad) return bad;
+      const slot = (j && j.slot) || String(name || "").trim() || "?";
+      logLine("Saved campaign → slot " + slot + " (mission " + ((j.meta && j.meta.missionNumber) || mn) + ")");
+      toast("Saved as “" + slot + "”", "ok");
+      return "";
+    });
 }
 async function loadCampaign() {
-  if (!state.hostLive) return toast("Start PLAY.bat and keep its window open", "err");
+  if (needLive("Start PLAY.bat and keep its window open")) return;
   let saves = [];
   try {
     const { ok, data: j } = await api.saves();
-    if (!ok || j.ok === false) throw new Error((j && j.error) || "Could not list saves");
+    const bad = refusalOf(ok, j, "Could not list saves");
+    if (bad) throw new Error(bad);
     saves = j.saves || [];
   } catch (e) {
     return toast(e.message || "Could not list saves", "err");
   }
   if (!saves.length) return toast("No saves yet — hit Save first", "err");
-  const listing = saves.map((s, i) => {
-    const when = s.savedAt ? String(s.savedAt).replace("T", " ").replace("Z", "") : "?";
-    return (i + 1) + ") " + (s.label || s.id) + "  ·  m" + (s.missionNumber ?? "?") + "  ·  " + when;
-  }).join("\n");
-  const pick = window.prompt("Load a save slot (overwrites live campaign_state; current state is backed up first).\n\n" + listing + "\n\nType the slot name (or number):", saves[0].id);
-  if (pick === null) return toast("Load cancelled", "err");
-  let slot = String(pick || "").trim();
-  const asNum = Number(slot);
-  if (Number.isInteger(asNum) && asNum >= 1 && asNum <= saves.length) slot = saves[asNum - 1].id;
-  if (!slot) return toast("No slot chosen", "err");
-  const typed = window.prompt("Load “" + slot + "” over the live campaign?\nType YES to confirm:", "");
-  if (!typed || String(typed).trim().toUpperCase() !== "YES") return toast("Load cancelled", "err");
-  try {
-    toast("Loading “" + slot + "”…");
-    const { ok, data: j } = await api.loadCampaign(slot);
-    if (!ok || j.ok === false) return toast((j && j.error) || "Load failed", "err");
-    forgetLocalPicks();
-    await pullHubState();
-    syncCrewFromHub();
-    renderCompany();
-    if (!companySealed()) showCompanyIntro(); else hideCompanyIntro();
-    const mn = (j && j.missionNumber) || (state.hub && state.hub.missionNumber) || "?";
-    logLine("Loaded save “" + slot + "” → mission " + mn);
-    toast(companySealed() ? ("Loaded “" + slot + "” — company intact.") : ("Loaded “" + slot + "” — form the company before Drop."), "ok");
-  } catch (e) {
-    toast("Load failed: " + e.message, "err");
-  }
+  let slot = saves[0].id;
+  openPanel("load", "Load a save",
+    "Pick a slot. The current campaign is backed up first, then replaced by the slot.",
+    (sync) => {
+      const rows = saves.map(s => {
+        const when = s.savedAt ? String(s.savedAt).replace("T", " ").replace("Z", "") : "?";
+        const radio = mk("input", { type: "radio", name: "cc-sys-slot", value: s.id, checked: s.id === slot,
+          onchange: () => { slot = s.id; sync(); } });
+        const label = mk("label", { className: "cc-sys-slot" }, radio,
+          mk("span", { textContent: (s.label || s.id) + " · mission " + (s.missionNumber ?? "?") + " · " + when }));
+        label.dataset.slot = s.id;
+        label.onclick = () => { slot = s.id; radio.checked = true; sync(); };
+        return label;
+      });
+      return [mk("div", { className: "cc-sys-slots" }, ...rows)];
+    },
+    "Load", "Loading…",
+    async () => {
+      const { ok, data: j } = await api.loadCampaign(slot);
+      const bad = refusalOf(ok, j, "Load failed");
+      if (bad) return bad;
+      forgetLocalPicks();
+      await pullHubState();
+      syncCrewFromHub();
+      renderCompany();
+      if (!companySealed()) showCompanyIntro(); else hideCompanyIntro();
+      const mn = (j && j.missionNumber) || (state.hub && state.hub.missionNumber) || "?";
+      logLine("Loaded save “" + slot + "” → mission " + mn);
+      toast(companySealed() ? ("Loaded “" + slot + "” — company intact.") : ("Loaded “" + slot + "” — form the company before Drop."), "ok");
+      return "";
+    },
+    () => !!slot);
 }
 
 /* ---- coach -------------------------------------------------------------------- */
