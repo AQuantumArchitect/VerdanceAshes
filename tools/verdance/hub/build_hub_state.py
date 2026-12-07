@@ -570,6 +570,74 @@ def _road_choices(state: dict, deploy_aces: list) -> tuple[list[dict], str | Non
     return choices, (str(sorties.get("voice") or "") or None)
 
 
+# The end of a campaign (state.campaignComplete, set by the engine when the finale is won).
+FINALE_TITLES = {
+    "overthrow": "The Overthrow",
+    "sovereignty": "The Kings' Showdown",
+    "spire_jump": "The Spire Jump",
+}
+_LIVING = ("active", "wounded")
+_FALLEN = ("dead", "lost")
+
+
+def epilogue_line(state: dict) -> str:
+    """Ketha's last word in the hub: the finale's own line, else the campaign-complete pool,
+    seeded like the debrief so the hub repeats what she said on the way home."""
+    from verdance.campaign.voice import load_ketha_voice, pick_line
+    done = state.get("campaignComplete") or {}
+    voice = load_ketha_voice(ROOT)
+    seed = (state.get("campaignId") or "verdance_ashes", done.get("missionNumber"))
+    kind = str(done.get("finaleKind") or "")
+    return (
+        (pick_line(voice, f"debrief.campaign_complete.{kind}", *seed) if kind else None)
+        or pick_line(voice, "debrief.campaign_complete", *seed)
+        or "It's done. The empires broke first. Whatever grows in these ashes grows ours."
+    )
+
+
+def build_epilogue(state: dict, aces: list[dict]) -> dict | None:
+    """hub.epilogue: the finale won, the sorties it took, the roll call and the heroes unlocked
+    for the next campaign. None until the campaign is complete."""
+    done = state.get("campaignComplete")
+    if not isinstance(done, dict) or not done:
+        return None
+    from verdance.company.company import load_crew_packs
+    packs = (load_crew_packs(ROOT) or {}).get("heroes") or {}
+    by_id = {a["id"]: a for a in aces if a.get("id")}
+
+    def name(hid: str) -> str:
+        return str((by_id.get(hid) or {}).get("name") or (packs.get(hid) or {}).get("name") or hid)
+
+    comp = state.get("company") or {}
+    members = []
+    for h in list(comp.get("core") or []) + list(comp.get("band") or []) + list(comp.get("joinedLater") or []):
+        hid = h if isinstance(h, str) else ((h.get("heroId") or h.get("id")) if isinstance(h, dict) else None)
+        if hid:
+            members.append(str(hid))
+    members = list(dict.fromkeys(members)) or list(by_id)
+    survivors, fallen = [], []
+    for hid in members:
+        status = str((by_id.get(hid) or {}).get("status") or "").lower()
+        row = {"id": hid, "name": name(hid), "status": status}
+        if status in _LIVING:
+            survivors.append(row)
+        elif status in _FALLEN:
+            fallen.append(row)
+    kind = str(done.get("finaleKind") or "")
+    mission = int(done.get("missionNumber") or state.get("missionNumber") or 0)
+    history = state.get("history") or []
+    return {
+        "finaleKind": kind or None,
+        "finaleTitle": FINALE_TITLES.get(kind, "The Finale"),
+        "missionNumber": mission,
+        "sorties": len(history) if history else mission,
+        "survivors": survivors,
+        "fallen": fallen,
+        "unlocked": [{"id": str(h), "name": name(str(h))} for h in (done.get("unlocked") or [])],
+        "ketha": epilogue_line(state),
+    }
+
+
 def build_open_node(state: dict, regions: list[dict], aces: list[dict], rep: dict) -> dict:
     mission_n = int(state.get("missionNumber") or 1)
     focus = pick_focus_region(regions, state)
@@ -857,7 +925,7 @@ def build_open_node(state: dict, regions: list[dict], aces: list[dict], rep: dic
     if done:
         # The war is over: no more drops. The chronicle and the company stay to be read.
         choices = []
-        ketha_line = "It's done. The empires broke first. Whatever grows in these ashes grows ours."
+        ketha_line = epilogue_line(state)
 
     # Theater should show the recommended sortie map, not only home ground.
     # Home stays on sessionHomeMap / badges; regionHint drives the briefing table.
@@ -1266,6 +1334,7 @@ def build_hub(state: dict, war: dict) -> dict:
         else "The command walker is scrap. The company is the line until the story rebuilds it."
     )
 
+    epilogue = build_epilogue(state, aces)
     return {
         "schemaVersion": "verdance-hub-state/1.0",
         "narrative": narrative_project(state, node.get("choices") or [], ROOT),
@@ -1328,6 +1397,7 @@ def build_hub(state: dict, war: dict) -> dict:
         "bondPerks": _bond_perks(state, aces),
         "regions": regions,
         "node": node,
+        **({"epilogue": epilogue} if epilogue else {}),
         "lastResult": _with_manifest(_load_last_hub_result(), state),
         "history": [],
         "flags": {
