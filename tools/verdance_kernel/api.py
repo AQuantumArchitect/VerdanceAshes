@@ -454,78 +454,9 @@ class CampaignKernel:
 
     # ── feedback bundle (pass 8B): what a tester sends back, nothing the player may not see ──
     def feedback_bundle(self, body: dict[str, Any] | None) -> dict[str, Any]:
-        import zipfile
+        from verdance_kernel.feedback import export_bundle
 
-        body = body or {}
-        notes = str(body.get("notes") or "").strip()
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out_dir = self.ws / "export"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        zpath = out_dir / f"feedback_{stamp}.zip"
-        included: list[str] = []
-        skipped: list[str] = []
-
-        def _banned(name: str) -> bool:
-            n = name.lower()
-            # THE LAW: truth and other minds never leave the kernel, not even in a bug report.
-            if n.startswith("truth") or n.startswith("divergence"):
-                return True
-            # intel.<faction>.latest.json is another mind; the company's own intel.latest.json is fine
-            return n.startswith("intel.") and n != "intel.latest.json"
-
-        def _redact_config(raw: str) -> str:
-            try:
-                cfg = json.loads(raw)
-            except Exception:  # noqa: BLE001
-                return "{}"
-            def red(v: Any) -> Any:
-                if isinstance(v, str):
-                    # any absolute path (C:\..., /home/..., \\server\...) names the tester's machine
-                    looks_path = (len(v) > 2 and v[1] == ":" and v[2] in "\\/") or v.startswith("/") or v.startswith("\\\\")
-                    return "<redacted path>" if looks_path else v
-                if isinstance(v, dict):
-                    return {k: red(x) for k, x in v.items()}
-                if isinstance(v, list):
-                    return [red(x) for x in v]
-                return v
-            return json.dumps(red(cfg), indent=2)
-
-        try:
-            with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as z:
-                z.writestr("notes.txt", (notes or "(no notes)") + "\n")
-                for rel in ("state/campaign_state.json", "app/showoff/hub_state.json", "VERSION"):
-                    p = self.ws / rel
-                    if p.is_file():
-                        z.write(p, rel)
-                        included.append(rel)
-                cfgp = self.ws / "verdance_config.json"
-                if cfgp.is_file():
-                    z.writestr("verdance_config.json", _redact_config(cfgp.read_text(encoding="utf-8-sig")))
-                    included.append("verdance_config.json (paths redacted)")
-                ob = self.ws / "outbox"
-                if ob.is_dir():
-                    for p in sorted(ob.glob("*.latest.json")):
-                        if _banned(p.name):
-                            skipped.append(p.name)
-                            continue
-                        z.write(p, f"outbox/{p.name}")
-                        included.append(f"outbox/{p.name}")
-                # newest BAR infolog (the engine keeps infolog.txt at the data root; older ones roll to infolog_*.txt)
-                try:
-                    from verdance_kernel import sortie as _sortie
-                    cfg = _sortie.bar_config(self.ws)
-                    root = Path(cfg["barDataRoot"])
-                    cands = [Path(cfg.get("infolog") or (root / "infolog.txt"))] + sorted(root.glob("infolog*.txt"))
-                    cands = [c for c in cands if c.is_file()]
-                    if cands:
-                        newest = max(cands, key=lambda c: c.stat().st_mtime)
-                        z.write(newest, f"bar/{newest.name}")
-                        included.append(f"bar/{newest.name}")
-                except Exception as e:  # noqa: BLE001
-                    skipped.append(f"infolog ({type(e).__name__})")
-        except Exception as e:  # noqa: BLE001
-            return {"ok": False, "error": f"{type(e).__name__}: {e}", "at": utc_now()}
-        return {"ok": True, "at": utc_now(), "path": str(zpath), "included": included, "skipped": skipped}
+        return export_bundle(self.ws, str((body or {}).get("notes") or "").strip())
 
     def session_status(self) -> dict[str, Any]:
         """The sortie watch is the session: launching → in-game → bringing-home → home | closed-without-result."""
