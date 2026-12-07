@@ -642,6 +642,7 @@ details.advanced summary { color:var(--steam); }
 #cc-system { position:relative; margin-left:auto; font-size:var(--fs-md); }
 #cc-system summary { padding:.5rem .8rem; color:var(--gold); }
 .cc-system-body { position:absolute; right:0; top:100%; width:360px; max-height:75vh; overflow:auto; background:var(--panel-raised); border:1px solid var(--edge); border-radius:8px; padding:1rem; z-index:1200; box-shadow:0 15px 50px var(--shadow); }
+.cc-build { font-size:var(--fs-sm); color:var(--muted); margin:.2rem 0 .6rem; user-select:all; }
 #cc-system-actions { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1rem; }
 #cc-ready, #cc-feedback { margin:.6rem 0 1rem; padding:.6rem .7rem; border:1px solid color-mix(in srgb, var(--edge) 35%, transparent); border-radius:var(--r-sm); background:color-mix(in srgb, var(--bg) 25%, transparent); }
 #cc-ready h2, #cc-feedback h2 { margin:0 0 .4rem; }
