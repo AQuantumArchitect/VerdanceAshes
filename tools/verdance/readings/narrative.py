@@ -38,6 +38,10 @@ def catalog(workspace=None):
     data = json.loads(path.read_text(encoding="utf-8"))
     scenes = path.with_name("narrative_scenes.json")
     data["scenes"] = json.loads(scenes.read_text(encoding="utf-8")) if scenes.exists() else []
+    # The authored transition scenes (the company notices it has become something), by id.
+    transitions = path.with_name("attractor_scenes.json")
+    data["transitionScenes"] = ({sc["id"]: sc for sc in json.loads(transitions.read_text(encoding="utf-8")).get("scenes") or []}
+                                if transitions.exists() else {})
     voices = path.with_name("leadership_voices.json")
     data["voices"] = json.loads(voices.read_text(encoding="utf-8")) if voices.exists() else {}
     return data
@@ -58,7 +62,8 @@ def world_snapshot(state):
 def ensure(state):
     n = state.setdefault("narrative", {})
     defaults = {"schemaVersion": SCHEMA, "turn": 0, "threads": {}, "events": [],
-                "processedResults": [], "requests": {}, "intelligence": {}, "trust": {}, "leadership": [], "sceneDecisions": {}}
+                "processedResults": [], "requests": {}, "intelligence": {}, "trust": {}, "leadership": [], "sceneDecisions": {},
+                "transitionScenes": []}
     for key, value in defaults.items():
         n.setdefault(key, copy.deepcopy(value))
     return n
@@ -202,7 +207,9 @@ def leadership_reactions(state, data):
               'Resolve':'ambition', 'Defiance':'ambition', 'Calculated ambition':'ambition',
               'Independence':'independence', 'Self-reliance':'independence', 'Freedom of movement':'independence',
               'Prudence':'pragmatism', 'Pragmatism':'pragmatism', 'Restraint':'pragmatism', 'Reciprocity':'pragmatism',
-              'Stewardship':'stewardship', 'Holding ground':'stewardship', 'Building a future':'stewardship'}
+              'Stewardship':'stewardship', 'Holding ground':'stewardship', 'Building a future':'stewardship',
+              # transition scenes (attractor_scenes.json) answer in the voices' own words
+              'care':'care', 'ambition':'ambition', 'independence':'independence', 'pragmatism':'pragmatism', 'stewardship':'stewardship'}
     recent = n['leadership'][-8:]
     if not recent:
         return []
@@ -246,6 +253,65 @@ def scene_evidence(scene, events):
     return None
 
 
+def record_transition(state, face, source_event_id=None):
+    """At homecoming: when the readings face reports an attractor transition with a scene that can
+    be staged, keep it in state.narrative as a pending transition scene for the next camp talks.
+    Once per transition: the same from/to on the same turn is not recorded twice, and a scene the
+    company has already talked through is not raised again."""
+    transition = ((face or {}).get("attractor") or {}).get("transition") or {}
+    resolved = transition.get("sceneResolved") or {}
+    sid = resolved.get("id")
+    if not sid or not enabled(state):
+        return None
+    n = ensure(state)
+    if sid in n["sceneDecisions"]:
+        return None
+    for entry in n["transitionScenes"]:
+        if entry.get("sceneId") == sid or (entry.get("from"), entry.get("to"), entry.get("turn")) == (
+                transition.get("from"), transition.get("to"), n["turn"]):
+            return None
+    entry = {"sceneId": sid, "requested": transition.get("scene"), "from": transition.get("from"),
+             "to": transition.get("to"), "turn": n["turn"], "sourceEventId": source_event_id}
+    n["transitionScenes"].append(entry)
+    return copy.deepcopy(entry)
+
+
+def stage_transition(scene_id, by_id, state, depth=0):
+    """The transition scene that can be staged with the people in camp now, walking 'fallback'
+    when the pair is not all here and well (the company may have changed since homecoming)."""
+    scene = by_id.get(scene_id) if scene_id else None
+    if not scene or depth > 4:
+        return None
+    owned = company_ids(state)
+    chars = state.get("characters") or {}
+    here = all(h in owned and not chars.get(h, {}).get("wounds") for h in scene.get("pair") or [])
+    dead = all(chars.get(h, {}).get("status") == "dead" for h in (scene.get("when") or {}).get("dead") or [])
+    if here and dead:
+        return scene
+    return stage_transition(scene.get("fallback"), by_id, state, depth + 1)
+
+
+def transition_scenes(state, data):
+    """Pending transition scenes, in the shape the talks already render (pair, setup, beats,
+    choices 'scene:<id>:<choice>' plus the null answer). An answered one stays listed with its
+    decision and no choices, like any other scene, so it leaves the talks queue."""
+    n = state["narrative"]
+    by_id = data.get("transitionScenes") or {}
+    out = []
+    for index, entry in enumerate(n.get("transitionScenes") or []):
+        scene = by_id.get(entry.get("staged")) or stage_transition(entry["sceneId"], by_id, state) or stage_transition(entry.get("requested"), by_id, state)
+        if not scene or scene["id"] in {r["id"] for r in out}:   # two transitions can fall back to one scene
+            continue
+        decision = n["sceneDecisions"].get(scene["id"])
+        row = {k: copy.deepcopy(v) for k, v in scene.items() if k not in ("when", "fallback")}
+        row.update(kind="transition", transitionEntry=index, transition={"from": entry.get("from"), "to": entry.get("to")},
+                   sourceEventId=entry.get("sourceEventId"), decision=decision)
+        row["choices"] = [] if decision else [{**c, "id": "scene:" + scene["id"] + ":" + c["id"]} for c in scene.get("choices", [])] + [
+            {"id": "scene:" + scene["id"] + ":none", "label": NULL_LABEL, "stance": "", "response": "", "null": True}]
+        out.append(row)
+    return out
+
+
 # Every talk has a null answer (owner call, 2026-11-03): "No time for this." It records that the
 # talk happened and was declined, costs nothing, and the talk does not come back.
 NULL_LABEL = "No time for this."
@@ -287,12 +353,14 @@ def project(state, choices=(), workspace=None):
               and all(not snapshot.get("characters", {}).get(i, {}).get("wounds") for i in s["pair"])
               and (not s.get("when") or scene_evidence(s, n["events"]))]
     scenes = copy.deepcopy(scenes)
+    transitions = transition_scenes(snapshot, data)
     for scene in scenes:
         scene['sourceEventId'] = scene_evidence(scene, n['events'])
         decision = n['sceneDecisions'].get(scene['id'])
         scene['decision'] = decision
         scene['choices'] = [] if decision else [{**c, 'id':'scene:'+scene['id']+':'+c['id']} for c in scene.get('choices',[])] + [
             {'id': 'scene:' + scene['id'] + ':none', 'label': NULL_LABEL, 'stance': '', 'response': '', 'null': True}]
+    scenes = transitions + scenes     # the company noticing what it has become goes first
     reactions = leadership_reactions(snapshot, data)
     for row in out:
         row['reactions'] = [r for r in reactions if r['speaker'] in {p['speaker'] for p in row['perspectives']}][:2]
@@ -334,11 +402,14 @@ def choose(state, choice_id, expected_revision, request_id, workspace=None):
     if scene_match:
         scene, choice = scene_match
         n = ensure(state)
-        decision = {'choiceId':choice_id, 'stance':choice['stance'], 'words':choice['label'],
-                    'response':choice['response'], 'turn':n['turn'], 'eventId':request_id}
+        decision = {'choiceId':choice_id, 'stance':choice.get('stance', ''), 'words':choice['label'],
+                    'response':choice.get('response', ''), 'turn':n['turn'], 'eventId':request_id}
         if choice.get('null'):
             decision['declined'] = True
         n['sceneDecisions'][scene['id']] = decision
+        if scene.get('kind') == 'transition':
+            # keep which scene of the fallback chain was said, so the company's record keeps showing that one
+            n['transitionScenes'][scene['transitionEntry']]['staged'] = scene['id']
         if not choice.get('null'):     # a declined talk is no leadership stance
             n['leadership'].append(copy.deepcopy(decision))
         receipt = {'ok':True,'choiceId':choice_id,'requestId':request_id,'cost':0,

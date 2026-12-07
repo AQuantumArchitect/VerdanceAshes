@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The company notices what it has become** (#66). When the company's reading changes at a homecoming (paid work, the infirmary, its own flag…), the authored scene for that moment waits in Camp talks and is asked first before the next drop. If the people it was written for aren't in camp, its fallback cast says it. Your answer is kept with the company's other promises; "No time for this." closes it. Each scene is asked once.
 - **First PLAY on a fresh copy sets the campaign up** (#48). The shipped zip has an empty `state\` folder and no BAR config. A shortcut or double-click of `PLAY.bat` used to print "no campaign yet — run SETUP.bat once" and close the window in about a second, so the war map never opened. PLAY now runs the same SETUP steps itself, without a prompt, then opens the war map. If BAR cannot be found or SETUP fails, the window stays open, says why, and a copy of the console is written to `logs\play_*.txt`. You can still run `SETUP.bat` first (it can ask for the path to BAR's data folder). The war map also has a favicon, so the old favicon 404s are gone.
 
 - **The drop screen shows the drop limit even with an empty reserve** (#33). It used to hide the limit until something was in the reserve. It now shows the current limit, and says the limit starts at 1,000 and grows by 1,000 with every sortie you fight.

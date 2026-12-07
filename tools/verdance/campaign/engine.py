@@ -109,6 +109,7 @@ from verdance.readings.narrative import (
     project as narrative_project,
     world_snapshot,
     accept_result as accept_narrative_result,
+    record_transition as record_narrative_transition,
 )
 from verdance.hub.contract import normalize_result, result_v2_to_v1_fields
 from verdance.belief.match_credit import credit_from_result, presentable_debrief
@@ -1245,6 +1246,8 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
             # The story state after this sortie rides on its bead, so the path can be replayed.
             if state.get("history") and isinstance(state["history"][-1], dict):
                 state["history"][-1]["story"] = _readings.snapshot(_face)
+            # The company's reading changed: the authored transition scene waits in the camp talks.
+            record_narrative_transition(state, _face, key)
             _prev_occ = None
             _occ_path = _out / "occasions.latest.json"
             if _occ_path.exists():

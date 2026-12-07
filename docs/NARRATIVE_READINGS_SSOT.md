@@ -406,7 +406,7 @@ Three additive edits to `tools/verdance_story_engine_v1.py`, each guarded so hom
 - **Knowledge decay and rumor.** Per-zone `confidence` should widen with time since measured and narrow with adjacency to a measured zone; offscreen clashes seen from an adjacent measured zone become rumors with a source. This is the player-facing form of decoherence and it is all classical bookkeeping.
 - **Pressure on heroes.** A derived per-hero scalar from a small want-graph (home zone, grudge, bond, reading they argue) to gate camp talks instead of the rank-C/B/A ladder.
 - **Retire `camp_talks.json` stubs.** 263 of 488 hero lines are the hero's own hook verbatim; four template lines recur across pairs. Keep the 28 authored talks, the 32 scenes and the leadership reactions as the bar; use the chemistry model only as a pair selector.
-- **Hub UI.** Stage `transition.scene` and the roll; show the open questions as questions.
+- **Hub UI.** Stage the roll; show the open questions as questions. (`transition.scene` is staged: at homecoming `narrative.record_transition` keeps `sceneResolved` in `state.narrative.transitionScenes`, `narrative.project` lists it first in `scenes` with `kind: "transition"`, re-walking the `fallback` chain against who is in camp now, and the talks screen asks it before anything else. Answers land in `sceneDecisions` and `leadership`.)
 - **Lua port.** `occasions.latest.json` is already the contract the RmlUi hub needs; the projector itself can stay in Python until the Lua snapshot is authoritative.
 - **Roster thinning (recommended, not done):** halbard, bro, twitch, consul, kit, stride → unnamed.
 
