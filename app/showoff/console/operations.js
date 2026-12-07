@@ -3,7 +3,7 @@ import { state, session, BOARDS, commerce, companySealed, prettyMap, jobLabel, a
 import { api } from "./api.js";
 import { $, esc, toast, logLine, downloadJson, renderHeroCard, crewHeroName } from "./render.js";
 import { defaultMarks, snapGroundRoute, isLegalLanding, padLegality, padExposed, renderBoard, renderMapPicker } from "./board.js";
-import { rentedIds, renderShop, recomputeShopAvailability, renderCompany, buildCompanyEntries, crewCoreIds, droppingPackIds, sealedDeployAces, livingCoreIds, heroIsDeployable, heroAway, heroWhereLabel, companyOwnedBand, showCompanyIntro, hideCompanyIntro } from "./company.js";
+import { crewSeatCap, rentedIds, renderShop, recomputeShopAvailability, renderCompany, buildCompanyEntries, crewCoreIds, droppingPackIds, sealedDeployAces, livingCoreIds, heroIsDeployable, heroAway, heroWhereLabel, companyOwnedBand, showCompanyIntro, hideCompanyIntro } from "./company.js";
 import { renderBadges } from "./shell.js";
 import { hideCoach } from "./system.js";
 import { renderReserve, resetReserveBring, chosenBring, reserveTabStatus } from "./reserve.js";
@@ -518,7 +518,7 @@ function blockDrop(msg) {
 function preparePlan() {
   const plan = state.plan;
   if (!plan) { blockDrop("Pick a sortie on the map first"); return null; }
-  if (!companySealed()) { blockDrop("Form the company first — pick 3 packs and Confirm"); return null; }
+  if (!companySealed()) { blockDrop(`Form the company first — pick who goes (${crewSeatCap()} seats) and Confirm`); return null; }
   if (!(plan.marks && plan.marks.captureZoneIds && plan.marks.captureZoneIds.length)) { blockDrop("Mark a target (wound) on the map first"); return null; }
   if (!plan.marks.deployZoneId) { blockDrop("Mark a pad first"); return null; }
   plan.marks.extractZoneId = plan.marks.deployZoneId; // ONE pad
