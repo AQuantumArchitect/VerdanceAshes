@@ -50,3 +50,24 @@ def test_phases():
     hot["dropped"] = True
     assert hot_drop.status_of(hot, "in-game")["phase"] == "dropped"
     assert hot_drop.status_of(hot, "home")["phase"] == "none"
+
+
+def test_drop_refuses_a_plan_that_is_not_the_loaded_field(tmp_path, monkeypatch):
+    from verdance_kernel import sortie
+    from verdance_kernel.api import CampaignKernel, _plan_key
+    job_a = {"mapId": "the_rock_jungle", "contractKind": "seize_lane",
+             "marks": {"deployZoneId": "pad_a", "captureZoneIds": ["z1"]}}
+    job_b = {"mapId": "eye_of_horus", "contractKind": "seize_lane",
+             "marks": {"deployZoneId": "pad_b", "captureZoneIds": ["z2"]}}
+    bar = tmp_path / "bar"
+    k = CampaignKernel(tmp_path)
+    k._hot = {"token": "t0k", "pid": 4242, "mapId": job_a["mapId"], "plan": _plan_key(job_a),
+              "choiceId": "c_a", "at": "now", "dropped": False}
+    monkeypatch.setattr(sortie, "pid_alive", lambda pid: True)
+    monkeypatch.setattr(sortie, "find_bar_data_root", lambda ws: bar)
+    monkeypatch.setattr(k, "hot_drop_status", lambda: {"phase": "ready", "plan": k._hot["plan"]})
+    out = k.drop({"plan": job_b, "crewBand": [], "reserveBring": {}})
+    assert out["ok"] is False and "different job" in out["error"]
+    assert not k._hot["dropped"]
+    assert not bar.exists() or not list(bar.rglob("*drop*"))
+    assert k.hot_drop_status()["plan"] == _plan_key(job_a)

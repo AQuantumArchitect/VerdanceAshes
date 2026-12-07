@@ -228,4 +228,5 @@ def status_of(hot: dict[str, Any] | None, watch_phase: str | None) -> dict[str, 
         phase = "loading"
     else:
         phase = "closed"
-    return {"phase": phase, "mapId": hot.get("mapId"), "token": hot.get("token"), "armedAt": hot.get("at")}
+    return {"phase": phase, "mapId": hot.get("mapId"), "token": hot.get("token"), "armedAt": hot.get("at"),
+            "plan": hot.get("plan"), "choiceId": hot.get("choiceId")}
