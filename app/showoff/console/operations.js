@@ -405,7 +405,14 @@ export function showDropConfirm() {
   }
   const el = $("drop-confirm");
   if (el) el.classList.add("show");
-  const phase = state.warm.phase;
+  let phase = state.warm.phase;
+  if ((phase === "loading" || phase === "ready") && state.warm.planKey !== planKey(plan)) {
+    // Another job was chosen while the old one's field loaded: that field was built for the other
+    // job. Never show this route over it: load this job's field instead (the kernel closes the old).
+    logLine("The loaded field is for the other job. Loading this job's field instead.");
+    toast("The loaded field is for the other job: reloading for this one", "warn");
+    phase = "idle";
+  }
   if (phase === "idle" || phase === "failed") {
     // The field starts loading as the menu opens (owner call, 2026-10-28): pick heroes and hire
     // mercenaries while it loads. The drop carries the shop as it stands then, rented heroes and the
@@ -421,11 +428,17 @@ export function showDropConfirm() {
     paintWarmStatus();
   }
 }
+// What fixes a loaded field: the same fields as _plan_key in tools/verdance_kernel/api.py.
+function planKey(plan) {
+  const p = plan || {}, m = p.marks || {};
+  return JSON.stringify([p.mapId ?? null, p.contractKind ?? null, m.deployZoneId ?? null, [...(m.captureZoneIds || [])].sort()]);
+}
 // Launch: build the mission and start BAR now, with every pack the company could send compiled in.
 async function launchField() {
   const plan = preparePlan();
   if (!plan) return;
   setWarm("loading");
+  state.warm.planKey = planKey(plan);
   try {
     const { status, data } = await api.preload(plan);
     if (!(data && (data.accepted || data.ok))) {
@@ -446,7 +459,7 @@ async function dropCompany() {
   setWarm("dropping");
   try {
     const solo = soloCommand((state.plan || {}).mapId);
-    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {} } : { crewBand: droppingPackIds(), reserveBring: chosenBring() });
+    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {}, plan: state.plan } : { crewBand: droppingPackIds(), reserveBring: chosenBring(), plan: state.plan });
     if (!(data && data.ok)) {
       const err = (data && data.error) || "The drop did not go through.";
       toast(err, "err");
