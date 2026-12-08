@@ -57,7 +57,7 @@ Not a second brand. Not a debug strip. Not “partial looks like victory.”
 | partial | HINGE | Hinge. Not a win. |
 | defeat | FIELD COSTS | Field costs. |
 | abandon | LEFT THE FIELD | Left the field. |
-| incomplete | RESULT NOT HOME | Result not home — Retry extract or Abandon. |
+| incomplete | RESULT NOT HOME | Result not home. Try “After the fight — bring it home” again, or Abandon sortie. |
 
 Secondary: `reasonHint` from credit table; never invent a third dialect.
 
