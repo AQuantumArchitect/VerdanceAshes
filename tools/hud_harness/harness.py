@@ -568,6 +568,37 @@ step("every Verdance widget that registers globals asks for the real handler", f
     end
   end
 end)
+-- Issue #82: a long bark wraps to two rows inside its frame, and the stack spaces blocks by their real heights.
+step("long barks wrap inside the voice frame", function()
+  FRAME = 9000   -- anything earlier has expired
+  local long = "They're down. Cover the wreck. The roll waits for nobody's permission but mine, and I'm not giving it."
+  assert(#long >= 100, "the fixture is the long hero_down line")
+  WG.vaVoice.say("Ketha", "Short one.", 600)
+  WG.vaVoice.say("Ketha", long, 600)
+  WG.vaVoice.say("Ketha", "Another short one.", 600)
+  local texts, rects = {}, {}
+  local gt, gr = gl.Text, gl.Rect
+  gl.Text = function(str, x, y, ...) texts[#texts + 1] = { s = str, x = x, y = y }; return gt(str, x, y, ...) end
+  gl.Rect = function(x1, y1, x2, y2) rects[#rects + 1] = { x1, y1, x2, y2 }; return gr(x1, y1, x2, y2) end
+  local ok, err = pcall(function() vo:DrawScreen() end)
+  gl.Text, gl.Rect = gt, gr
+  assert(ok, err)
+  local blocks = {}   -- the frames: the 560 px wide panels
+  for _, r in ipairs(rects) do if math.abs((r[3] - r[1]) - 560) < 0.01 then blocks[#blocks + 1] = r end end
+  assert(#blocks == 3, "three framed lines, got " .. #blocks)
+  table.sort(blocks, function(a, b) return a[2] < b[2] end)
+  for i = 2, #blocks do assert(blocks[i][2] >= blocks[i - 1][4], "block " .. i .. " overlaps the one below it") end
+  local rows = {}
+  for _, t in ipairs(texts) do if t.s:find("They're down", 1, true) or t.s:find("not giving it", 1, true) then rows[#rows + 1] = t end end
+  assert(#rows == 2, "the long line is two rows, got " .. #rows)
+  assert(rows[1].s:find("They're down", 1, true) and rows[2].s:find("not giving it", 1, true) and not rows[2].s:find("…", 1, true), rows[1].s .. " / " .. rows[2].s)
+  local frame
+  for _, b in ipairs(blocks) do if rows[1].y < b[4] and rows[1].y > b[2] then frame = b end end
+  assert(frame, "row one is inside a block")
+  assert(rows[2].y > frame[2] and rows[2].y < frame[4], "row two is inside the same block")
+  assert(frame[4] - frame[2] > 42, "the long line's frame grew")
+  for _, b in ipairs(blocks) do if b ~= frame then assert(b[4] - b[2] == 42, "a one-line bark keeps its 42 px frame") end end
+end)
 print(FAILED and "HARNESS FAILED" or "HARNESS PASSED")
 '''
     run(st, script, "script")

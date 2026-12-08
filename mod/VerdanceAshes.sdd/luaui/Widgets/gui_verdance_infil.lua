@@ -381,7 +381,9 @@ function widget:DrawScreen()
     for i, row in ipairs(C.lines) do text(row.text, bx1 + 16, top - 16 - 20 * i, 14, Ash.COL.gold, "l") end
     helpY = math.min(helpY, top - h - 18)
   elseif C.lines[1] then
-    Ash.voiceBlock(x0 + 330 + (Wd - 330) * 0.5, by + 21, Wd - 330, C.lines[1].speaker, C.lines[1].text, 1)
+    -- a two-line read grows upward from the 42 px slot (by .. by+42), staying inside the column's foot
+    local _, vh = Ash.voiceMetrics(Wd - 330, C.lines[1].speaker, C.lines[1].text)
+    Ash.voiceBlock(x0 + 330 + (Wd - 330) * 0.5, by + vh / 2, Wd - 330, C.lines[1].speaker, C.lines[1].text, 1)
   end
   Ash.actionRow(x0, by, x0 + 300, by + 42, { fill = Ash.COL.steam, focused = true })
   text("TO THE FIELD   [Enter]", x0 + 150, by + 15, 14, Ash.COL.ink, "c")
