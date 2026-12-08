@@ -150,7 +150,7 @@ After normalize, MatchResult v2 adds what Python decided: `verdict`/`status` (ve
 | Event | Action |
 |---|---|
 | Clock runs out | nothing ends: HUD phase `OVERTIME`; the player still lifts via the manifest |
-| BAR exit, 0 results | `incomplete` debrief; Retry extract or Abandon |
+| BAR exit, 0 results | `incomplete` debrief; “After the fight — bring it home” again, or Abandon sortie |
 | Extract parse fail | `incomplete` + `outbox/result_harvest_fail.latest.json` |
 | External GameOver (resign / crash-to-lobby) | gadget writes the facts with `status: closed`, `terminalReason: gameover_external`, no manifest → `abandon` (bead only, mission number held) |
 | Company wiped | exfil gadget stamps an empty manifest (`kind: wiped`) → `defeat` |

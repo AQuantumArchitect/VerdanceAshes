@@ -111,7 +111,7 @@ from verdance.readings.narrative import (
     accept_result as accept_narrative_result,
 )
 from verdance.hub.contract import normalize_result, result_v2_to_v1_fields
-from verdance.belief.match_credit import credit_from_result, presentable_debrief
+from verdance.belief.match_credit import _BANNERS, _HEADLINES, credit_from_result, presentable_debrief
 from verdance.company.company import (
     ensure_company,
     apply_field_recruit_losses_from_result,
@@ -718,7 +718,8 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
             debrief = {
                 "ok": False,
                 "verdict": "incomplete",
-                "headline": "Result not home — Retry extract or Abandon.",
+                "banner": _BANNERS["incomplete"],
+                "headline": _HEADLINES["incomplete"],
                 "resultKey": key,
                 "duplicate": False,
             }

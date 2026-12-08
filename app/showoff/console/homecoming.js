@@ -10,13 +10,13 @@ import { renderCompany, renderShop, syncCrewFromHub, syncCompanyIntroGate } from
 import { renderBadges, renderHeadline } from "./shell.js";
 import { renderRegions } from "./system.js";
 
-/* Ash Console copy table — keep in sync with match_credit_v1 + va_ash_tokens */
+/* Ash Console copy table — word for word match_credit._BANNERS/_HEADLINES and docs/UI_ASH_CONSOLE.md (tests/test_homecoming_chips.py) */
 export const VERDICT_UI = {
   victory: { banner: "SECURED", headline: "Secured." },
-  partial: { banner: "HINGE", headline: "Hinge — it could still go either way." },
+  partial: { banner: "HINGE", headline: "Hinge. Not a win." },
   defeat: { banner: "FIELD COSTS", headline: "Field costs." },
   abandon: { banner: "LEFT THE FIELD", headline: "Left the field." },
-  incomplete: { banner: "RESULT NOT HOME", headline: "Result not home — Retry extract or Abandon." },
+  incomplete: { banner: "RESULT NOT HOME", headline: "Result not home. Try “After the fight — bring it home” again, or Abandon sortie." },
 };
 
 // Debrief from the extraction manifest, in two lines (UI review 2026-11-09: three boxes for "Going",
@@ -111,7 +111,7 @@ export function showHomecoming(opts) {
   const chips = $("hc-chips");
   if (chips) {
     chips.innerHTML = "";
-    const list = ((opts && opts.chips) || []).filter(c => !/^(collapse |H:)/.test(String(c)));
+    const list = ((opts && opts.chips) || []).slice();
     if (man && Number(man.enemyOnPad) > 0) list.push("contested — enemies on the pad");
     list.forEach((c) => {
       if (!c) return;
@@ -185,30 +185,23 @@ export function mergeHubPatch(patch) {
   if (patch.homeCamp) state.hub.homeCamp = patch.homeCamp;
   if (state.hub.flags) state.hub.flags.deployStub = false;
   const debrief = patch.debrief || (patch.lastResult && patch.lastResult.debrief) || null;
-  const tokens = (patch.lastResult && patch.lastResult.tokens) || (debrief && debrief.changed) || [];
+  // Chips come only from the kernel's player-facing list; lastResult.tokens and debrief.changed are for logs.
+  const chipList = ((patch.lastResult && patch.lastResult.chips) || []).map(String).filter(Boolean);
   const auto = !!(patch.autoApplied || (patch.lastResult && patch.lastResult.autoApplied));
   const headline = (debrief && debrief.headline) || patch.headline || (patch.lastResult && patch.lastResult.headline) || null;
   const verdict = (debrief && debrief.verdict) || patch.verdict || (patch.lastResult && patch.lastResult.verdict);
   const reasonHint = (debrief && debrief.reasonHint) || patch.reasonHint || (patch.lastResult && patch.lastResult.reasonHint) || "";
   // Rebuild / refresh writes verdict=state_sync — not a real homecoming.
   const isSyncNoise = !verdict || ["state_sync", "sync", "none"].includes(String(verdict).toLowerCase());
-  if (!isSyncNoise && (headline || tokens.length || auto || verdict)) {
+  if (!isSyncNoise && (headline || chipList.length || auto || verdict)) {
     const prefix = auto ? "Bridge: " : (verdict === "incomplete" ? "Incomplete: " : "Brought home: ");
-    logLine(prefix + (headline || tokens.slice(0, 8).join(" · ") || "campaign advanced"));
-    const collapseChips = (debrief && debrief.collapse && debrief.collapse.chips) || (patch.collapse && patch.collapse.chips) || [];
-    const chips = [], seen = new Set();
-    [...tokens, ...collapseChips].forEach((c) => {
-      const s = String(c || "");
-      if (!s || seen.has(s)) return;
-      seen.add(s);
-      chips.push(s);
-    });
+    logLine(prefix + (headline || chipList.slice(0, 8).join(" · ") || "campaign advanced"));
     showHomecoming({
       verdict: verdict || "incomplete",
       banner: (debrief && debrief.banner) || patch.banner,
       headline,
       reasonHint: reasonHint || "Review the return ledger for confirmed changes.",
-      chips: chips.slice(0, 12),
+      chips: chipList.slice(0, 12),
       manifest: (patch.lastResult && patch.lastResult.manifest) || patch.manifest || null,
       moved: (debrief && debrief.moved) || null,
       haul: haulSince(before, patch),
@@ -217,8 +210,8 @@ export function mergeHubPatch(patch) {
     else if (verdict === "abandon") toast(headline || "Left the field — mark the next board", "warn");
     else if (debrief && debrief.duplicate) toast("Already applied — state unchanged", "ok");
     else toast(auto ? (headline || "Bridge brought the sortie home") : (headline || "The ashes keep score — company and map updated"), "ok");
-  } else if (isSyncNoise && tokens.length) {
-    logLine("Map synced · " + tokens.slice(0, 6).join(" · "));
+  } else if (isSyncNoise && chipList.length) {
+    logLine("Map synced · " + chipList.slice(0, 6).join(" · "));
   }
   renderBadges();
   renderCompany();

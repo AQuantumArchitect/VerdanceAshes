@@ -21,23 +21,23 @@ _DEFEAT_STATUSES = frozenset({"defeat", "failed", "failure", "wiped"})
 _ABANDON_STATUSES = frozenset({"abandon", "abandoned", "quit", "closed"})
 _INCOMPLETE_STATUSES = frozenset({"incomplete", "unknown", "active", "inactive", ""})
 
-# Human headlines for hub debrief — keep in sync with docs/UI_ASH_CONSOLE.md
-# and mod/.../va_ash_tokens.lua Ash.VERDICT (+ app/showoff VERDICT_UI).
+# Human headlines for hub debrief — the docs/UI_ASH_CONSOLE.md copy table, word for word,
+# and app/showoff/console/homecoming.js VERDICT_UI (tests/test_homecoming_chips.py holds them equal).
 _HEADLINES = {
-    "victory": "Success.",
-    "partial": "Partial success.",
-    "defeat": "Defeat.",
-    "abandon": "Withdrawn.",
-    "incomplete": "Result pending — retry recovery or withdraw.",
+    "victory": "Secured.",
+    "partial": "Hinge. Not a win.",
+    "defeat": "Field costs.",
+    "abandon": "Left the field.",
+    "incomplete": "Result not home. Try “After the fight — bring it home” again, or Abandon sortie.",
 }
 
 # Short banners for BAR/hub cards (same dialect)
 _BANNERS = {
-    "victory": "SUCCESS",
-    "partial": "PARTIAL SUCCESS",
-    "defeat": "DEFEAT",
-    "abandon": "WITHDRAWN",
-    "incomplete": "RESULT PENDING",
+    "victory": "SECURED",
+    "partial": "HINGE",
+    "defeat": "FIELD COSTS",
+    "abandon": "LEFT THE FIELD",
+    "incomplete": "RESULT NOT HOME",
 }
 
 # terminalReason as the gadget writes it today: the terminal kind (extracted | wiped |
