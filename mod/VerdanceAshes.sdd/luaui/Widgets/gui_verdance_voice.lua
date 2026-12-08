@@ -25,7 +25,7 @@ local playUi = Hud.sound
 
 local vsx, vsy = Spring.GetViewGeometry()
 local BASE_Y = 150
-local STEP = 46
+local GAP = 4          -- between blocks; a one-line block is 42 px, so the old STEP was 46
 local SLOTS = 3
 local queue = {}      -- waiting { speaker, text, seconds, accent, ambient }
 local live = {}       -- showing { ..., until_ }
@@ -174,13 +174,17 @@ function widget:DrawScreen()
   local now = Spring.GetGameSeconds() or 0
   local cx = vsx * 0.5
   local w = math.min(560, vsx * 0.55)
-  local y = vsy - BASE_Y
+  -- the first block's centre sits at BASE_Y as it always did; each next block starts a GAP above the
+  -- last one's real top, so two-line barks push the stack up instead of overlapping
+  local edge = vsy - BASE_Y - 21   -- the bottom edge of the first block
   for i = 1, #live do
     local e = live[i]
     local a = math.min(1, (e.until_ - now) / 0.75)
+    local _, h = Ash.voiceMetrics(w, e.speaker, e.text)
+    local y = edge + h / 2
     Ash.voiceBlock(cx, y, w, e.speaker, e.text, a, e.accent)
-    if e.boxed then Ash.outline(cx - w / 2, y - 21, cx + w / 2, y + 21, Ash.with(e.accent or Ash.COL.steam, 0.7 * a), 1) end
-    y = y + STEP
+    if e.boxed then Ash.outline(cx - w / 2, y - h / 2, cx + w / 2, y + h / 2, Ash.with(e.accent or Ash.COL.steam, 0.7 * a), 1) end
+    edge = edge + h + GAP
   end
   gl.Color(1, 1, 1, 1)
 end
