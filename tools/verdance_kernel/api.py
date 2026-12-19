@@ -18,7 +18,7 @@ from typing import Any
 
 from verdance.common import load_json, save_json, utc_now
 from verdance.belief import camp_clock as camp, hub_belief, perspectives as P, world as W
-from verdance.belief.match_credit import credit_from_result, presentable_debrief
+from verdance.belief.match_credit import _BANNERS, _HEADLINES, credit_from_result, presentable_debrief
 from verdance.campaign import (
     build_war_map,
     ensure_commerce,
@@ -1531,7 +1531,8 @@ class CampaignKernel:
             debrief = {
                 "ok": False,
                 "verdict": "incomplete",
-                "headline": "Result not home — Retry extract or Abandon.",
+                "banner": _BANNERS["incomplete"],
+                "headline": _HEADLINES["incomplete"],
                 "terminalReason": reason,
                 "changed": ["no campaign credit"],
                 "nextAction": "retry_or_abandon",
