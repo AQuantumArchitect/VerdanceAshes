@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from functools import wraps
@@ -18,7 +20,7 @@ from typing import Any
 
 from verdance.common import load_json, save_json, utc_now
 from verdance.belief import camp_clock as camp, hub_belief, perspectives as P, world as W
-from verdance.belief.match_credit import credit_from_result, presentable_debrief
+from verdance.belief.match_credit import _BANNERS, _HEADLINES, credit_from_result, presentable_debrief
 from verdance.campaign import (
     build_war_map,
     ensure_commerce,
@@ -150,12 +152,77 @@ def dev_mode(ws: Path) -> bool:
 DEV_ONLY = {"ok": False, "error": "dev only"}
 
 
+def _snapshot_paths(state_dir: Path, outbox_dir: Path) -> tuple[Path, ...]:
+    return (
+        state_dir / "campaign_state.json",
+        state_dir / "belief",
+        outbox_dir / "intel.latest.json",
+        outbox_dir / "readings.latest.json",
+        outbox_dir / "camp.latest.json",
+    )
+
+
+def _copy_snapshot(sources: tuple[Path, ...], directory: Path) -> list[str]:
+    """Stage only the files and directories present in this campaign snapshot."""
+    saved = []
+    for source, target in zip(sources, _snapshot_paths(directory, directory / "outbox")):
+        if source.is_dir():
+            shutil.copytree(source, target)
+        elif source.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+        else:
+            continue
+        saved.append(target.relative_to(directory).as_posix())
+    return saved
+
+
+def _replace_snapshot(entries: list[tuple[Path, Path, Path]]) -> None:
+    """Back up existing paths, then install staged paths, rolling back failed moves."""
+    backed_up = []
+    installed = []
+    try:
+        for target, _, backup in entries:
+            if target.exists():
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                target.replace(backup)
+                backed_up.append((target, backup))
+        for target, staged, _ in entries:
+            if staged.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                staged.replace(target)
+                installed.append((target, staged))
+    except OSError:
+        for target, staged in reversed(installed):
+            target.replace(staged)
+        for target, backup in reversed(backed_up):
+            backup.replace(target)
+        raise
+
+
 def _campaign_lock(method):
     @wraps(method)
     def locked(self, *args, **kwargs):
         with self._lock:
             return method(self, *args, **kwargs)
     return locked
+
+
+def _find_build_commit(ws: Path) -> str | None:
+    """Shipped builds carry sourceCommit in release_manifest.json; a clone asks git."""
+    try:
+        data = json.loads((Path(ws) / "release_manifest.json").read_text(encoding="utf-8-sig"))
+        sha = str(data.get("sourceCommit") or "").strip()
+        if sha:
+            return sha[:7]
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=str(ws), capture_output=True,
+                             text=True, timeout=5, check=True).stdout.strip()
+        return out or None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 class CampaignKernel:
@@ -189,6 +256,12 @@ class CampaignKernel:
 
     # ── surface ──────────────────────────────────────────────
 
+    def build_commit(self) -> str | None:
+        """Short source SHA: release_manifest.json in a shipped build, git in a clone, else None."""
+        if not hasattr(self, "_build_commit"):
+            self._build_commit = _find_build_commit(self.ws)
+        return self._build_commit
+
     def status(self) -> dict[str, Any]:
         from verdance_kernel.phases import phase_status
 
@@ -198,6 +271,7 @@ class CampaignKernel:
         return {
             "schemaVersion": KERNEL_SCHEMA,
             "kernelVersion": __import__("verdance_kernel").__version__,
+            "buildCommit": self.build_commit(),
             "startedAt": self.started_at,
             "workspace": str(self.ws),
             "showoff": str(showoff_dir(self.ws)),
@@ -454,78 +528,9 @@ class CampaignKernel:
 
     # ── feedback bundle (pass 8B): what a tester sends back, nothing the player may not see ──
     def feedback_bundle(self, body: dict[str, Any] | None) -> dict[str, Any]:
-        import zipfile
+        from verdance_kernel.feedback import export_bundle
 
-        body = body or {}
-        notes = str(body.get("notes") or "").strip()
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        out_dir = self.ws / "export"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        zpath = out_dir / f"feedback_{stamp}.zip"
-        included: list[str] = []
-        skipped: list[str] = []
-
-        def _banned(name: str) -> bool:
-            n = name.lower()
-            # THE LAW: truth and other minds never leave the kernel, not even in a bug report.
-            if n.startswith("truth") or n.startswith("divergence"):
-                return True
-            # intel.<faction>.latest.json is another mind; the company's own intel.latest.json is fine
-            return n.startswith("intel.") and n != "intel.latest.json"
-
-        def _redact_config(raw: str) -> str:
-            try:
-                cfg = json.loads(raw)
-            except Exception:  # noqa: BLE001
-                return "{}"
-            def red(v: Any) -> Any:
-                if isinstance(v, str):
-                    # any absolute path (C:\..., /home/..., \\server\...) names the tester's machine
-                    looks_path = (len(v) > 2 and v[1] == ":" and v[2] in "\\/") or v.startswith("/") or v.startswith("\\\\")
-                    return "<redacted path>" if looks_path else v
-                if isinstance(v, dict):
-                    return {k: red(x) for k, x in v.items()}
-                if isinstance(v, list):
-                    return [red(x) for x in v]
-                return v
-            return json.dumps(red(cfg), indent=2)
-
-        try:
-            with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as z:
-                z.writestr("notes.txt", (notes or "(no notes)") + "\n")
-                for rel in ("state/campaign_state.json", "app/showoff/hub_state.json", "VERSION"):
-                    p = self.ws / rel
-                    if p.is_file():
-                        z.write(p, rel)
-                        included.append(rel)
-                cfgp = self.ws / "verdance_config.json"
-                if cfgp.is_file():
-                    z.writestr("verdance_config.json", _redact_config(cfgp.read_text(encoding="utf-8-sig")))
-                    included.append("verdance_config.json (paths redacted)")
-                ob = self.ws / "outbox"
-                if ob.is_dir():
-                    for p in sorted(ob.glob("*.latest.json")):
-                        if _banned(p.name):
-                            skipped.append(p.name)
-                            continue
-                        z.write(p, f"outbox/{p.name}")
-                        included.append(f"outbox/{p.name}")
-                # newest BAR infolog (the engine keeps infolog.txt at the data root; older ones roll to infolog_*.txt)
-                try:
-                    from verdance_kernel import sortie as _sortie
-                    cfg = _sortie.bar_config(self.ws)
-                    root = Path(cfg["barDataRoot"])
-                    cands = [Path(cfg.get("infolog") or (root / "infolog.txt"))] + sorted(root.glob("infolog*.txt"))
-                    cands = [c for c in cands if c.is_file()]
-                    if cands:
-                        newest = max(cands, key=lambda c: c.stat().st_mtime)
-                        z.write(newest, f"bar/{newest.name}")
-                        included.append(f"bar/{newest.name}")
-                except Exception as e:  # noqa: BLE001
-                    skipped.append(f"infolog ({type(e).__name__})")
-        except Exception as e:  # noqa: BLE001
-            return {"ok": False, "error": f"{type(e).__name__}: {e}", "at": utc_now()}
-        return {"ok": True, "at": utc_now(), "path": str(zpath), "included": included, "skipped": skipped}
+        return export_bundle(self.ws, str((body or {}).get("notes") or "").strip())
 
     def session_status(self) -> dict[str, Any]:
         """The sortie watch is the session: launching → in-game → bringing-home → home | closed-without-result."""
@@ -674,6 +679,7 @@ class CampaignKernel:
         slot = "".join(cleaned).strip("_-")[:48]
         return slot or None
 
+    @_campaign_lock
     def list_saves(self) -> dict[str, Any]:
         """Named campaign slots under state/saves/."""
         root = saves_dir(self.ws)
@@ -889,9 +895,7 @@ class CampaignKernel:
 
     @_campaign_lock
     def save_campaign(self, *, slot: str = "", label: str = "", note: str = "") -> dict[str, Any]:
-        """Snapshot campaign_state.json into state/saves/<slot>/."""
-        import shutil
-
+        """Snapshot campaign state and belief into state/saves/<slot>/."""
         name = self._sanitize_slot(slot) or self._sanitize_slot(label)
         if not name:
             stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
@@ -899,27 +903,29 @@ class CampaignKernel:
         src = state_path(self.ws)
         if not src.is_file():
             return {"ok": False, "error": "campaign_state.json missing", "at": utc_now()}
-        dest_dir = saves_dir(self.ws) / name
-        dest_dir.mkdir(parents=True, exist_ok=True)
+        root = saves_dir(self.ws)
+        root.mkdir(parents=True, exist_ok=True)
+        dest_dir = root / name
         dest = dest_dir / "campaign_state.json"
-        shutil.copy2(src, dest)
-        mission = None
-        try:
-            data = json.loads(src.read_text(encoding="utf-8-sig"))
-            mission = data.get("missionNumber")
-        except Exception:  # noqa: BLE001
-            data = {}
-        meta = {
-            "schemaVersion": "verdance-save-slot/1.0",
-            "id": name,
-            "label": str(label or name).strip() or name,
-            "note": str(note or "").strip() or None,
-            "savedAt": utc_now(),
-            "missionNumber": mission,
-        }
-        (dest_dir / "meta.json").write_text(
-            json.dumps(meta, indent=2) + "\n", encoding="utf-8"
-        )
+        with tempfile.TemporaryDirectory(prefix=".save-", dir=root) as scratch:
+            staged = Path(scratch) / "snapshot"
+            saved = _copy_snapshot(_snapshot_paths(src.parent, self.ws / "outbox"), staged)
+            try:
+                data = json.loads((staged / src.name).read_text(encoding="utf-8-sig"))
+                mission = data.get("missionNumber")
+            except Exception:  # noqa: BLE001
+                mission = None
+            meta = {
+                "schemaVersion": "verdance-save-slot/1.0",
+                "id": name,
+                "label": str(label or name).strip() or name,
+                "note": str(note or "").strip() or None,
+                "savedAt": utc_now(),
+                "missionNumber": mission,
+                "files": saved,
+            }
+            (staged / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+            _replace_snapshot([(dest_dir, staged, Path(scratch) / "previous")])
         # Keep Steam cloud mirror in sync with "I saved"
         try:
             steam_mod.cloud_mirror(self.ws)
@@ -936,29 +942,33 @@ class CampaignKernel:
 
     @_campaign_lock
     def load_campaign(self, *, slot: str = "", confirm: str = "") -> dict[str, Any]:
-        """Restore a named save over live campaign_state, then rebuild hub."""
-        import shutil
-
+        """Restore a named campaign and its belief, then rebuild the hub."""
         if str(confirm).strip().upper() != "YES":
             return {
                 "ok": False,
-                "error": "type YES to confirm load (overwrites live campaign_state)",
+                "error": "type YES to confirm load (overwrites live campaign state and belief)",
                 "at": utc_now(),
             }
         name = self._sanitize_slot(slot)
         if not name:
             return {"ok": False, "error": "slot name required", "at": utc_now()}
-        src = saves_dir(self.ws) / name / "campaign_state.json"
-        if not src.is_file():
+        slot_dir = saves_dir(self.ws) / name
+        slot_paths = _snapshot_paths(slot_dir, slot_dir / "outbox")
+        if not slot_paths[0].is_file():
             return {"ok": False, "error": f"save slot not found: {name}", "at": utc_now()}
         live = state_path(self.ws)
-        backups_dir(self.ws).mkdir(parents=True, exist_ok=True)
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        backup = backups_dir(self.ws) / f"campaign_state.pre_load_{stamp}.json"
-        if live.is_file():
-            shutil.copy2(live, backup)
-        live.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, live)
+        root = backups_dir(self.ws)
+        root.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
+        backup_dir = root / f"campaign_state.pre_load_{stamp}"
+        backup = backup_dir.with_name(f"{backup_dir.name}.json")
+        backup_paths = (backup, *_snapshot_paths(backup_dir, backup_dir / "outbox")[1:])
+        live_paths = _snapshot_paths(live.parent, self.ws / "outbox")
+        with tempfile.TemporaryDirectory(prefix=".load-", dir=root) as scratch:
+            staged = Path(scratch)
+            _copy_snapshot(slot_paths, staged)
+            staged_paths = _snapshot_paths(staged, staged / "outbox")
+            _replace_snapshot(list(zip(live_paths, staged_paths, backup_paths)))
         hub_report = self.rebuild_hub()
         try:
             steam_mod.cloud_mirror(self.ws)
@@ -969,7 +979,7 @@ class CampaignKernel:
             "ok": bool(hub_report.get("ok", True)),
             "at": utc_now(),
             "slot": name,
-            "backup": str(backup) if live.is_file() else None,
+            "backup": str(backup) if backup.is_file() else None,
             "hubRebuild": hub_report,
             "hub": hub.get("hub") if hub.get("ok") else None,
             "missionNumber": (hub.get("hub") or {}).get("missionNumber"),
@@ -1074,7 +1084,8 @@ class CampaignKernel:
         from verdance_kernel import hot_drop as _hot
         self._clear_hot()
         self._hot = {"token": token, "pid": launch_report.get("pid"), "mapId": plan.get("mapId"),
-                     "plan": _plan_key(plan, load_json(state_path(self.ws), {})), "at": utc_now(), "dropped": False}
+                     "plan": _plan_key(plan, load_json(state_path(self.ws), {})), "choiceId": plan.get("choiceId"),
+                     "at": utc_now(), "dropped": False}
         if launch_report.get("pid"):
             self._hot_behind = threading.Event()
             _hot.keep_behind(int(launch_report["pid"]), self._hot_behind)
@@ -1127,6 +1138,9 @@ class CampaignKernel:
         if not pid_alive(hot.get("pid")):
             self._clear_hot()
             return {"ok": False, "error": "Beyond All Reason closed before the drop. Choose the sortie again."}
+        asked_plan = (body or {}).get("plan")
+        if isinstance(asked_plan, dict) and hot.get("plan") != _plan_key(asked_plan, None):
+            return {"ok": False, "error": "The loaded field is for a different job. Back to the drop: it reloads for this one."}
         if self.hot_drop_status().get("phase") != "ready":
             return {"ok": False, "error": "The field is still loading. Drop wakes when it is ready."}
         root = find_bar_data_root(self.ws)
@@ -1531,7 +1545,8 @@ class CampaignKernel:
             debrief = {
                 "ok": False,
                 "verdict": "incomplete",
-                "headline": "Result not home — Retry extract or Abandon.",
+                "banner": _BANNERS["incomplete"],
+                "headline": _HEADLINES["incomplete"],
                 "terminalReason": reason,
                 "changed": ["no campaign credit"],
                 "nextAction": "retry_or_abandon",

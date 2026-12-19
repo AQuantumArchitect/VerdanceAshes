@@ -57,10 +57,19 @@ async function pollReady() {
   try { const r = await api.health(); paintReady(r.ok ? r.data : null); }
   catch (_) { paintReady(null); }
 }
+async function paintBuild() {
+  const el = $("cc-build");
+  if (!el) return;
+  try {
+    const r = await api.status();
+    const d = r.ok ? r.data : null;
+    el.textContent = d && d.kernelVersion ? "Build " + d.kernelVersion + (d.buildCommit ? " · " + d.buildCommit : "") : "";
+  } catch (_) { el.textContent = ""; }
+}
 export function installSystemDrawer() {
   const drawer = $("cc-system");
   drawer.addEventListener("toggle", () => {
-    if (drawer.open) { pollReady(); readyTimer = setInterval(pollReady, 5000); }
+    if (drawer.open) { paintBuild(); pollReady(); readyTimer = setInterval(pollReady, 5000); }
     else if (readyTimer) { clearInterval(readyTimer); readyTimer = null; }
   });
   $("cc-feedback-export").onclick = exportFeedbackBundle;

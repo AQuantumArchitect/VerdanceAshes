@@ -61,7 +61,7 @@ run. Update the Umwelt clone and ship again.
    attach the zip, and paste the template below.
 
 ```
-Build / date:            (VERSION file, or the zip name)
+Build / date:            (hub: System menu, top line "Build 0.15.0 · abc1234"; or the VERSION file / zip name)
 Missions played:
 Same-map continues? (Y/N, how many):
 What I did:

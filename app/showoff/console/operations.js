@@ -3,7 +3,7 @@ import { state, session, BOARDS, commerce, companySealed, prettyMap, jobLabel, a
 import { api } from "./api.js";
 import { $, esc, toast, logLine, downloadJson, renderHeroCard, crewHeroName } from "./render.js";
 import { defaultMarks, snapGroundRoute, isLegalLanding, padLegality, padExposed, renderBoard, renderMapPicker } from "./board.js";
-import { crewSeatCap, rentedIds, renderShop, recomputeShopAvailability, renderCompany, buildCompanyEntries, crewCoreIds, droppingPackIds, sealedDeployAces, livingCoreIds, heroIsDeployable, heroAway, heroWhereLabel, companyOwnedBand, showCompanyIntro, hideCompanyIntro } from "./company.js";
+import { crewSeatCap, rentedIds, renderShop, recomputeShopAvailability, renderCompany, buildCompanyEntries, crewCoreIds, droppingPackIds, sealedDeployAces, livingCoreIds, playerHeroLocks, playerHeroNotes, heroIsDeployable, heroAway, heroWhereLabel, companyOwnedBand, showCompanyIntro, hideCompanyIntro } from "./company.js";
 import { renderBadges } from "./shell.js";
 import { hideCoach } from "./system.js";
 import { renderReserve, resetReserveBring, chosenBring, reserveTabStatus } from "./reserve.js";
@@ -259,6 +259,7 @@ export function renderDropSquad() {
   const kicker = $("drop-squad-kicker");
   const go = $("drop-confirm-go");
   const coreIds = crewCoreIds();
+  const playerLock = new Map(playerHeroLocks().map(p => [p.heroId, p.who]));
   const rented = new Set(rentedIds());
   const entries = buildCompanyEntries().filter(e => e.tier === "deployed" || e.tier === "base");
   const packN = droppingPackIds().length;
@@ -271,14 +272,17 @@ export function renderDropSquad() {
     const locked = dropRosterSealed();
     const cards = entries.map(e => {
       const isCore = coreIds.includes(e.id);
+      const whose = playerLock.get(e.id) || "";
+      const fixed = isCore || (!!whose && e.tier === "deployed");   // a player's hero always comes (when they can)
       const on = e.tier === "deployed";
-      const canToggle = !isCore && !!e.pickable && !locked;
+      const canToggle = !fixed && !!e.pickable && !locked;
       return renderHeroCard({
         id: e.id, ace: e.ace,
-        tag: isCore ? null : [rented.has(e.id) ? "rented" : "", on ? "" : "at base"].filter(Boolean).join(", ") || null,
-        lock: isCore ? "always comes" : null,
-        lockTitle: isCore ? "Ketha comes on every drop: she brings the fallen back." : null,
-        classes: [isCore ? "core" : "", on ? "on" : "tier-base", canToggle ? "toggleable" : ""].filter(Boolean),
+        tag: fixed ? null : [rented.has(e.id) ? "rented" : "", on ? "" : "at base"].filter(Boolean).join(", ") || null,
+        lock: isCore ? "always comes" : (fixed ? whose : null),
+        lockTitle: isCore ? "Ketha comes on every drop: she brings the fallen back."
+          : (fixed ? `${crewHeroName(e.id)} is ${whose === "you" ? "you" : whose}: a player's hero comes on every drop.` : null),
+        classes: [isCore ? "core" : "", fixed && !isCore ? "player-hero" : "", on ? "on" : "tier-base", canToggle ? "toggleable" : ""].filter(Boolean),
         compact: true, hideCost: true, dataCrew: canToggle ? e.id : null, disabled: !canToggle, type: "button",
       });
     });
@@ -287,6 +291,7 @@ export function renderDropSquad() {
     const fallenHome = notBoarding.filter(id => !heroAway(id));
     let html = cards.join("") || `<div class="theater-sub">Nobody living is marked to drop.</div>`;
     if (away.length) html += `<div class="theater-sub spaced">Away from camp · ${away.map(id => `${esc(crewHeroName(id))} (${esc(heroWhereLabel(id))})`).join(" · ")}</div>`;
+    playerHeroNotes().forEach(n => { html += `<div class="theater-sub spaced">${esc(n)}</div>`; });
     if (fallenHome.length) html += `<div class="theater-sub spaced">Fallen stay home · ${fallenHome.map(crewHeroName).map(esc).join(" · ")}</div>`;
     // Bonds on this drop: rank B adds XP to both, rank A also brings the pair's gift.
     const going = new Set(livingCoreIds().concat(droppingPackIds()));
@@ -314,7 +319,7 @@ function paintTabStatus() {
   const left = talksLeft();
   put("talks", left > 0 ? `${left} to answer` : "done");
   if (state.plan && soloCommand(state.plan.mapId)) put("party", "the commander alone");
-  else put("party", `${livingCoreIds().length + droppingPackIds().length} going`);
+  else put("party", `${livingCoreIds().length + droppingPackIds().length} going`);   // droppingPackIds holds the locked player heroes
   put("reserve", reserveTabStatus());
 }
 
@@ -405,7 +410,14 @@ export function showDropConfirm() {
   }
   const el = $("drop-confirm");
   if (el) el.classList.add("show");
-  const phase = state.warm.phase;
+  let phase = state.warm.phase;
+  if ((phase === "loading" || phase === "ready") && state.warm.planKey !== planKey(plan)) {
+    // Another job was chosen while the old one's field loaded: that field was built for the other
+    // job. Never show this route over it: load this job's field instead (the kernel closes the old).
+    logLine("The loaded field is for the other job. Loading this job's field instead.");
+    toast("The loaded field is for the other job: reloading for this one", "warn");
+    phase = "idle";
+  }
   if (phase === "idle" || phase === "failed") {
     // The field starts loading as the menu opens (owner call, 2026-10-28): pick heroes and hire
     // mercenaries while it loads. The drop carries the shop as it stands then, rented heroes and the
@@ -421,11 +433,17 @@ export function showDropConfirm() {
     paintWarmStatus();
   }
 }
+// What fixes a loaded field: the same fields as _plan_key in tools/verdance_kernel/api.py.
+function planKey(plan) {
+  const p = plan || {}, m = p.marks || {};
+  return JSON.stringify([p.mapId ?? null, p.contractKind ?? null, m.deployZoneId ?? null, [...(m.captureZoneIds || [])].sort()]);
+}
 // Launch: build the mission and start BAR now, with every pack the company could send compiled in.
 async function launchField() {
   const plan = preparePlan();
   if (!plan) return;
   setWarm("loading");
+  state.warm.planKey = planKey(plan);
   try {
     const { status, data } = await api.preload(plan);
     if (!(data && (data.accepted || data.ok))) {
@@ -446,7 +464,7 @@ async function dropCompany() {
   setWarm("dropping");
   try {
     const solo = soloCommand((state.plan || {}).mapId);
-    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {} } : { crewBand: droppingPackIds(), reserveBring: chosenBring() });
+    const { data } = await api.drop(solo ? { crewBand: [], reserveBring: {}, plan: state.plan } : { crewBand: droppingPackIds(), reserveBring: chosenBring(), plan: state.plan });
     if (!(data && data.ok)) {
       const err = (data && data.error) || "The drop did not go through.";
       toast(err, "err");
