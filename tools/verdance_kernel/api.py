@@ -1074,7 +1074,8 @@ class CampaignKernel:
         from verdance_kernel import hot_drop as _hot
         self._clear_hot()
         self._hot = {"token": token, "pid": launch_report.get("pid"), "mapId": plan.get("mapId"),
-                     "plan": _plan_key(plan, load_json(state_path(self.ws), {})), "at": utc_now(), "dropped": False}
+                     "plan": _plan_key(plan, load_json(state_path(self.ws), {})), "choiceId": plan.get("choiceId"),
+                     "at": utc_now(), "dropped": False}
         if launch_report.get("pid"):
             self._hot_behind = threading.Event()
             _hot.keep_behind(int(launch_report["pid"]), self._hot_behind)
@@ -1127,6 +1128,9 @@ class CampaignKernel:
         if not pid_alive(hot.get("pid")):
             self._clear_hot()
             return {"ok": False, "error": "Beyond All Reason closed before the drop. Choose the sortie again."}
+        asked_plan = (body or {}).get("plan")
+        if isinstance(asked_plan, dict) and hot.get("plan") != _plan_key(asked_plan, None):
+            return {"ok": False, "error": "The loaded field is for a different job. Back to the drop: it reloads for this one."}
         if self.hot_drop_status().get("phase") != "ready":
             return {"ok": False, "error": "The field is still loading. Drop wakes when it is ready."}
         root = find_bar_data_root(self.ws)
