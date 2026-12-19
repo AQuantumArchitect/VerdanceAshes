@@ -196,17 +196,20 @@ def _umwelt_temper(drop: List[str], events, bonds, grief) -> Optional[Dict[str, 
 
 
 def _closed_form(drop: List[str], events, bonds, grief) -> Dict[str, Dict[str, float]]:
-    """Without Umwelt: the 2026-11-09 tanh of weighted sums (kept only so a build without the substrate
-    still has a temper)."""
+    """Without Umwelt: blend the tanh of camp events with despair weighted by grief bonds."""
     out: Dict[str, Dict[str, float]] = {}
     for hid in drop:
         mine = [c for a, b, c in bonds if hid in (a, b)]
         support = sum(mine) / max(1, len(drop) - 1)
-        g = sum(1 for a, _, c in grief if a == hid and c >= 0.25)
+        grief_weight = 0.35 * sum(c for a, _, c in grief if a == hid)
         e = events[hid]
-        nerve = 0.9 * support - 0.5 * e["woundedNow"] - 0.12 * min(5, e["timesDown"]) - 0.35 * g + 0.06 * (e["level"] - 1)
-        drive = 0.6 * support - 0.35 * g + 0.06 * (e["level"] - 1)
-        out[hid] = {"nerve": round(math.tanh(nerve), 3), "drive": round(math.tanh(drive), 3)}
+        nerve = 0.9 * support - 0.5 * e["woundedNow"] - 0.12 * min(5, e["timesDown"]) + 0.06 * (e["level"] - 1)
+        drive = 0.6 * support + 0.06 * (e["level"] - 1)
+        # Preserve the base mood's precision without rounding away small changes in grief.
+        out[hid] = {
+            role: (round(math.tanh(score), 3) - grief_weight) / (1.0 + grief_weight)
+            for role, score in (("nerve", nerve), ("drive", drive))
+        }
     return out
 
 
