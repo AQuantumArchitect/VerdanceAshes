@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
@@ -67,33 +69,95 @@ def test_purchase_missing_listing():
     assert r.get("ok") is False
 
 
-def test_save_load_campaign_roundtrip(tmp_path=None):
-    """Named portal slots: save → list → load (with YES confirm)."""
-    import shutil
+def test_save_load_campaign_roundtrip():
+    """Named portal slots rewind the belief world along with the campaign."""
+    state = Path("state/campaign_state.json")
+    belief = Path("state/belief")
+    at_a = {
+        state: b'{"missionNumber": 2}\r\n',
+        belief / "verdance.engine.pkl": b"\x80\x04\x00\xff",
+        belief / "verdance.engine.pkl.seen.json": b'{"seen": ["a"]}\r\n',
+        belief / "faction.engine.pkl": b"faction A\x00",
+        belief / "jobs" / "1.job.json": b'{"minute": 1}\n',
+        Path("outbox/intel.latest.json"): b'{"intel": "A"}\r\n',
+        Path("outbox/readings.latest.json"): b'{"readings": "A"}\n',
+        Path("outbox/camp.latest.json"): b'{"camp": "A"}\n',
+    }
+    extra = belief / "later.engine.pkl"
+    at_b = {rel: b"later " + contents for rel, contents in at_a.items()}
+    at_b[state] = b'{"missionNumber": 3}\n'
+    at_b[extra] = b"new belief"
 
-    k = CampaignKernel(ROOT)
-    sp = ROOT / "state" / "campaign_state.json"
-    if not sp.is_file():
-        return  # nothing to snapshot in a bare tree
-    slot = "unit_test_portal_slot"
-    saves = ROOT / "state" / "saves" / slot
-    if saves.exists():
-        shutil.rmtree(saves)
-    try:
-        r = k.save_campaign(slot=slot, label="unit test", note="test_save_load_campaign_roundtrip")
-        assert r.get("ok"), r
-        assert r.get("slot") == slot
-        listed = k.list_saves()
-        assert listed.get("ok")
-        ids = {s["id"] for s in listed.get("saves") or []}
-        assert slot in ids
-        denied = k.load_campaign(slot=slot, confirm="no")
-        assert denied.get("ok") is False
-        loaded = k.load_campaign(slot=slot, confirm="YES")
-        assert loaded.get("ok"), loaded
-    finally:
-        if saves.exists():
-            shutil.rmtree(saves)
+    with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+        ws = Path(tmp)
+        k = CampaignKernel(ws)
+        for rel, contents in at_a.items():
+            (ws / rel).parent.mkdir(parents=True, exist_ok=True)
+            (ws / rel).write_bytes(contents)
+
+        saved = k.save_campaign(slot="earlier", label="Earlier")
+        assert saved["ok"], saved
+        slot = ws / "state" / "saves" / "earlier"
+        meta = json.loads((slot / "meta.json").read_text(encoding="utf-8"))
+        assert set(meta["files"]) == {
+            "campaign_state.json", "belief", "outbox/intel.latest.json",
+            "outbox/readings.latest.json", "outbox/camp.latest.json",
+        }
+        for rel, contents in at_a.items():
+            in_slot = rel.relative_to("state") if rel.is_relative_to("state") else rel
+            assert (slot / in_slot).read_bytes() == contents
+
+        for rel, contents in at_b.items():
+            (ws / rel).write_bytes(contents)
+        unrelated = ws / "outbox" / "unrelated.json"
+        unrelated.write_bytes(b"{}")
+        assert not k.load_campaign(slot="earlier", confirm="no")["ok"]
+        assert (ws / state).read_bytes() == at_b[state]
+
+        def check_hub_inputs():
+            for rel, contents in at_a.items():
+                assert (ws / rel).read_bytes() == contents
+            assert not (ws / extra).exists()
+            return {"ok": True}
+
+        with patch.object(k, "rebuild_hub", side_effect=check_hub_inputs) as rebuild:
+            loaded = k.load_campaign(slot="earlier", confirm="YES")
+        rebuild.assert_called_once()
+        assert loaded["ok"], loaded
+        backup = Path(loaded["backup"])
+        assert backup.read_bytes() == at_b[state]
+        for rel, contents in at_b.items():
+            if rel != state:
+                in_backup = rel.relative_to("state") if rel.is_relative_to("state") else rel
+                assert (backup.with_suffix("") / in_backup).read_bytes() == contents
+
+        legacy = ws / "state" / "saves" / "legacy"
+        legacy.mkdir()
+        legacy_state = b'{"missionNumber": 1}\n'
+        (legacy / state.name).write_bytes(legacy_state)
+        listed = {entry["id"]: entry for entry in k.list_saves()["saves"]}
+        assert listed["earlier"]["label"] == "Earlier"
+        assert listed["legacy"]["missionNumber"] == 1
+
+        def check_legacy_hub_inputs():
+            assert (ws / state).read_bytes() == legacy_state
+            assert not (ws / belief).exists()
+            for rel in at_a:
+                if rel.is_relative_to("outbox"):
+                    assert not (ws / rel).exists()
+            return {"ok": True}
+
+        with patch.object(k, "rebuild_hub", side_effect=check_legacy_hub_inputs) as rebuild:
+            loaded = k.load_campaign(slot="legacy", confirm="YES")
+        rebuild.assert_called_once()
+        assert loaded["ok"], loaded
+        assert unrelated.read_bytes() == b"{}"
+
+        # Overwriting the original slot with this campaign must drop its old belief.
+        replaced = k.save_campaign(slot="earlier")
+        assert replaced["meta"]["files"] == [state.name]
+        assert not (slot / "belief").exists()
+        assert not (slot / "outbox").exists()
 
 
 def test_live_report_fresh_matching_and_stale():
