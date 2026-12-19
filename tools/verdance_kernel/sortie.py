@@ -138,18 +138,18 @@ def find_bar_data_root(ws: Optional[Path] = None) -> Optional[str]:
     return None
 
 
-def bar_config(ws: Path) -> dict[str, Any]:
-    """Mirror of scripts/_common.ps1 Get-VerdanceConfig, the parts the kernel needs."""
-    cfg: dict[str, Any] = {}
+def bar_config(ws: Path, *, config: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Resolve BAR settings, optionally from a config the caller has already read."""
+    cfg: dict[str, Any] = {} if config is None else dict(config)
     p = ws / "verdance_config.json"
-    if p.is_file():
+    if config is None and p.is_file():
         try:
             cfg = json.loads(p.read_text(encoding="utf-8-sig")) or {}
         except Exception:  # noqa: BLE001
             cfg = {}
     root = cfg.get("barDataRoot")
     if not root or not Path(root).is_dir():
-        root = find_bar_data_root(ws)
+        root = find_bar_data_root(ws if config is None else None)
     if not root:
         raise RuntimeError("Could not locate a Beyond All Reason data directory. Run SETUP.bat (it asks for the path when it cannot detect BAR), "
                            "or set barDataRoot in verdance_config.json / BAR_DATA_ROOT.")
