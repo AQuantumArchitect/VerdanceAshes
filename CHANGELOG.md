@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Long barks wrap inside the voice frame** (#82). A line like "They're down. Cover the wreck. The roll waits for nobody's permission but mine, and I'm not giving it." used to run out past the frame. The voice block now wraps to two lines at most (a cut second line ends in an ellipsis) and grows to fit; the stack spaces blocks by their real heights, so three two-line barks don't overlap. One-line barks look exactly as before. A test fails if any `bark.*` line in Ketha's voice file would need a third line at the narrowest frame (114 characters at most).
+
 - **First PLAY on a fresh copy sets the campaign up** (#48). The shipped zip has an empty `state\` folder and no BAR config. A shortcut or double-click of `PLAY.bat` used to print "no campaign yet — run SETUP.bat once" and close the window in about a second, so the war map never opened. PLAY now runs the same SETUP steps itself, without a prompt, then opens the war map. If BAR cannot be found or SETUP fails, the window stays open, says why, and a copy of the console is written to `logs\play_*.txt`. You can still run `SETUP.bat` first (it can ask for the path to BAR's data folder). The war map also has a favicon, so the old favicon 404s are gone.
 
 - **The drop screen shows the drop limit even with an empty reserve** (#33). It used to hide the limit until something was in the reserve. It now shows the current limit, and says the limit starts at 1,000 and grows by 1,000 with every sortie you fight.

@@ -100,41 +100,9 @@ function Hud.dist(d)
 end
 function Hud.plural(n, one, many) return tostring(n) .. " " .. ((n == 1) and one or many) end
 
--- Word-wrap to at most maxLines; a cut last line ends in an ellipsis. Remembered: the cards and the
--- rail wrap the same text every frame. The list handed back is shared, so read it, don't change it.
-local wrapCache, wrapCount = {}, 0
-local wrapOnce
-function Hud.wrap(s, size, maxW, maxLines)
-  s = tostring(s or "")
-  local a = wrapCache[size]; if not a then a = {}; wrapCache[size] = a end
-  local b = a[maxW]; if not b then b = {}; a[maxW] = b end
-  local c = b[maxLines]; if not c then c = {}; b[maxLines] = c end
-  local hit = c[s]
-  if hit then return hit end
-  wrapCount = wrapCount + 1
-  if wrapCount > 500 then wrapCache, wrapCount = {}, 0 end   -- start over; this call's answer is still kept below
-  hit = wrapOnce(s, size, maxW, maxLines)
-  c[s] = hit
-  return hit
-end
-
-function wrapOnce(s, size, maxW, maxLines)
-  local lines, cur, cut = {}, "", false
-  for word in tostring(s or ""):gmatch("%S+") do
-    local try = (cur == "") and word or (cur .. " " .. word)
-    if Ash.textW(try, size) <= maxW then cur = try
-    else
-      if cur ~= "" then lines[#lines + 1] = cur end
-      cur = word
-      if #lines >= maxLines then cut = true; break end
-    end
-  end
-  if cur ~= "" and not cut then
-    if #lines < maxLines then lines[#lines + 1] = cur else cut = true end
-  end
-  if cut and lines[maxLines] then lines[maxLines] = Ash.fit(lines[maxLines] .. " …", size, maxW) end
-  return lines
-end
+-- Word-wrap to at most maxLines; a cut last line ends in an ellipsis (lives in va_ash_tokens, where the
+-- voice block wraps with it too).
+Hud.wrap = Ash.wrap
 
 -- ---------------------------------------------------------------- chrome shared by the cards
 -- A framed column with a kicker line; returns the content's x, top y and right edge.
