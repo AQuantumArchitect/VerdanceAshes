@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Camp talks are all written ones** (#52). The 93 machine-made talks are gone: they had heroes reciting their own one-line hook and the same four filler lines across pairs. Pairs with no written talk at a rank simply have none there. 46 written lines that were a hook word for word, or that turned up in another pair's talk, are rewritten for that pair. The support web still picks which pair talks; it no longer supplies the words. `tools/camp_talk_stubs_v1.py` checks it.
+
 - **The company notices what it has become** (#66). When the company's reading changes at a homecoming (paid work, the infirmary, its own flag…), the authored scene for that moment waits in Camp talks and is asked first before the next drop. If the people it was written for aren't in camp, its fallback cast says it. Your answer is kept with the company's other promises; "No time for this." closes it. Each scene is asked once.
 
 - **Old intel reads old, and the scouts bring rumors** (#51). Every zone now remembers the Drop that last measured it. The longer nobody looks, the wider its expected-presence band gets (the centre stays put); measuring a zone next door narrows it again. When the target is a stale read, Ketha says so in the briefing ("Last eyes on Central Gate were 4 Drops ago. Count anywhere from 6,500 to 36,700."). Offscreen clashes next to ground the company just stood on come home as rumors with the zone they were heard from ("Rumor, from Northwest Bastion: guns in Northwest Citadel last Drop… Unconfirmed."), and fade from the briefing after a couple of Drops. The rule's parameters are in `data/story/knowledge_decay.json`.

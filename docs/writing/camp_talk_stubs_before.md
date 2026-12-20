@@ -1,0 +1,231 @@
+camp_talks.json: 417 talks (93 generated), 1357 spoken lines
+hook-verbatim lines: 178
+cross-pair repeats: 44 lines, used 470 times
+
+## Hook verbatim
+
+- anvil__volt:C · anvil: The river learns my weight.
+- anvil__volt:B · anvil: The river learns my weight.
+- anvil__volt:B · volt: Sight is a wound you give them.
+- anvil__auditor:C · auditor: Ledger with legs.
+- anvil__auditor:C · anvil: The river learns my weight.
+- anvil__auditor:B · auditor: Ledger with legs.
+- anvil__auditor:B · anvil: The river learns my weight.
+- anvil__brakhov:C · brakhov: Name gone. Forward heat.
+- anvil__brakhov:B · brakhov: Name gone. Forward heat.
+- anvil__brakhov:B · anvil: The river learns my weight.
+- anvil__brakhov:A · brakhov: Name gone. Forward heat.
+- anvil__brakhov:A · anvil: The river learns my weight.
+- brakhov__fatboy:C · brakhov: Name gone. Forward heat.
+- brakhov__fatboy:C · fatboy: House learned to knock.
+- brakhov__fatboy:B · brakhov: Name gone. Forward heat.
+- brakhov__fatboy:B · fatboy: House learned to knock.
+- brakhov__vale:C · brakhov: Name gone. Forward heat.
+- brakhov__vale:A · brakhov: Name gone. Forward heat.
+- brakhov__vale:A · vale: The wall never saw the invoice.
+- bro__fatboy:C · bro: Yeah. I'll take that wall.
+- bro__fatboy:C · fatboy: House learned to knock.
+- bro__fatboy:B · bro: Yeah. I'll take that wall.
+- bro__fatboy:B · fatboy: House learned to knock.
+- bro__volt:C · bro: Yeah. I'll take that wall.
+- bro__volt:C · volt: Sight is a wound you give them.
+- bro__volt:B · bro: Yeah. I'll take that wall.
+- bro__volt:B · volt: Sight is a wound you give them.
+- commando__nox:C · nox: Still paying for the last sky.
+- commando__nox:B · commando: Mines before the argument.
+- commando__nox:B · nox: Still paying for the last sky.
+- fatboy__lumen:C · fatboy: House learned to knock.
+- fatboy__lumen:C · lumen: Tithe the grid.
+- fatboy__lumen:B · fatboy: House learned to knock.
+- fatboy__lumen:B · lumen: Tithe the grid.
+- fatboy__volt:C · fatboy: House learned to knock.
+- grath__yeva:B · yeva: Ghosts already walked it.
+- auditor__halq:C · auditor: Ledger with legs.
+- auditor__halq:B · auditor: Ledger with legs.
+- halq__kit:C · kit: Fireworks at walking distance.
+- halq__kit:B · kit: Fireworks at walking distance.
+- halq__yeva:C · yeva: Ghosts already walked it.
+- halq__yeva:B · yeva: Ghosts already walked it.
+- brakhov__hearth:C · brakhov: Name gone. Forward heat.
+- brakhov__hearth:B · brakhov: Name gone. Forward heat.
+- bro__hearth:C · bro: Yeah. I'll take that wall.
+- bro__hearth:B · bro: Yeah. I'll take that wall.
+- fatboy__hearth:C · fatboy: House learned to knock.
+- fatboy__hearth:B · fatboy: House learned to knock.
+- hearth__lumen:B · lumen: Tithe the grid.
+- hearth__lumen:A · lumen: Tithe the grid.
+- kettle__mira:B · kettle: Sky-saint, chainsaw soul.
+- kettle__mira:A · kettle: Sky-saint, chainsaw soul.
+- kit__mira:B · kit: Fireworks at walking distance.
+- kit__mira:A · kit: Fireworks at walking distance.
+- lumen__noctua:C · noctua: Dreams in flight paths.
+- lumen__noctua:C · lumen: Tithe the grid.
+- lumen__noctua:B · noctua: Dreams in flight paths.
+- lumen__noctua:B · lumen: Tithe the grid.
+- auditor__odessa:C · odessa: Fords are doors.
+- auditor__odessa:C · auditor: Ledger with legs.
+- auditor__odessa:B · odessa: Fords are doors.
+- auditor__odessa:B · auditor: Ledger with legs.
+- odessa__yeva:C · odessa: Fords are doors.
+- odessa__yeva:C · yeva: Ghosts already walked it.
+- odessa__yeva:B · odessa: Fords are doors.
+- odessa__yeva:B · yeva: Ghosts already walked it.
+- kit__quill:C · quill: Orders walk on treads.
+- kit__quill:C · kit: Fireworks at walking distance.
+- kit__quill:B · quill: Orders walk on treads.
+- kit__quill:B · kit: Fireworks at walking distance.
+- auditor__rusk:C · rusk: Gate, jammed gat, a lie.
+- auditor__rusk:C · auditor: Ledger with legs.
+- auditor__rusk:B · rusk: Gate, jammed gat, a lie.
+- auditor__rusk:B · auditor: Ledger with legs.
+- rusk__yeva:C · rusk: Gate, jammed gat, a lie.
+- rusk__yeva:C · yeva: Ghosts already walked it.
+- rusk__yeva:B · rusk: Gate, jammed gat, a lie.
+- rusk__yeva:B · yeva: Ghosts already walked it.
+- noctua__solarium:C · noctua: Dreams in flight paths.
+- noctua__solarium:B · solarium: Spreadsheets, then sunlight.
+- noctua__solarium:B · noctua: Dreams in flight paths.
+- solarium__tick:C · solarium: Spreadsheets, then sunlight.
+- solarium__tick:B · solarium: Spreadsheets, then sunlight.
+- lumen__spoke:C · lumen: Tithe the grid.
+- lumen__spoke:B · lumen: Tithe the grid.
+- nox__spoke:C · nox: Still paying for the last sky.
+- nox__spoke:B · nox: Still paying for the last sky.
+- quill__stride:C · stride: Baked speed, bad manners.
+- quill__stride:C · quill: Orders walk on treads.
+- quill__stride:B · stride: Baked speed, bad manners.
+- quill__stride:B · quill: Orders walk on treads.
+- lumen__tick:C · lumen: Tithe the grid.
+- lumen__tick:B · lumen: Tithe the grid.
+- kit__twitch:C · twitch: Grins with a welder.
+- kit__twitch:C · kit: Fireworks at walking distance.
+- kit__twitch:B · twitch: Grins with a welder.
+- kit__twitch:B · kit: Fireworks at walking distance.
+- mira__twitch:C · twitch: Grins with a welder.
+- mira__twitch:B · twitch: Grins with a welder.
+- twitch__veil:C · twitch: Grins with a welder.
+- twitch__veil:C · veil: Fog is the payroll.
+- twitch__veil:B · twitch: Grins with a welder.
+- twitch__veil:B · veil: Fog is the payroll.
+- nox__vale:C · vale: The wall never saw the invoice.
+- nox__vale:C · nox: Still paying for the last sky.
+- nox__vale:B · vale: The wall never saw the invoice.
+- nox__vale:B · nox: Still paying for the last sky.
+- odessa__vane:C · vane: Pack is one thought.
+- odessa__vane:C · odessa: Fords are doors.
+- odessa__vane:B · vane: Pack is one thought.
+- odessa__vane:B · odessa: Fords are doors.
+- quill__vane:B · vane: Pack is one thought.
+- quill__vane:B · quill: Orders walk on treads.
+- quill__vane:A · vane: Pack is one thought.
+- quill__vane:A · quill: Orders walk on treads.
+- rusk__vane:C · vane: Pack is one thought.
+- rusk__vane:C · rusk: Gate, jammed gat, a lie.
+- rusk__vane:B · vane: Pack is one thought.
+- rusk__vane:B · rusk: Gate, jammed gat, a lie.
+- grath__veil:C · veil: Fog is the payroll.
+- grath__veil:B · veil: Fog is the payroll.
+- halq__veil:C · veil: Fog is the payroll.
+- halq__veil:B · veil: Fog is the payroll.
+- nox__veil:C · nox: Still paying for the last sky.
+- nox__veil:B · veil: Fog is the payroll.
+- nox__veil:B · nox: Still paying for the last sky.
+- quill__verse:C · verse: Counts missiles out loud.
+- quill__verse:C · quill: Orders walk on treads.
+- quill__verse:B · verse: Counts missiles out loud.
+- quill__verse:B · quill: Orders walk on treads.
+- anvil__yeva:C · yeva: Ghosts already walked it.
+- anvil__yeva:B · yeva: Ghosts already walked it.
+- anvil__yeva:B · anvil: The river learns my weight.
+- hearth__odessa:C · odessa: Fords are doors.
+- hearth__odessa:B · odessa: Fords are doors.
+- twitch__vale:C · twitch: Grins with a welder.
+- twitch__vale:C · vale: The wall never saw the invoice.
+- twitch__vale:B · twitch: Grins with a welder.
+- twitch__vale:B · vale: The wall never saw the invoice.
+- infestor__volt:C · infestor: Company grows itself.
+- infestor__volt:C · volt: Sight is a wound you give them.
+- infestor__volt:B · infestor: Company grows itself.
+- infestor__volt:B · volt: Sight is a wound you give them.
+- ketha__vane:C · vane: Pack is one thought.
+- ketha__vane:A · vane: Pack is one thought.
+- ketha__vane:A · ketha: Wrecks are unfinished sentences.
+- veil__volt:C · veil: Fog is the payroll.
+- veil__volt:C · volt: Sight is a wound you give them.
+- veil__volt:B · veil: Fog is the payroll.
+- veil__volt:B · volt: Sight is a wound you give them.
+- veil__volt:A · veil: Fog is the payroll.
+- veil__volt:A · volt: Sight is a wound you give them.
+- grath__nox:C · nox: Still paying for the last sky.
+- grath__nox:B · nox: Still paying for the last sky.
+- grath__nox:A · nox: Still paying for the last sky.
+- odessa__rusk:C · rusk: Gate, jammed gat, a lie.
+- odessa__rusk:B · rusk: Gate, jammed gat, a lie.
+- odessa__rusk:B · odessa: Fords are doors.
+- bro__yeva:C · bro: Yeah. I'll take that wall.
+- fatboy__mammoth:C · fatboy: House learned to knock.
+- commando__twitch:C · twitch: Grins with a welder.
+- commando__twitch:C · commando: Mines before the argument.
+- cauter__kit:C · cauter: Riot as punctuation.
+- bro__halbard:C · bro: Yeah. I'll take that wall.
+- infestor__solarium:C · infestor: Company grows itself.
+- infestor__ketha:C · infestor: Company grows itself.
+- rusk__warder:C · rusk: Gate, jammed gat, a lie.
+- vale__yeva:C · yeva: Ghosts already walked it.
+- vale__yeva:C · vale: The wall never saw the invoice.
+- bro__mask:C · mask: Every throne needs a spare.
+- commando__loom:C · commando: Mines before the argument.
+- noctua__yeva:C · yeva: Ghosts already walked it.
+- kettle__thresh:C · thresh: Weather comes from above.
+- fatboy__thresh:C · fatboy: House learned to knock.
+- anvil__gale:C · anvil: The river learns my weight.
+- mask__pavise:C · mask: Every throne needs a spare.
+- auditor__rumor:C · rumor: Everything changes sides eventually.
+- rumor__veil:C · veil: Fog is the payroll.
+
+## Cross-pair repeats
+
+- 53 pairs: Still hearing you in the kit after the Drop.  (anvil__volt:B, anvil__auditor:B, anvil__brakhov:B, anvil__brakhov:A, brakhov__fatboy:B, brakhov__vale:A, bro__fatboy:B, bro__volt:B, commando__nox:B, fatboy__lumen:B, grath__yeva:B, auditor__halq:B, halq__kit:B, halq__yeva:B, brakhov__hearth:B, bro__hearth:B, fatboy__hearth:B, hearth__lumen:B, hearth__lumen:A, kettle__mira:B, kettle__mira:A, kit__mira:B, kit__mira:A, lumen__noctua:B, auditor__odessa:B, odessa__yeva:B, kit__quill:B, auditor__rusk:B, rusk__yeva:B, noctua__solarium:B, solarium__tick:B, grath__spoke:B, halq__spoke:B, lumen__spoke:B, nox__spoke:B, quill__stride:B, lumen__tick:B, kit__twitch:B, mira__twitch:B, twitch__veil:B, nox__vale:B, odessa__vane:B, quill__vane:B, quill__vane:A, rusk__vane:B, grath__veil:B, halq__veil:B, nox__veil:B, quill__verse:B, anvil__yeva:B, hearth__odessa:B, twitch__vale:B, infestor__volt:B, ketha__vane:A, veil__volt:B, veil__volt:A, grath__nox:B, grath__nox:A, spoke__tick:B, odessa__rusk:B)
+- 53 pairs: Then keep hearing it. The ash does not edit us clean.  (anvil__volt:B, anvil__auditor:B, anvil__brakhov:B, anvil__brakhov:A, brakhov__fatboy:B, brakhov__vale:A, bro__fatboy:B, bro__volt:B, commando__nox:B, fatboy__lumen:B, grath__yeva:B, auditor__halq:B, halq__kit:B, halq__yeva:B, brakhov__hearth:B, bro__hearth:B, fatboy__hearth:B, hearth__lumen:B, hearth__lumen:A, kettle__mira:B, kettle__mira:A, kit__mira:B, kit__mira:A, lumen__noctua:B, auditor__odessa:B, odessa__yeva:B, kit__quill:B, auditor__rusk:B, rusk__yeva:B, noctua__solarium:B, solarium__tick:B, grath__spoke:B, halq__spoke:B, lumen__spoke:B, nox__spoke:B, quill__stride:B, lumen__tick:B, kit__twitch:B, mira__twitch:B, twitch__veil:B, nox__vale:B, odessa__vane:B, quill__vane:B, quill__vane:A, rusk__vane:B, grath__veil:B, halq__veil:B, nox__veil:B, quill__verse:B, anvil__yeva:B, hearth__odessa:B, twitch__vale:B, infestor__volt:B, ketha__vane:A, veil__volt:B, veil__volt:A, grath__nox:B, grath__nox:A, spoke__tick:B, odessa__rusk:B)
+- 25 pairs: The hearth notices before either of you does.  (anvil__volt:B, bro__fatboy:C, bro__fatboy:B, commando__nox:B, fatboy__lumen:C, fatboy__lumen:B, grath__yeva:B, halq__yeva:C, halq__yeva:B, lumen__noctua:C, lumen__noctua:B, odessa__yeva:C, odessa__yeva:B, rusk__yeva:C, rusk__yeva:B, noctua__solarium:B, solarium__tick:C, solarium__tick:B, grath__spoke:C, grath__spoke:B, halq__spoke:C, halq__spoke:B, lumen__spoke:C, lumen__spoke:B, nox__spoke:B, lumen__tick:B, mira__twitch:C, mira__twitch:B, twitch__veil:C, twitch__veil:B, nox__vale:C, nox__vale:B, grath__veil:C, grath__veil:B, halq__veil:C, halq__veil:B, nox__veil:B, anvil__yeva:B, hearth__odessa:C, hearth__odessa:B, twitch__vale:C, twitch__vale:B)
+- 12 pairs: Not enemies. Not easy.  (anvil__auditor:C, anvil__auditor:B, auditor__halq:C, auditor__halq:B, halq__kit:C, halq__kit:B, auditor__odessa:C, auditor__odessa:B, kit__quill:C, kit__quill:B, auditor__rusk:C, auditor__rusk:B, quill__stride:C, quill__stride:B, odessa__vane:C, odessa__vane:B, quill__vane:B, quill__vane:A, rusk__vane:C, rusk__vane:B, quill__verse:C, quill__verse:B, infestor__volt:C, infestor__volt:B)
+- 9 pairs: If the next wall takes one of us, the other finishes the work.  (anvil__brakhov:A, brakhov__vale:A, hearth__lumen:A, kettle__mira:A, kit__mira:A, quill__vane:A, ketha__vane:A, veil__volt:A, grath__nox:A)
+- 9 pairs: That's not a promise. That's logistics.  (anvil__brakhov:A, brakhov__vale:A, hearth__lumen:A, kettle__mira:A, kit__mira:A, quill__vane:A, ketha__vane:A, veil__volt:A, grath__nox:A)
+- 8 pairs: Kite vs hold. The room gets smaller when both of you stand in it.  (anvil__auditor:C, anvil__auditor:B, auditor__halq:C, auditor__halq:B, halq__kit:C, halq__kit:B, auditor__odessa:C, auditor__odessa:B, kit__quill:C, kit__quill:B, auditor__rusk:C, auditor__rusk:B, quill__stride:C, quill__stride:B, quill__verse:C, quill__verse:B)
+- 7 pairs: Ghosts already walked it.  (grath__yeva:B, halq__yeva:C, halq__yeva:B, odessa__yeva:C, odessa__yeva:B, rusk__yeva:C, rusk__yeva:B, anvil__yeva:C, anvil__yeva:B, vale__yeva:C, noctua__yeva:C)
+- 7 pairs: House learned to knock.  (brakhov__fatboy:C, brakhov__fatboy:B, bro__fatboy:C, bro__fatboy:B, fatboy__lumen:C, fatboy__lumen:B, fatboy__volt:C, fatboy__hearth:C, fatboy__hearth:B, fatboy__mammoth:C, fatboy__thresh:C)
+- 6 pairs: Fog is the payroll.  (twitch__veil:C, twitch__veil:B, grath__veil:C, grath__veil:B, halq__veil:C, halq__veil:B, nox__veil:B, veil__volt:C, veil__volt:B, veil__volt:A, rumor__veil:C)
+- 6 pairs: Only trusts wheels.  (grath__spoke:C, grath__spoke:B, halq__spoke:C, halq__spoke:B, lumen__spoke:C, lumen__spoke:B, nox__spoke:B, spoke__tick:C, spoke__tick:B, spoke__stride:C)
+- 6 pairs: Quiet sun. Won't go out.  (brakhov__hearth:C, brakhov__hearth:B, bro__hearth:C, bro__hearth:B, fatboy__hearth:C, fatboy__hearth:B, hearth__lumen:C, hearth__lumen:B, hearth__lumen:A, hearth__odessa:C, hearth__odessa:B, hearth__stride:C)
+- 6 pairs: You two keep finding the same fire.  (brakhov__hearth:B, bro__hearth:C, bro__hearth:B, fatboy__hearth:C, fatboy__hearth:B, hearth__lumen:B, hearth__lumen:A, kettle__mira:B, kettle__mira:A, ketha__vane:A)
+- 5 pairs: Fords are doors.  (auditor__odessa:C, auditor__odessa:B, odessa__yeva:C, odessa__yeva:B, odessa__vane:C, odessa__vane:B, hearth__odessa:C, hearth__odessa:B, odessa__rusk:B)
+- 5 pairs: Gate, jammed gat, a lie.  (auditor__rusk:C, auditor__rusk:B, rusk__yeva:C, rusk__yeva:B, rusk__vane:C, rusk__vane:B, odessa__rusk:C, odessa__rusk:B, rusk__warder:C)
+- 5 pairs: Grins with a welder.  (kit__twitch:C, kit__twitch:B, mira__twitch:C, mira__twitch:B, twitch__veil:C, twitch__veil:B, twitch__vale:C, twitch__vale:B, commando__twitch:C)
+- 5 pairs: Shoots map coordinates.  (auditor__halq:C, auditor__halq:B, halq__kit:C, halq__kit:B, halq__yeva:C, halq__yeva:B, halq__spoke:C, halq__spoke:B, halq__veil:C, halq__veil:B)
+- 5 pairs: Still paying for the last sky.  (commando__nox:C, commando__nox:B, nox__spoke:C, nox__spoke:B, nox__vale:C, nox__vale:B, nox__veil:C, nox__veil:B, grath__nox:C, grath__nox:B, grath__nox:A)
+- 5 pairs: The river learns my weight.  (anvil__volt:C, anvil__volt:B, anvil__auditor:C, anvil__auditor:B, anvil__brakhov:B, anvil__brakhov:A, anvil__yeva:B, anvil__gale:C)
+- 5 pairs: Tithe the grid.  (fatboy__lumen:C, fatboy__lumen:B, hearth__lumen:B, hearth__lumen:A, lumen__noctua:C, lumen__noctua:B, lumen__spoke:C, lumen__spoke:B, lumen__tick:C, lumen__tick:B)
+- 5 pairs: Yeah. I'll take that wall.  (bro__fatboy:C, bro__fatboy:B, bro__volt:C, bro__volt:B, bro__hearth:C, bro__hearth:B, bro__yeva:C, bro__halbard:C)
+- 4 pairs: Fireworks at walking distance.  (halq__kit:C, halq__kit:B, kit__mira:B, kit__mira:A, kit__quill:C, kit__quill:B, kit__twitch:C, kit__twitch:B)
+- 4 pairs: Ledger with legs.  (anvil__auditor:C, anvil__auditor:B, auditor__halq:C, auditor__halq:B, auditor__odessa:C, auditor__odessa:B, auditor__rusk:C, auditor__rusk:B)
+- 4 pairs: Name gone. Forward heat.  (anvil__brakhov:C, anvil__brakhov:B, anvil__brakhov:A, brakhov__fatboy:C, brakhov__fatboy:B, brakhov__vale:C, brakhov__vale:A, brakhov__hearth:C, brakhov__hearth:B)
+- 4 pairs: Orders walk on treads.  (kit__quill:C, kit__quill:B, quill__stride:C, quill__stride:B, quill__vane:B, quill__vane:A, quill__verse:C, quill__verse:B)
+- 4 pairs: Pack is one thought.  (odessa__vane:C, odessa__vane:B, quill__vane:B, quill__vane:A, rusk__vane:C, rusk__vane:B, ketha__vane:C, ketha__vane:A)
+- 4 pairs: Sight is a wound you give them.  (anvil__volt:B, bro__volt:C, bro__volt:B, infestor__volt:C, infestor__volt:B, veil__volt:C, veil__volt:B, veil__volt:A)
+- 4 pairs: The wall never saw the invoice.  (brakhov__vale:A, nox__vale:C, nox__vale:B, twitch__vale:C, twitch__vale:B, vale__yeva:C)
+- 4 pairs: Three wars unpaid.  (grath__yeva:C, grath__yeva:B, grath__spoke:C, grath__spoke:B, grath__veil:C, grath__veil:B, grath__nox:C, grath__nox:B, grath__nox:A)
+- 3 pairs: Company grows itself.  (infestor__volt:C, infestor__volt:B, infestor__solarium:C, infestor__ketha:C)
+- 3 pairs: Mines before the argument.  (commando__nox:B, commando__twitch:C, commando__loom:C)
+- 3 pairs: Napalm is confetti.  (kettle__mira:C, kettle__mira:B, kettle__mira:A, kit__mira:B, kit__mira:A, mira__twitch:C, mira__twitch:B)
+- 3 pairs: Speaks in plurals.  (solarium__tick:C, solarium__tick:B, lumen__tick:B, spoke__tick:B)
+- 2 pairs: Dreams in flight paths.  (lumen__noctua:C, lumen__noctua:B, noctua__solarium:C, noctua__solarium:B)
+- 2 pairs: Every throne needs a spare.  (bro__mask:C, mask__pavise:C)
+- 2 pairs: Exactly.  (gladius__stride:C, commando__twitch:B)
+- 2 pairs: Flock vs tread command. The room gets smaller when both of you stand in it.  (odessa__vane:C, odessa__vane:B, rusk__vane:C, rusk__vane:B)
+- 2 pairs: Mine.  (rusk__warder:C, starlight__warder:B)
+- 2 pairs: Owns a circle of dirt.  (commando__warder:C, rusk__warder:C)
+- 2 pairs: Spreadsheets, then sunlight.  (noctua__solarium:B, solarium__tick:C, solarium__tick:B)
+- 2 pairs: The camp hears the argument before the words.  (bro__volt:C, bro__volt:B, veil__volt:B, veil__volt:A)
+- 2 pairs: You argue like people who already shared a trench.  (spoke__tick:B, odessa__rusk:B)
+- 2 pairs: You made me a road.  (phoenix__thresh:A, kettle__thresh:A)
+- 2 pairs: You moved.  (rusk__warder:A, anvil__charybdis:A)

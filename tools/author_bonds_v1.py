@@ -6,8 +6,10 @@
                                                                   ->  app/showoff/camp_talks.embed.js
 
 An authored pair replaces whatever edge the web had for those two heroes, and its talks replace
-that pair's talks (written ones are generated=false, so later merges keep them). Run after
-editing a *_bonds.json file:
+that pair's talks (written ones are generated=false, so later merges keep them). Only written talks
+ship: the parametric web picks which pairs talk, never the words (issue #52), so generated rows are
+dropped and a pair with no written talk at a rank has no talk there. Run after editing a
+*_bonds.json file:
 
     python3 tools/author_bonds_v1.py
 """
@@ -68,7 +70,7 @@ def main() -> int:
     for path in sorted(STORY.glob("*_bonds.json")):
         authored += json.loads(path.read_text(encoding="utf-8-sig")).get("pairs") or []
     edges = {pair_id(e["a"], e["b"]): e for e in web["edges"]}
-    talk_rows = {t["id"]: t for t in talks["talks"]}
+    talk_rows = {t["id"]: t for t in talks["talks"] if t.get("generated") is False}
     written_rows = {t["id"]: t for t in written["talks"]}
     for p in authored:
         a, b = p["a"], p["b"]
@@ -94,6 +96,8 @@ def main() -> int:
                    "beats": [{"speaker": s, "line": line} for s, line in t["beats"]]}
             talk_rows[row["id"]] = row
             written_rows[row["id"]] = row
+    for e in edges.values():                # a chemistry edge points only at talks someone wrote
+        e["talkIds"] = {r: tid for r, tid in (e.get("talkIds") or {}).items() if tid in talk_rows}
     web["edges"] = sorted(edges.values(), key=lambda e: (-float(e.get("score") or 0), e["id"]))
     degree: dict = {}
     for e in web["edges"]:

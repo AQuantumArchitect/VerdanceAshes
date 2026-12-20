@@ -235,8 +235,8 @@ def _support_web_surface(
 
             eligible = []
             for t in talks:
-                if not isinstance(t, dict):
-                    continue
+                if not isinstance(t, dict) or t.get("generated") is not False:
+                    continue        # only written talks reach the hearth (issue #52)
                 if str(t.get("a")) not in circle or str(t.get("b")) not in circle:
                     continue
                 if not _eligible_rank(t):

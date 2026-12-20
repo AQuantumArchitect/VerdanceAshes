@@ -48,8 +48,8 @@
       "talks": {
         "C": {"title": "Surprises", "beats": [
           ["narrator", "Twitcher welded a mine into Cinder Hook's bunk. Cinder Hook mined Twitcher's workbench. Both are delighted."],
-          ["twitch", "Grins with a welder."],
-          ["commando", "Mines before the argument."],
+          ["twitch", "Grins with a welder. Check under your pillow."],
+          ["commando", "Mines before the argument. Your bench had it coming."],
           ["twitch", "We never have the argument."]]},
         "B": {"title": "Shop talk", "beats": [
           ["narrator", "They have started sharing a workbench, which the rest of the camp regards as a strategic threat."],
@@ -68,7 +68,7 @@
       "talks": {
         "C": {"title": "Volume", "beats": [
           ["narrator", "Cauter's riot cannon and Kit's Belchers went off at the same wall. Nobody could hear for an hour."],
-          ["cauter", "Riot as punctuation."],
+          ["cauter", "Riot as punctuation. That wall got a full stop."],
           ["kit", "Fireworks as a sentence. Mine was longer."],
           ["cauter", "Mine ended it."]]},
         "B": {"title": "The scoreboard", "beats": [
@@ -171,7 +171,7 @@
       "talks": {
         "C": {"title": "Big", "beats": [
           ["narrator", "The Tzar and the Halberd park side by side. The ground complains."],
-          ["bro", "Yeah. I'll take that wall."],
+          ["bro", "Yeah. We'll take that wall. Both of us, probably."],
           ["halbard", "Halberd's hungry. Which wall."],
           ["bro", "Any. Pick one. I'm easy."]]},
         "B": {"title": "Sharing", "beats": [
@@ -214,7 +214,7 @@
         "C": {"title": "Crops", "beats": [
           ["narrator", "Solarium plants solar panels in rows. The Infestor plants itself in the gaps between them."],
           ["solarium", "Those aren't on the plan."],
-          ["infestor", "Company grows itself."],
+          ["infestor", "Company grows itself. In good soil."],
           ["solarium", "...They are very tidy rows, at least."]]},
         "B": {"title": "Fertile", "beats": [
           ["narrator", "The hive grew twice as fast beside the solar field. Solarium noticed, and added a row."],
@@ -233,7 +233,7 @@
         "C": {"title": "Names", "beats": [
           ["narrator", "Ketha brings back the dead by name. The Infestor makes new bodies that never had one."],
           ["ketha", "Wrecks are unfinished sentences. Yours never start."],
-          ["infestor", "Company grows itself."],
+          ["infestor", "Company grows itself. Names are for the ones who stop."],
           ["ketha", "Growing isn't the same as remembering."]]},
         "B": {"title": "Counting legs", "beats": [
           ["narrator", "Ketha has started naming the Infestor's spawn. There are a lot of them."],
@@ -272,8 +272,8 @@
       "talks": {
         "C": {"title": "Holding", "beats": [
           ["narrator", "Rusk holds the gate. Warder holds the circle. They sit back to back, not talking."],
-          ["rusk", "Gate, jammed gat, a lie."],
-          ["warder", "Owns a circle of dirt."],
+          ["rusk", "Gate's jammed shut. Your side?"],
+          ["warder", "Circle's quiet."],
           ["rusk", "Good dirt?"],
           ["warder", "Mine."]]},
         "B": {"title": "The lie", "beats": [
@@ -283,7 +283,7 @@
           ["rusk", "No. But I'd have held either way. The lie was for them, not me."]]},
         "A": {"title": "Reinforcements", "beats": [
           ["narrator", "Rusk's gate was failing. Warder's beamers rolled up behind it. Warder had left the circle."],
-          ["rusk", "You moved."],
+          ["rusk", "You left the circle."],
           ["warder", "The lie should come true once."]]}
       }
     },
@@ -293,8 +293,8 @@
       "talks": {
         "C": {"title": "Quiet", "beats": [
           ["narrator", "Two people who never raise their voices have found each other, and the camp is uneasy about it."],
-          ["yeva", "Ghosts already walked it."],
-          ["vale", "The wall never saw the invoice."],
+          ["yeva", "Ghosts already walked the fog. You walked behind them."],
+          ["vale", "The wall never saw the invoice. Nor you."],
           ["yeva", "We're the same thing at different distances."]]},
         "B": {"title": "Leaving", "beats": [
           ["vale", "You leave before they know you were there."],
@@ -353,7 +353,7 @@
       "talks": {
         "C": {"title": "Your Majesty", "beats": [
           ["narrator", "Bro saluted Mask. Mask was so surprised he saluted back."],
-          ["mask", "Every throne needs a spare."],
+          ["mask", "Every throne needs a spare. I'm not sure I'm even that."],
           ["bro", "Sure, boss. Which wall?"],
           ["mask", "You... believe I'm the commander?"],
           ["bro", "Do you? Then yeah."]]},
