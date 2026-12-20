@@ -97,3 +97,27 @@ def test_the_engine_publishes_who_is_whom():
     sys.path.insert(0, str(ROOT / "tests"))
     import lua_harness
     assert lua_harness.run("tools/hud_harness/players_test.lua") is None
+
+
+def test_a_players_hero_always_boards():
+    ws, st = _sealed()
+    assert P.set_players(st, ["halbard"], workspace=ws)[0]
+    for ask in ([], ["solarium"]):
+        band, aces = C.sortie_roster(st, ask)
+        assert "pavise" in aces and "halbard" in aces, ask
+        assert len(aces) == len(set(aces)), "no duplicates"
+    band, aces = C.sortie_roster(st, ["solarium"])
+    assert aces.index("ketha") < aces.index("pavise") < aces.index("halbard") < aces.index("solarium")
+    assert C.sortie_roster(st, None)[1].count("halbard") == 1
+    assert "halbard" in C.hub_company_surface(st, ws)["playerBoard"]
+
+
+def test_an_away_players_hero_does_not_board():
+    ws, st = _sealed()
+    assert P.set_players(st, ["halbard"], workspace=ws)[0]
+    st.setdefault("camp", {}).setdefault("people", {})["halbard"] = {"where": "field", "zoneId": "GF_C_GATE"}
+    band, aces = C.sortie_roster(st, ["solarium"])
+    assert "halbard" not in aces and "pavise" in aces
+    notes = C.hub_company_surface(st, ws)["playerNotes"]
+    assert [n["heroId"] for n in notes] == ["halbard"] and notes[0]["who"] == "player 2"
+    assert "away in the field" in notes[0]["note"]

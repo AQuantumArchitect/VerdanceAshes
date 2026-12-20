@@ -182,24 +182,72 @@ function Ash.panel(x1, y1, x2, y2, opts)
   Ash.outline(x1, y1, x2, y2, Ash.with(edge, opts.edgeA or 0.55), 1.25)
 end
 
---- Framed voice block (matches hub .voice). speaker may be "" for system lines.
+-- Word-wrap to at most maxLines; a cut last line ends in an ellipsis. Remembered: the cards and the
+-- rail wrap the same text every frame. The list handed back is shared, so read it, don't change it.
+local wrapCache, wrapCount = {}, 0
+local wrapOnce
+function Ash.wrap(s, size, maxW, maxLines)
+  s = tostring(s or "")
+  local a = wrapCache[size]; if not a then a = {}; wrapCache[size] = a end
+  local b = a[maxW]; if not b then b = {}; a[maxW] = b end
+  local c = b[maxLines]; if not c then c = {}; b[maxLines] = c end
+  local hit = c[s]
+  if hit then return hit end
+  wrapCount = wrapCount + 1
+  if wrapCount > 500 then wrapCache, wrapCount = {}, 0 end   -- start over; this call's answer is still kept below
+  hit = wrapOnce(s, size, maxW, maxLines)
+  c[s] = hit
+  return hit
+end
+
+function wrapOnce(s, size, maxW, maxLines)
+  local lines, cur, cut = {}, "", false
+  for word in tostring(s or ""):gmatch("%S+") do
+    local try = (cur == "") and word or (cur .. " " .. word)
+    if Ash.textW(try, size) <= maxW then cur = try
+    else
+      if cur ~= "" then lines[#lines + 1] = cur end
+      cur = word
+      if #lines >= maxLines then cut = true; break end
+    end
+  end
+  if cur ~= "" and not cut then
+    if #lines < maxLines then lines[#lines + 1] = cur else cut = true end
+  end
+  if cut and lines[maxLines] then lines[maxLines] = Ash.fit(lines[maxLines] .. " …", size, maxW) end
+  return lines
+end
+
+--- Framed voice block (matches hub .voice). speaker may be "" for system lines. The body wraps to two
+--- lines at most (a cut second line ends in an ellipsis); a one-line body is the old 42 px block.
+local VOICE_PAD = 28        -- accent strip + breathing room, both sides of the text
+local VOICE_LINE = 15       -- a second line adds this much height
+function Ash.voiceMetrics(maxW, speaker, line)
+  local body = tostring(line or "")
+  if speaker and speaker ~= "" then body = '"' .. body .. '"' end
+  local rows = Ash.wrap(body, 13, (maxW or 520) - VOICE_PAD, 2)
+  if #rows == 0 then rows = { "" } end
+  return rows, 42 + VOICE_LINE * (#rows - 1)
+end
+
 function Ash.voiceBlock(cx, y, maxW, speaker, line, alpha, accent)
   alpha = alpha or 1
   local w = maxW or 520
   local x1, x2 = cx - w / 2, cx + w / 2
-  local h = 42
+  local rows, h = Ash.voiceMetrics(w, speaker, line)
+  local extra = (h - 42) / 2
   local y1, y2 = y - h / 2, y + h / 2
   Ash.rect(x1, y1, x2, y2, Ash.with(Ash.COL.panel, 0.88 * alpha))
   local acc = accent or Ash.COL.edge
   Ash.rect(x1, y1, x1 + 3, y2, Ash.with(acc, 0.9 * alpha))
-  local textY = y + 4
+  local textY = y + 4 + extra
   if speaker and speaker ~= "" then
-    Ash.text(string.upper(tostring(speaker)), cx, y + 12, 10, Ash.with(acc, alpha), "c")
-    textY = y - 6
+    Ash.text(string.upper(tostring(speaker)), cx, y + 12 + extra, 10, Ash.with(acc, alpha), "c")
+    textY = y - 6 + extra
   end
-  local body = tostring(line or "")
-  if speaker and speaker ~= "" then body = '"' .. body .. '"' end
-  Ash.text(body, cx, textY, 13, Ash.with(Ash.COL.gold, alpha), "c")
+  for i, row in ipairs(rows) do
+    Ash.text(row, cx, textY - VOICE_LINE * (i - 1), 13, Ash.with(Ash.COL.gold, alpha), "c")
+  end
   return h
 end
 

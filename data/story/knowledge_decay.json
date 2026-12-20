@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "verdance-knowledge-decay/0.1",
+  "notes": "How fast the company's read of a zone goes stale, and how offscreen clashes become rumors. Read by tools/verdance/campaign/knowledge.py. The age of a zone's read is the number of Drops played since the Drop that measured it (0 = measured on the Drop just played). A zone never measured counts from the start of the campaign. width = ceiling * (1 - 0.5 ** (staleness / halfWidthDrops)); staleness = age * (1 - relief * 0.5 ** (neighbourAge / reliefHalfLifeDrops)) for the freshest measured neighbour. The briefed presence band keeps its centre: low *= (1 - lowShrink * width), high *= (1 + highStretch * width). Same rule for every zone; no per-zone exceptions.",
+  "width": {
+    "ceiling": 1.0,
+    "halfWidthDrops": 2.0
+  },
+  "neighbour": {
+    "relief": 0.6,
+    "reliefHalfLifeDrops": 1.0
+  },
+  "band": {
+    "lowShrink": 0.6,
+    "highStretch": 1.0
+  },
+  "rumors": {
+    "keep": 24,
+    "maxBriefingAgeDrops": 2,
+    "maxBriefingLines": 2
+  },
+  "voice": {
+    "staleWidthAt": 0.35
+  },
+  "factionNames": {
+    "armada": "Armada",
+    "cortex": "Cortex",
+    "nullmercs": "the Null Mercs",
+    "wild": "the wild",
+    "ashwalkers": "our people",
+    "neutral": "the locals"
+  }
+}
