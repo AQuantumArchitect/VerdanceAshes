@@ -96,6 +96,44 @@ def tokens_from_state_and_report(state: dict, report: dict | None) -> list[str]:
     return tokens
 
 
+def chips_from_state_and_report(state: dict, report: dict | None) -> list[str]:
+    """Player-facing debrief chips: hero names, zone labels, plain outcomes.
+
+    Only things that changed this sortie get a chip, so a homecoming with no XP, rank
+    or ground change has none. The raw ``tokens`` stay in the result file for logs.
+    """
+    from verdance.campaign.progression import hero_level_from_campaign_xp
+
+    ar = (report or {}).get("advanceReport") or report or {}
+    chips: list[str] = []
+    if ar.get("zoneFlipped"):
+        map_id = str(ar.get("mapId") or "")
+        zone_id = str(ar.get("targetZoneId") or "")
+        zm = ((state.get("zoneMemory") or {}).get(map_id) or {}).get(zone_id) or {}
+        label = str(zm.get("label") or "").strip()
+        chips.append(f"{label} taken" if label else "Ground taken")
+    for h in (state.get("roster") or {}).get("heroes") or []:
+        if not isinstance(h, dict) or not h.get("heroId"):
+            continue
+        hid = str(h["heroId"])
+        name = str(h.get("name") or ((state.get("characters") or {}).get(hid) or {}).get("name") or hid)
+        status = h.get("status")
+        if status == "dead":
+            chips.append(f"{name} lost")
+        elif status == "wounded":
+            chips.append(f"{name} wounded")
+        try:
+            gain = float(h.get("lastSortieXpGain") or 0)
+        except (TypeError, ValueError):
+            gain = 0.0
+        if gain > 0:
+            chips.append(f"{name} +{gain:g} XP")
+            level = int(h.get("level") or 1)
+            if h.get("rank") and hero_level_from_campaign_xp(float(h.get("campaignXp") or 0) - gain) < level:
+                chips.append(f"{name} is now {h['rank']}")
+    return chips[:12]
+
+
 def last_result_payload(state: dict, report: dict | None, plan: dict | None) -> dict:
     ar = (report or {}).get("advanceReport") or report or {}
     debrief = ar.get("debrief") if isinstance(ar.get("debrief"), dict) else None
@@ -158,6 +196,7 @@ def last_result_payload(state: dict, report: dict | None, plan: dict | None) -> 
         "graphDelta": ar.get("graphDelta"),
         "graphMeasured": ar.get("graphMeasured"),
         "tokens": tokens_from_state_and_report(state, report),
+        "chips": chips_from_state_and_report(state, report) if report else [],
         "source": "apply_result_to_hub_v1",
     }
 
@@ -286,6 +325,7 @@ def apply(ws: Path, *, skip_advance: bool = False, result_path: Path | None = No
     if advance_info.get("skipped"):
         last["verdict"] = "state_sync"
         last["tokens"] = tokens_from_state_and_report(state, None) or ["sync=state_only"]
+        last["chips"] = []
     if quest_info.get("ok") and quest_info.get("labels"):
         last.setdefault("tokens", []).append(
             f"modeA={quest_info.get('mapId') or '?'}:{quest_info.get('count', 0)}"
@@ -299,7 +339,7 @@ def apply(ws: Path, *, skip_advance: bool = False, result_path: Path | None = No
         "verdict": last.get("verdict"),
         "headline": last.get("headline") or f"BAR result {last.get('verdict')}",
         "terminalReason": last.get("terminalReason"),
-        "changed": last.get("changed") or last.get("tokens") or [],
+        "changed": last.get("changed") or [],
         "nextAction": last.get("nextAction") or "mark_board",
         "resultKey": last.get("resultKey"),
         "duplicate": bool(last.get("duplicate")),

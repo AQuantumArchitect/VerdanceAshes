@@ -4,12 +4,17 @@ drive on a drop, which the field uses to scale the hero's doctrine (owner direct
 moves with camp interactions, and behaviour in the game moves with it)."""
 from __future__ import annotations
 
+import json
+import math
 import sys
 from pathlib import Path
+from unittest import SkipTest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+from verdance.belief.world import umwelt_available  # noqa: E402
 from verdance.company import temper as T  # noqa: E402
 from verdance.company.attachments import apply_pair_talk  # noqa: E402
 
@@ -78,6 +83,66 @@ def test_a_rival_on_the_drop_unsettles():
     st = {"roster": {"heroes": [{"heroId": a, "level": 1}, {"heroId": b, "level": 1}]}, "attachments": {}}
     apply_pair_talk(st, a, b, delta=50)
     assert T.temper_for_drop(st, [a, b], ROOT)[a]["nerve"] < 0
+
+
+def test_closed_form_grief_is_continuous():
+    st = _state()
+    for hero in st["roster"]["heroes"][2:]:
+        hero["status"] = "dead"
+    with patch.object(T, "_umwelt_temper", return_value=None):
+        calm = T.temper_for_drop(st, ["vane"], ROOT)["vane"]
+        apply_pair_talk(st, "vane", "halbard", delta=0.01)
+        trace = T.temper_for_drop(st, ["vane"], ROOT)["vane"]
+        apply_pair_talk(st, "vane", "halbard", delta=19.99)
+        light = T.temper_for_drop(st, ["vane"], ROOT)["vane"]
+        apply_pair_talk(st, "vane", "halbard", delta=40)
+        heavy = T.temper_for_drop(st, ["vane"], ROOT)["vane"]
+        apply_pair_talk(st, "vane", "halbard", delta=-40)
+        apply_pair_talk(st, "vane", "pavise", delta=40)
+        split = T.temper_for_drop(st, ["vane"], ROOT)["vane"]
+
+    for role in ("nerve", "drive"):
+        assert -1 < heavy[role] < light[role] < trace[role] < calm[role] < 1
+        assert math.isclose(split[role], heavy[role])
+
+
+def test_closed_form_matches_the_umwelt_orderings():
+    st = _state()
+    hero = {"heroId": "anvil", "status": "active", "level": 1}
+    st["roster"]["heroes"].extend([hero, {"heroId": "auditor", "status": "active", "level": 1}])
+    drop = ["anvil", "auditor"]
+    with patch.object(T, "_umwelt_temper", return_value=None):
+        fresh = T.temper_for_drop(st, drop, ROOT)["anvil"]
+        hero["level"] = 3
+        leveled = T.temper_for_drop(st, drop, ROOT)["anvil"]
+        hero.update(status="wounded", timesWounded=3)
+        wounded = T.temper_for_drop(st, drop, ROOT)["anvil"]
+        apply_pair_talk(st, "anvil", "auditor", delta=50)
+        with_rival = T.temper_for_drop(st, drop, ROOT)["anvil"]
+        st["roster"]["heroes"][2]["status"] = "dead"  # halbard
+        apply_pair_talk(st, "anvil", "halbard", delta=20)
+        grieving = T.temper_for_drop(st, drop, ROOT)["anvil"]
+
+    assert -1 < grieving["nerve"] < with_rival["nerve"] < wounded["nerve"] < fresh["nerve"] < leveled["nerve"] < 1
+    assert -1 < grieving["drive"] < with_rival["drive"] < fresh["drive"] < leveled["drive"] < 1
+    assert wounded["drive"] == leveled["drive"]
+
+
+def test_umwelt_path_unchanged():
+    if not umwelt_available():
+        raise SkipTest("Umwelt is not importable")
+    st = _state()
+    st["roster"]["heroes"][0].update(level=3, timesWounded=2, status="wounded")  # vane
+    st["roster"]["heroes"][2]["status"] = "dead"  # halbard
+    apply_pair_talk(st, "vane", "ketha", delta=40)
+    apply_pair_talk(st, "vane", "halbard", delta=20)
+    apply_pair_talk(st, "ketha", "pavise", delta=50)
+
+    out = T.temper_for_drop(st, ["vane", "ketha", "pavise"], ROOT)
+    assert json.dumps(out) == (
+        '{"vane": {"nerve": 0.086, "drive": 0.364}, "ketha": {"nerve": 0.391, "drive": 0.539}, '
+        '"pavise": {"nerve": 0.425, "drive": 0.506}}'
+    )
 
 
 def test_the_field_reads_temper_and_scales_a_copy_of_the_doctrine():

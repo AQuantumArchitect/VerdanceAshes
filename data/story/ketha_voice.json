@@ -216,6 +216,15 @@
       "The war ran out before we did. Stand the line down — gently.",
       "Count the names, living and dead. That count is what we won."
     ],
+    "debrief.campaign_complete.overthrow": [
+      "The Keep's guns are quiet. Solvang's walls outlasted Solvang. Not us."
+    ],
+    "debrief.campaign_complete.sovereignty": [
+      "Last commander standing was ours. Nobody carves this world without us now."
+    ],
+    "debrief.campaign_complete.spire_jump": [
+      "Every name through the gate. The jungle keeps the garrison; we keep each other."
+    ],
     "debrief.streak.wins": [
       "Three fields in a row answered to us. Careful. Confidence is a debt too.",
       "The line hasn't lost in a while. That is when lines get lost."
