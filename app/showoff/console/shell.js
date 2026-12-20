@@ -139,6 +139,22 @@ function homePullLine(hub) {
     : `nothing stands in the camp yet, and about ${want} is enough to start one`;
   return `<p class="cc-home-pull">${escape(`${tnb} Tenebrium in the bag: ${Number(c.pull) >= 0.8 ? "take it home and build" : "worth the trip home"}. Ketha: ${why}.`)}</p>`;
 }
+// The end of the campaign (hub.epilogue, verdance.hub.build_hub_state.build_epilogue): the finale won,
+// what it took, who saw it through, who fell, and who is unlocked for the next campaign.
+function epiloguePanel(hub) {
+  const e = hub.epilogue;
+  const line = escape((e && e.ketha) || hub.node?.text || "");
+  if (!e) return `<section class="cc-epilogue"><p class="cc-epilogue-ketha">${line}</p><p>The campaign is complete. System → Reset starts a new one.</p></section>`;
+  const names = list => list.map(h => `<li>${escape(h.name || h.id)}${h.status === "wounded" ? " <small>wounded</small>" : ""}</li>`).join("");
+  const n = Number(e.sorties) || 0;
+  return `<section class="cc-epilogue" aria-label="Campaign complete"><p class="cc-eyebrow">Campaign complete</p>` +
+    `<h3>${escape(e.finaleTitle)} won</h3><p class="cc-epilogue-sorties">${n} sortie${n === 1 ? "" : "s"} to the end.</p>` +
+    `<p class="cc-epilogue-ketha">${line}</p>` +
+    `<div class="cc-roll"><div><h4>Saw it through</h4>${e.survivors?.length ? `<ul>${names(e.survivors)}</ul>` : "<p>No one.</p>"}</div>` +
+    `<div class="fallen"><h4>Fell</h4>${e.fallen?.length ? `<ul>${names(e.fallen)}</ul>` : "<p>No one. Every name came home.</p>"}</div></div>` +
+    (e.unlocked?.length ? `<p class="cc-unlocked">Unlocked for your next campaign: ${e.unlocked.map(h => `<b>${escape(h.name || h.id)}</b>`).join(", ")}</p>` : "") +
+    `<p class="cc-epilogue-next">The chronicle and the company remain to be read. <b>System → Reset</b> starts a new campaign.</p></section>`;
+}
 export function paint() {
   const n = session.narrative;
   const snap = snapshot();
@@ -150,18 +166,18 @@ export function paint() {
   // The recommended job leads the rail; the story's ranking orders the rest.
   choices.sort((a, b) => (Number(!!b.recommended) - Number(!!a.recommended))
     || (ranking.findIndex(o => o.id === a.id) - ranking.findIndex(o => o.id === b.id)));
-  const signature = JSON.stringify([snap.hub.node?.kind, snap.hub.node?.choices?.length, n, snap.live, snap.focusMap, snap.plan?.choiceId, snap.hub.homeCamp, snap.hub.reputation, snap.hub.aces, snap.hub.lastResult, snap.hub.camp, session.allThreads, session.selectedThread, session.error]);
+  const signature = JSON.stringify([snap.hub.node?.kind, snap.hub.node?.choices?.length, snap.hub.epilogue, n, snap.live, snap.focusMap, snap.plan?.choiceId, snap.hub.homeCamp, snap.hub.reputation, snap.hub.aces, snap.hub.lastResult, snap.hub.camp, session.allThreads, session.selectedThread, session.error]);
   updateIntelligence(n, snap.focusMap);
   if (signature === session.signature) return;
   session.signature = signature;
   const actionable = n?.threads?.filter(t => ["Available", "Committed", "Changed"].includes(t.stage)) || [];
   const shown = session.allThreads ? actionable : actionable.filter(t => n.recommended.includes(t.id));
-  $("operations-rail").innerHTML = '<h2>What are we doing next?</h2>' + homePullLine(snap.hub) + fieldLine(fieldPeople()) +
+  $("operations-rail").innerHTML = (over ? '<h2>The war is over</h2>' : '<h2>What are we doing next?</h2>' + homePullLine(snap.hub) + fieldLine(fieldPeople())) +
     choices.slice(0, 3).map(c => opCard(c, ranking.find(o => o.id === c.id), snap)).join("") +
     (choices.length > 3 ? `<details><summary>All ${choices.length} operations</summary>${choices.slice(3).map(c => opCard(c, ranking.find(o => o.id === c.id), snap)).join("")}</details>` : "") +
-    (over ? `<p class="cc-epilogue">${escape(snap.hub.node.text)}</p><p>The campaign is complete. The chronicle and the company remain.</p>`
+    (over ? epiloguePanel(snap.hub)
       : !choices.length ? "<p>No operation on this theater. Select another map or refresh after your return.</p>" : "") +
-    '<section id="cc-operation-details" aria-label="Selected operation"></section>';
+    `<section id="cc-operation-details" aria-label="Selected operation"${over ? " hidden" : ""}></section>`;
   // Rescues are marks on the board (REZ), not a list beside it.
   $("cc-matters").innerHTML = '<p class="cc-eyebrow">Around the company table</p><h2>Company matters</h2><p class="cc-matters-intro">People, principles, and promises.</p>' +
     shown.map(t => `<button class="cc-thread" type="button" data-thread="${escape(t.id)}" data-stage="${escape(t.stage)}" aria-pressed="${t.id === session.selectedThread}"><small>${escape(t.stage)}${t.remaining !== null ? ` · ${t.remaining} sorties left` : ""}</small><strong>${escape(t.title)}</strong><span>${escape(t.reason)}</span></button>`).join("") +

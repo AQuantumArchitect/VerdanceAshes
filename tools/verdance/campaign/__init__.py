@@ -6,6 +6,7 @@
 - ``progression`` — Reputation, companion mood and the XP/level ladders shared by roster and heroes.
 - ``hydrology`` — Planet hydrology: one body of water shared by seven maps; waterlines, storms, tides and their beats.
 - ``measure`` — Measurement: BAR telemetry collapses into zone memory; offscreen ticks, front decay, the player's regression arc, graph deltas and the spectral read of the battlefield.
+- ``knowledge`` — Knowledge decay and rumor: a zone's read widens with Drops since measured; clashes heard from a measured neighbour become rumors.
 - ``voice`` — Ketha's voice: deterministic, data-driven briefing, debrief and beat lines.
 - ``roster`` — The hero roster arc: cadre XP, recruitment beats, act rewards, the commander and the roster half of the intent.
 - ``commerce`` — Commerce: the catalogue, army budget, purchases, deliveries, faction banks, and settling the shop after a sortie.
@@ -30,6 +31,7 @@ from .acts import *  # noqa: F401,F403
 from .progression import *  # noqa: F401,F403
 from .hydrology import *  # noqa: F401,F403
 from .measure import *  # noqa: F401,F403
+from .knowledge import *  # noqa: F401,F403
 from .voice import *  # noqa: F401,F403
 from .roster import *  # noqa: F401,F403
 from .commerce import *  # noqa: F401,F403

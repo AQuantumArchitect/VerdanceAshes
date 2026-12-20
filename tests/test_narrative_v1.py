@@ -227,6 +227,33 @@ class NarrativeTests(unittest.TestCase):
             self.assertFalse(report['processed'])
             self.assertEqual(before,repeated['narrative'])
 
+    def test_transition_scene_recorded_at_homecoming(self):
+        import shutil
+        from unittest import mock
+        from verdance import campaign as engine
+        from verdance.readings import readings as readings_face
+        real = readings_face.project
+        def changed(state, ws, prev=None):   # the company's reading moves from the shelf to paid work
+            face = real(state, ws, prev)
+            face.setdefault('attractor', {})['transition'] = {'from': 'shelf', 'to': 'paid_work', 'scene': 'enter:paid_work',
+                                                             'edgeAuthored': True, 'sceneResolved': {'id': 'enter:paid_work:ketha_only'}}
+            return face
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);shutil.copytree(ROOT/'data',root/'data')
+            state=engine.default_v1_state()
+            raw={'campaignId':state['campaignId'],'missionId':'va_001','missionNumber':1,
+                 'status':'victory','mapId':'greenest_fields','deploymentZoneId':'GF_NE_PLATEAU',
+                 'extractionZoneId':'GF_NE_PLATEAU','extractionStatus':'clean','elapsedMinutes':4,
+                 'destroyedObjectiveIds':['fixture-target'],'resultKey':'transition-result','deployAces':['ketha']}
+            with mock.patch.object(readings_face, 'project', changed):
+                updated,report,_,_=engine.process_result(state,raw,None,root)
+                again,_,_,_=engine.process_result(updated,raw,None,root)
+            pending=again['narrative']['transitionScenes']
+            self.assertEqual([(e['sceneId'],e['from'],e['to'],e['sourceEventId']) for e in pending],
+                             [('enter:paid_work:ketha_only','shelf','paid_work',report['resultKey'])])
+            scenes=narrative.project(again,workspace=root)['scenes']
+            self.assertEqual(scenes[0]['id'],'enter:paid_work:ketha_only')
+
     def test_home_commitment_resolves_after_build_and_return(self):
         state=fresh();narrative.choose(state,'place:home',narrative.revision(state),'home-promise')
         state['playerFootprints']={'the_rock_jungle':{'units':[{'unitDefName':'legsolar'}]}}   # something stands at home
@@ -267,5 +294,73 @@ class NarrativeTests(unittest.TestCase):
             result(s,mapId='eye_of_horus' if spec['id']=='dealer' else 'greenest_fields',heroResults={'ketha':{'status':'survived'}},workspace=WS)
             self.assertEqual(s['narrative']['threads'][spec['id']]['stage'],'Resolved',spec['id'])
 
+
+    # Transition scenes (attractor_scenes.json): the moment the company notices it has become something.
+    @staticmethod
+    def transition_face(scene='enter:paid_work', resolved='enter:paid_work', frm='shelf', to='paid_work'):
+        return {'attractor': {'current': to, 'transition': {'from': frm, 'to': to, 'scene': scene,
+                'edgeAuthored': True, 'sceneResolved': {'id': resolved} if resolved else None}}}
+
+    def with_grath(self):
+        s = fresh()
+        s['company']['band'].append('grath')
+        s['characters']['grath'] = {'player': True, 'status': 'active', 'wounds': 0}
+        return s
+
+    def test_transition_scene_is_offered_once(self):
+        s = self.with_grath(); result(s, workspace=WS)
+        self.assertIsNone(narrative.record_transition(s, self.transition_face(resolved=None)))
+        self.assertTrue(narrative.record_transition(s, self.transition_face(), 'r1'))
+        self.assertIsNone(narrative.record_transition(s, self.transition_face(), 'r1'))  # the same homecoming again
+        self.assertEqual(len(s['narrative']['transitionScenes']), 1)
+        rebuilt = json.loads(json.dumps(s))                                                # the save round-trips
+        first = narrative.project(rebuilt, workspace=WS)
+        self.assertEqual(narrative.project(rebuilt, workspace=WS)['scenes'], first['scenes'])  # projecting never consumes it
+        scene = first['scenes'][0]
+        self.assertEqual((scene['id'], scene['kind'], scene['pair']), ('enter:paid_work', 'transition', ['ketha', 'grath']))
+        self.assertEqual(scene['transition'], {'from': 'shelf', 'to': 'paid_work'})
+        self.assertTrue(scene['setup'] and scene['beats'])
+        ids = [c['id'] for c in scene['choices']]
+        self.assertEqual(ids, ['scene:enter:paid_work:count', 'scene:enter:paid_work:name', 'scene:enter:paid_work:until', 'scene:enter:paid_work:none'])
+        self.assertTrue(scene['choices'][-1]['null'])
+        self.assertEqual(scene['sourceEventId'], 'r1')
+
+    def test_transition_scene_answer_records_stance(self):
+        s = self.with_grath(); result(s, workspace=WS)
+        narrative.record_transition(s, self.transition_face(), 'r1')
+        receipt = narrative.choose(s, 'scene:enter:paid_work:name', narrative.revision(s), 'answer', workspace=WS)
+        self.assertTrue(receipt['ok'])
+        decision = s['narrative']['sceneDecisions']['enter:paid_work']
+        self.assertEqual(decision['stance'], 'independence')
+        self.assertEqual(s['narrative']['leadership'][-1]['stance'], 'independence')
+        scene = next(x for x in narrative.project(s, workspace=WS)['scenes'] if x['id'] == 'enter:paid_work')
+        self.assertEqual(scene['choices'], [])        # out of the talks queue, still in the company's record
+        self.assertFalse(narrative.choose(s, 'scene:enter:paid_work:count', narrative.revision(s), 'again', workspace=WS)['ok'])
+        # a talked-through scene is not raised again by a later return to the same reading
+        self.assertIsNone(narrative.record_transition(s, self.transition_face(frm='hinge'), 'r9'))
+        # declining records the talk, but no stance
+        d = self.with_grath(); result(d, workspace=WS)
+        narrative.record_transition(d, self.transition_face(), 'r1')
+        self.assertTrue(narrative.choose(d, 'scene:enter:paid_work:none', narrative.revision(d), 'no', workspace=WS)['ok'])
+        self.assertTrue(d['narrative']['sceneDecisions']['enter:paid_work']['declined'])
+        self.assertEqual(d['narrative']['leadership'], [])
+        self.assertFalse(any(x['choices'] for x in narrative.project(d, workspace=WS)['scenes'] if x.get('kind') == 'transition'))
+
+    def test_transition_scene_fallback(self):
+        # Grath is not in the company: the paid-work scene is staged with Ketha alone.
+        s = fresh(); result(s, workspace=WS)
+        narrative.record_transition(s, self.transition_face(), 'r1')
+        scene = next(x for x in narrative.project(s, workspace=WS)['scenes'] if x.get('kind') == 'transition')
+        self.assertEqual((scene['id'], scene['pair']), ('enter:paid_work:ketha_only', ['ketha']))
+        self.assertTrue(narrative.choose(s, 'scene:enter:paid_work:ketha_only:count', narrative.revision(s), 'k', workspace=WS)['ok'])
+        self.assertEqual(s['narrative']['transitionScenes'][0]['staged'], 'enter:paid_work:ketha_only')
+        # Grath joins later: the record still shows the scene that was said, already answered
+        s['company']['band'].append('grath'); s['characters']['grath'] = {'player': True, 'status': 'active', 'wounds': 0}
+        scene = next(x for x in narrative.project(s, workspace=WS)['scenes'] if x.get('kind') == 'transition')
+        self.assertEqual((scene['id'], scene['choices']), ('enter:paid_work:ketha_only', []))
+        # nobody in camp can stage it: nothing is offered and nothing crashes
+        n = fresh(); n['company'] = {'sealed': True, 'core': ['vane'], 'band': []}; result(n, workspace=WS)
+        narrative.record_transition(n, self.transition_face(), 'r1')
+        self.assertFalse([x for x in narrative.project(n, workspace=WS)['scenes'] if x.get('kind') == 'transition'])
 
 if __name__=='__main__': unittest.main()

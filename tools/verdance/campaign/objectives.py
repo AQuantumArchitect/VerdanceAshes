@@ -336,6 +336,7 @@ def zone_pressure_summary(state: Dict[str, Any], map_id: str) -> Dict[str, Any]:
             "label": zone.get("label", zone_id),
             "control": abstract.get("control", zone.get("controllingFaction")),
             "confidence": zone.get("confidence", "estimated"),
+            "confidenceWidth": (zone.get("knowledge") or {}).get("width", 0.0),
             "expectedPresenceBand": expected_presence_band(map_id, zone),
             "abstract": {
                 "baseStrength": round(float(abstract.get("baseStrength", 0.0)), 3),

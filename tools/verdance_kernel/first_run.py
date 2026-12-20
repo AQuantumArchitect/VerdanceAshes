@@ -63,15 +63,20 @@ def _run_setup_ps1(ws: Path, script: Path) -> int:
         cmd += ["-BarDataRoot", bar]
     print(f"  {script.name} -NonInteractive")
     try:
-        r = subprocess.run(cmd, cwd=str(ws))
+        # Forward PowerShell output through the same stream the play log tees.
+        with subprocess.Popen(cmd, cwd=str(ws), stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, errors="replace") as setup:
+            for line in setup.stdout:
+                print(line, end="", flush=True)
+            returncode = setup.wait()
     except OSError as e:
         print(f"SETUP could not start PowerShell ({e}).", file=sys.stderr)
         print(SETUP_FAIL_HINT, file=sys.stderr)
         return SETUP_EXIT
-    if r.returncode != 0:
-        print(f"SETUP did not finish (exit {r.returncode}). The lines above say why.", file=sys.stderr)
+    if returncode != 0:
+        print(f"SETUP did not finish (exit {returncode}). The lines above say why.", file=sys.stderr)
         print(SETUP_FAIL_HINT, file=sys.stderr)
-        return int(r.returncode) or SETUP_EXIT
+        return returncode
     return _confirm_ready(ws)
 
 
