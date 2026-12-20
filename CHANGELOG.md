@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The company notices what it has become** (#66). When the company's reading changes at a homecoming (paid work, the infirmary, its own flag…), the authored scene for that moment waits in Camp talks and is asked first before the next drop. If the people it was written for aren't in camp, its fallback cast says it. Your answer is kept with the company's other promises; "No time for this." closes it. Each scene is asked once.
+
 - **Old intel reads old, and the scouts bring rumors** (#51). Every zone now remembers the Drop that last measured it. The longer nobody looks, the wider its expected-presence band gets (the centre stays put); measuring a zone next door narrows it again. When the target is a stale read, Ketha says so in the briefing ("Last eyes on Central Gate were 4 Drops ago. Count anywhere from 6,500 to 36,700."). Offscreen clashes next to ground the company just stood on come home as rumors with the zone they were heard from ("Rumor, from Northwest Bastion: guns in Northwest Citadel last Drop… Unconfirmed."), and fade from the briefing after a couple of Drops. The rule's parameters are in `data/story/knowledge_decay.json`.
 
 - **Long barks wrap inside the voice frame** (#82). A line like "They're down. Cover the wreck. The roll waits for nobody's permission but mine, and I'm not giving it." used to run out past the frame. The voice block now wraps to two lines at most (a cut second line ends in an ellipsis) and grows to fit; the stack spaces blocks by their real heights, so three two-line barks don't overlap. One-line barks look exactly as before. A test fails if any `bark.*` line in Ketha's voice file would need a third line at the narrowest frame (114 characters at most).

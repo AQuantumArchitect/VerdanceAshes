@@ -17,7 +17,7 @@ import { hearthEligible, hearthName, sealHearthTalk } from "./home.js";
 
 const NULL_LABEL = "No time for this.";
 // At most this many talks before one drop (playtest, 2026-11-04: four in a row on the 20th sortie is
-// a chore). Story scenes go first, then the most pressing matter, then a support talk; the rest wait.
+// a chore). A transition scene goes first, then story scenes, then the most pressing matter, then a support talk; the rest wait.
 export const TALKS_PER_DROP = 2;
 let queue = [];            // the talks of this flow, fixed when it opens
 let answered = new Map();  // talk key -> the answer's label
@@ -51,7 +51,9 @@ function hearthTalk(t) {
 // What the camp needs to talk about before this drop.
 export function buildTalkQueue() {
   const n = session.narrative || {};
-  const scenes = (n.scenes || []).filter(s => (s.choices || []).length).map(sceneTalk);
+  // a transition scene (the company noticing what it has become) leads, then the other scenes
+  const open = (n.scenes || []).filter(s => (s.choices || []).length);
+  const scenes = open.filter(s => s.kind === "transition").concat(open.filter(s => s.kind !== "transition")).map(sceneTalk);
   // one matter at a time: the company's most pressing open question it hasn't declined
   const matter = (n.threads || []).find(t => t.stage === "Available" && !t.passed && (t.choices || []).length);
   const hearth = (hearthEligible() || [])[0];
