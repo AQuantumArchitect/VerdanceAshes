@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
 import tempfile
+import threading
 from pathlib import Path
 from unittest.mock import patch
 
@@ -67,6 +70,56 @@ def test_purchase_missing_listing():
     k = CampaignKernel(ROOT)
     r = k.purchase("")
     assert r.get("ok") is False
+
+
+def test_reset_campaign_spares_own_kernel_pid():
+    k = CampaignKernel(ROOT)
+    with patch("verdance_kernel.api.run_ps1", return_value={"ok": True}) as run:
+        assert k.reset_campaign(confirm="YES")["ok"]
+
+    run.assert_called_once_with(
+        ROOT / "scripts" / "player" / "reset_campaign.ps1", ROOT,
+        extra_args=["-KeepPid", str(os.getpid())], timeout=180,
+    )
+
+
+def test_reset_campaign_clears_inflight_memory():
+    k = CampaignKernel(ROOT)
+    k._hot = {"token": "old-sortie", "dropped": True}
+    keep_behind = k._hot_behind = threading.Event()
+    k._last_advance = {"ok": True}
+    k._last_deploy = {"ok": False}
+    k._error = "old deploy error"
+    k._deploy_phase = "failed"
+
+    with patch("verdance_kernel.api.run_ps1", return_value={"ok": False}):
+        assert not k.reset_campaign(confirm="YES")["ok"]
+    assert not keep_behind.is_set()
+    assert k.status()["hotDrop"]["phase"] == "dropped"
+
+    with patch("verdance_kernel.api.run_ps1", return_value={"ok": True}):
+        assert k.reset_campaign(confirm="YES")["ok"]
+
+    status = k.status()
+    assert status["hotDrop"] == {"phase": "none"}
+    assert status["lastAdvance"] is None
+    assert status["lastDeploy"] is None
+    assert status["error"] is None
+    assert status["deployPhase"] == "idle"
+    assert keep_behind.is_set()
+    assert k._hot_behind is None
+
+
+def test_reset_script_guards_keep_pid():
+    script = (ROOT / "scripts" / "player" / "reset_campaign.ps1").read_text(encoding="utf-8")
+    assert re.search(r"\bparam\([^)]*\[int\]\s*\$KeepPid\s*=\s*0\b[^)]*\)", script)
+    assert re.search(
+        r"foreach\s*\(\$c in \$conns\)\s*\{\s*"
+        r"if\s*\(\$KeepPid -gt 0 -and \$c\.OwningProcess -eq \$KeepPid\)\s*\{"
+        r"[^}]*\bcontinue\s*\}\s*"
+        r'Write-Host "[^"\n]*"\s*Stop-Process -Id \$c\.OwningProcess\b',
+        script,
+    )
 
 
 def test_save_load_campaign_roundtrip():

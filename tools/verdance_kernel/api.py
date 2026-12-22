@@ -654,10 +654,17 @@ class CampaignKernel:
         script = self.ws / "scripts" / "player" / "reset_campaign.ps1"
         if not script.is_file():
             return {"ok": False, "error": "reset_campaign.ps1 missing", "at": utc_now()}
-        report = run_ps1(script, self.ws, timeout=180)
+        report = run_ps1(script, self.ws, extra_args=["-KeepPid", str(os.getpid())], timeout=180)
+        ok = bool(report.get("ok", report.get("exitCode", 1) == 0))
+        if ok:
+            self._clear_hot()
+            self._last_advance = None
+            self._last_deploy = None
+            self._error = None
+            self._deploy_phase = "idle"
         hub = self.get_hub_surface()
         return {
-            "ok": bool(report.get("ok", report.get("exitCode", 1) == 0)),
+            "ok": ok,
             "at": utc_now(),
             "reset": report,
             "hub": hub.get("hub") if hub.get("ok") else None,
