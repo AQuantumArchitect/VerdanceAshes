@@ -642,6 +642,18 @@ class CampaignKernel:
             "at": utc_now(),
         }
 
+    def _campaign_swap_refusal(self) -> dict[str, Any] | None:
+        from verdance_kernel.sortie import pid_alive, spring_running
+
+        hot = self._hot
+        if spring_running() or (hot and not hot.get("dropped") and pid_alive(hot.get("pid"))):
+            return {
+                "ok": False,
+                "error": "Finish or close the match before loading or resetting the campaign.",
+                "at": utc_now(),
+            }
+        return None
+
     @_campaign_lock
     def reset_campaign(self, *, confirm: str = "") -> dict[str, Any]:
         """Full wipe via scripts/player/reset_campaign.ps1. Requires confirm=YES."""
@@ -651,6 +663,8 @@ class CampaignKernel:
                 "error": "type YES to confirm full campaign reset",
                 "at": utc_now(),
             }
+        if refusal := self._campaign_swap_refusal():
+            return refusal
         script = self.ws / "scripts" / "player" / "reset_campaign.ps1"
         if not script.is_file():
             return {"ok": False, "error": "reset_campaign.ps1 missing", "at": utc_now()}
@@ -949,6 +963,8 @@ class CampaignKernel:
                 "error": "type YES to confirm load (overwrites live campaign state and belief)",
                 "at": utc_now(),
             }
+        if refusal := self._campaign_swap_refusal():
+            return refusal
         name = self._sanitize_slot(slot)
         if not name:
             return {"ok": False, "error": "slot name required", "at": utc_now()}
@@ -1465,7 +1481,8 @@ class CampaignKernel:
                     self.ws,
                     skip_advance=skip_advance or not has_inbox,
                 )
-                steam_bits = steam_mod.maybe_achievements_from_result(self.ws, hub_apply)
+                mismatch = (hub_apply.get("debrief") or {}).get("terminalReason") == "mission_mismatch"
+                steam_bits = [] if mismatch else steam_mod.maybe_achievements_from_result(self.ws, hub_apply)
                 cloud = steam_mod.cloud_mirror(self.ws)
                 # apply_result_to_hub builds the hub from the state it loaded before the advance
                 # ran; rebuild once more so the homecoming card carries the bead's manifest and

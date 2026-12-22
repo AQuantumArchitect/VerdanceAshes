@@ -136,6 +136,8 @@ def chips_from_state_and_report(state: dict, report: dict | None) -> list[str]:
 
 def last_result_payload(state: dict, report: dict | None, plan: dict | None) -> dict:
     ar = (report or {}).get("advanceReport") or report or {}
+    # On refusal the roster still describes the last *accepted* sortie.
+    mismatch = ar.get("reason") == "mission_mismatch"
     debrief = ar.get("debrief") if isinstance(ar.get("debrief"), dict) else None
     if not debrief:
         # Prefer credit table debrief when advance report has credit
@@ -195,8 +197,8 @@ def last_result_payload(state: dict, report: dict | None, plan: dict | None) -> 
         "collapse": (debrief or {}).get("collapse") or ar.get("collapse"),
         "graphDelta": ar.get("graphDelta"),
         "graphMeasured": ar.get("graphMeasured"),
-        "tokens": tokens_from_state_and_report(state, report),
-        "chips": chips_from_state_and_report(state, report) if report else [],
+        "tokens": [] if mismatch else tokens_from_state_and_report(state, report),
+        "chips": chips_from_state_and_report(state, report) if report and not mismatch else [],
         "source": "apply_result_to_hub_v1",
     }
 

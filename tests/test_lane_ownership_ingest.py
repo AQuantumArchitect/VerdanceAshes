@@ -34,6 +34,7 @@ def _wild(zid):
 
 def _state():
     s = engine.default_v1_state()
+    s.update(missionNumber=3, currentMissionId="va_003")
     s["zoneMemory"] = {MAP: {z: _wild(z) for z in (NE, SW, RIM, "TRJ_C_SPILLWAY")}}
     return s
 
