@@ -21,12 +21,11 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from verdance.common import WORKSPACE_ROOT
+from verdance.common import WORKSPACE_ROOT, fought_beads
 
 LIFT_BASE = 1000.0         # the first drop you can pick for starts at 1k (playtest 2026-11-13: it read 0)
 DROP_PER_MISSION = 1000.0  # every sortie played lets the next drops start with 1k metal more
 VETERAN_LIFT = 1000.0      # the commander's veteran_cadre perk: one more mission's worth
-NOT_PLAYED = ("abandon",)  # a sortie abandoned before it was fought does not count
 _COSTS: Dict[str, Any] = {}
 
 
@@ -78,11 +77,7 @@ def ensure_reserve(roster: Dict[str, Any]) -> Dict[str, int]:
 def missions_played(state: Dict[str, Any]) -> int:
     """Sorties fought, whatever the verdict: victory, partial, defeat. An abandoned sortie
     (left before it was fought) does not count."""
-    n = 0
-    for b in state.get("history") or []:
-        if isinstance(b, dict) and str(b.get("verdict") or "").lower() not in NOT_PLAYED:
-            n += 1
-    return n
+    return sum(1 for _ in fought_beads(state))
 
 
 def lift_cap(state: Dict[str, Any]) -> float:

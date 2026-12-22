@@ -12,7 +12,7 @@ import os
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 _MISSING = object()
 
@@ -24,6 +24,15 @@ WORKSPACE_ROOT = TOOLS_DIR.parent
 MAP_ALIASES = {
     "rock_jungle": "the_rock_jungle",
 }
+
+
+def fought_beads(state: dict[str, Any]) -> Iterator[dict[str, Any]]:
+    """History of sorties fought. Older abandon beads only carry the status."""
+    for bead in state.get("history") or []:
+        if isinstance(bead, dict):
+            verdict = str(bead.get("verdict") or bead.get("status") or "").lower()
+            if verdict != "abandon":
+                yield bead
 
 
 def tools_env(workspace: Optional[Path] = None, base: Optional[dict] = None) -> dict:

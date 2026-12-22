@@ -755,6 +755,9 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
                 "credit": credit,
             }, intent, events
         bead = append_history_bead(state, result, elapsed, {})
+        bead["verdict"] = "abandon"
+        bead["terminalReason"] = credit.get("terminalReason")
+        bead["resultKey"] = key
         bead.setdefault("storyTags", []).append("abandon")
         state["processedResults"][key] = {
             "processedAt": bead["timestamp"],

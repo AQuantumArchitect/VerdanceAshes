@@ -38,7 +38,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from verdance.common import clamp, load_json
+from verdance.common import clamp, fought_beads, load_json
 from verdance.company.company import score_field_recruit_belief
 from verdance.world.claim import claim_need, zone_holder
 
@@ -159,8 +159,8 @@ def open_maps(state: Dict[str, Any]) -> set:
     for mid in (state.get("sessionHomeMap"), state.get("lastSortieMapId"), (camp or {}).get("mapId")):
         if mid:
             opened.add(_canon_map(mid))
-    for bead in state.get("history") or []:
-        if isinstance(bead, dict) and bead.get("mapId"):
+    for bead in fought_beads(state):
+        if bead.get("mapId"):
             opened.add(_canon_map(bead.get("mapId")))
     opened.discard("")
     opened.discard("unknown")
@@ -276,7 +276,7 @@ def legal_jobs(state: Dict[str, Any], workspace: Path) -> List[Dict[str, Any]]:
     doors = load_doors(workspace)
     opened = open_maps(state)
     jobs: List[Dict[str, Any]] = []
-    walked = {_canon_map(b.get("mapId")) for b in (state.get("history") or []) if isinstance(b, dict) and b.get("mapId")}
+    walked = {_canon_map(b["mapId"]) for b in fought_beads(state) if b.get("mapId")}
     founding = set()
     for zid, door in sorted(doors.items()):
         map_id = door["mapId"]
@@ -379,8 +379,7 @@ def _home_base(state: Dict[str, Any]) -> float:
 
 def muster_job(state: Dict[str, Any], workspace: Path) -> Optional[Dict[str, Any]]:
     """The camp's standing offer once the Rock Jungle is founded, with its pull home."""
-    walked = {_canon_map(b.get("mapId")) for b in (state.get("history") or []) if isinstance(b, dict) and b.get("mapId")}
-    if HOME_MAP_ID not in walked:
+    if not any(_canon_map(b.get("mapId")) == HOME_MAP_ID for b in fought_beads(state)):
         return None   # the founding comes first (legal_jobs' found job, or the home card)
     tnb = int((state.get("commerce") or {}).get("tenebrium") or 0)
     floor = build_floor(workspace)

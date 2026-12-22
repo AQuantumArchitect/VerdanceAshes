@@ -301,6 +301,49 @@ class TestProcessResultCredit(unittest.TestCase):
         self.assertEqual(int(state.get("missionNumber") or 1), before)
         self.assertFalse(report.get("zoneFlipped"))
 
+    def test_abandon_bead_carries_verdict_and_does_not_raise_drop_limit(self):
+        from verdance.campaign import process_result
+        from verdance.company import reserve
+
+        before = reserve.lift_cap(self.state)
+        for status, reason in (("abandon", "player_abandon"), ("closed", "closed")):
+            with self.subTest(status=status):
+                result = _base(status=status, terminalReason=reason)
+                state, report, _, _ = process_result(self.state, result, None, self.ws)
+                self.assertTrue(report["processed"])
+                bead = state["history"][-1]
+                self.assertEqual(bead["verdict"], "abandon")
+                self.assertEqual(bead["terminalReason"], reason)
+                self.assertEqual(bead["resultKey"], report["resultKey"])
+                self.assertEqual(reserve.lift_cap(state), before)
+                # Saves written before verdict stamping only have the status.
+                del bead["verdict"]
+                self.assertEqual(reserve.lift_cap(state), before)
+
+    def test_abandon_does_not_count_as_a_visit_or_walk(self):
+        from verdance.campaign import process_result
+        from verdance.world import roads, visit_tiers
+
+        opened = roads.open_maps(self.state)
+        jobs = {job["id"] for job in roads.legal_jobs(self.state, self.ws)}
+        self.assertNotIn("tabula", opened)
+        self.assertIn("found_TRJ_NW_OUTER_MUSTER", jobs)
+        self.assertIsNone(roads.muster_job(self.state, self.ws))
+
+        for map_id in ("tabula", "the_rock_jungle"):
+            with self.subTest(map_id=map_id):
+                visit_plan = visit_tiers.plan(self.state, map_id)
+                result = _base(status="abandon", terminalReason="player_abandon",
+                               mapId=map_id, targetZoneId=None)
+                state, report, _, _ = process_result(self.state, result, None, self.ws)
+                self.assertTrue(report["processed"])
+                self.assertEqual(state["history"][-1]["mapId"], map_id)
+                self.assertEqual(visit_tiers.visits(state, map_id), visit_plan["visits"])
+                self.assertEqual(visit_tiers.plan(state, map_id), visit_plan)
+                self.assertEqual(roads.open_maps(state), opened)
+                self.assertEqual({job["id"] for job in roads.legal_jobs(state, self.ws)}, jobs)
+                self.assertIsNone(roads.muster_job(state, self.ws))
+
 
 if __name__ == "__main__":
     unittest.main()

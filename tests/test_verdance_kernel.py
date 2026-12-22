@@ -69,6 +69,39 @@ def test_purchase_missing_listing():
     assert r.get("ok") is False
 
 
+def test_abandon_sortie_uses_stamped_mission_identity():
+    from verdance.campaign import default_v1_state
+    from verdance.company.reserve import lift_cap
+    from verdance_kernel import sortie
+
+    state = default_v1_state()
+    intent = {"mapId": "tabula", "missionId": "va_007", "missionNumber": 7}
+    fallback = (state["sessionHomeMap"], state["currentMissionId"], state["missionNumber"])
+    for stamp, expected in (
+        (intent, ("tabula", "va_007", 7)),
+        ({"missionId": "va_007", "missionNumber": 7}, fallback),
+        (None, fallback),
+    ):
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            ws = Path(tmp)
+            state_path = ws / "state" / "campaign_state.json"
+            state_path.parent.mkdir()
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            if stamp is not None:
+                intent_path = ws / "outbox" / "next_mission_intent.json"
+                intent_path.parent.mkdir()
+                intent_path.write_text(json.dumps(stamp), encoding="utf-8")
+            with patch.object(sortie, "spring_running", return_value=False):
+                response = CampaignKernel(ws).abandon_sortie()
+            assert response["ok"], response
+            saved = json.loads(state_path.read_text(encoding="utf-8"))
+            bead = saved["history"][-1]
+            assert (bead["mapId"], bead["missionId"], bead["missionNumber"]) == expected
+            assert bead["resultKey"].split("|")[1:3] == [expected[1], str(expected[2])]
+            assert bead["verdict"] == "abandon"
+            assert lift_cap(saved) == lift_cap(state)
+
+
 def test_save_load_campaign_roundtrip():
     """Named portal slots rewind the belief world along with the campaign."""
     state = Path("state/campaign_state.json")
