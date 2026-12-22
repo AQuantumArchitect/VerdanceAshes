@@ -1,5 +1,8 @@
 # Backup campaign_state, wipe progress, scrub stale sortie artifacts, rebuild hub.
-param([string]$Workspace = "")
+param(
+  [string]$Workspace = "",
+  [int]$KeepPid = 0
+)
 
 $ErrorActionPreference = "Stop"
 $PlayerDir = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -17,12 +20,15 @@ Write-Host "=== Verdance Ashes - full campaign reset ==="
 Write-Host "Workspace: $Workspace"
 Write-Host ""
 
-# A live PLAY kernel keeps serving hub_state.json from memory while we wipe.
-# Kill EVERY listener on :8770 (not just command lines that match verdance_kernel)
-# so a python -m / py launcher cannot keep Sortie 2 on the hub.
+# Stop stale listeners on :8770 so they cannot keep serving the old campaign.
+# In-hub reset keeps its caller alive to finish the request.
 try {
   $conns = @(Get-NetTCPConnection -LocalPort 8770 -State Listen -ErrorAction SilentlyContinue)
   foreach ($c in $conns) {
+    if ($KeepPid -gt 0 -and $c.OwningProcess -eq $KeepPid) {
+      Write-Host "Keeping caller PID $KeepPid on :8770"
+      continue
+    }
     Write-Host "Stopping PID $($c.OwningProcess) on :8770 (so reset is not masked)"
     Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue
   }
