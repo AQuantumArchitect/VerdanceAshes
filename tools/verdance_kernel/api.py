@@ -30,6 +30,8 @@ from verdance.campaign import (
     purchase_listing,
 )
 from verdance.company import continuity_audit as audit
+from verdance.company import hero_observe
+from verdance.company.attachments import apply_pair_talk, ensure_pair_bonds
 from verdance.company.company import (
     company_deploy_aces,
     company_deploy_band,
@@ -1672,6 +1674,57 @@ class CampaignKernel:
                 return result
             except Exception as e:  # noqa: BLE001
                 self._error = str(e)
+                return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+            finally:
+                self._busy = False
+
+    @_campaign_lock
+    def camp_talk(self, *, talk_id: str, hero_a: str, hero_b: str) -> dict[str, Any]:
+        if not talk_id:
+            return {"ok": False, "error": "talkId required"}
+        path = state_path(self.ws)
+        if not path.is_file():
+            return {"ok": False, "error": "missing campaign_state.json"}
+        with self._lock:
+            if self._busy:
+                return {"ok": False, "error": "kernel busy, try the talk again in a moment"}
+            self._busy = True
+            try:
+                catalog = load_json(self.ws / "data" / "story" / "camp_talks.json")
+                talk = next((t for t in catalog["talks"] if t.get("id") == talk_id), None)
+                if talk is None:
+                    return {"ok": False, "error": "unknown camp talk"}
+                if talk.get("generated") is not False:
+                    return {"ok": False, "error": "only written camp talks can be sealed"}
+                a, b = talk["a"], talk["b"]
+                if (hero_a, hero_b) not in ((a, b), (b, a)):
+                    return {"ok": False, "error": "heroes do not match this camp talk"}
+
+                state = load_json(path)
+                pair = ensure_pair_bonds(state).get(talk["pairId"], {})
+                if talk_id in (pair.get("talksDone") or []):
+                    return {"ok": False, "error": "camp talk already completed"}
+                receipt = apply_pair_talk(state, a, b, talk_id=talk_id)
+                if not receipt["ok"]:
+                    return {"ok": False, "error": receipt["reason"]}
+                save_json(path, state)
+                try:
+                    hero_observe.try_append_camp_talk(talk, receipt, workspace=self.ws)
+                except Exception:  # Observation is best-effort after the bond is saved.
+                    pass
+
+                apply_result_to_hub(self.ws, skip_advance=True)
+                payload = self.get_hub_surface()
+                if not payload.get("ok"):
+                    return payload
+                hub = payload["hub"]
+                return {
+                    "ok": True,
+                    "receipt": receipt,
+                    "supportWeb": hub.get("supportWeb"),
+                    "aces": hub.get("aces"),
+                }
+            except Exception as e:  # noqa: BLE001
                 return {"ok": False, "error": f"{type(e).__name__}: {e}"}
             finally:
                 self._busy = False
