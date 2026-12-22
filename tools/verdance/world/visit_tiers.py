@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional
 
-from verdance.common import canonical_map_id
+from verdance.common import canonical_map_id, fought_beads
 
 MAX_TIER = 3
 NO_TIERS = {"ancient_bastion", "all_that_simmers"}
@@ -58,7 +58,7 @@ WARDEN_HANDICAP = {2: 0, 3: 10}
 def visits(state: Dict[str, Any], map_id: str) -> int:
     """Sorties the company has already fought on this map (its history beads)."""
     mid = canonical_map_id(map_id)
-    return sum(1 for b in state.get("history") or []
+    return sum(1 for b in fought_beads(state)
                if canonical_map_id(b.get("mapId") or b.get("deploymentMapId")) == mid)
 
 

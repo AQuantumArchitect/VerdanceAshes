@@ -1607,20 +1607,26 @@ class CampaignKernel:
                 if not sp.is_file():
                     return {"ok": False, "error": "missing campaign_state.json"}
                 state = migrate_state(load_json(sp))
+                identity = load_json(self.ws / "outbox" / "next_mission_intent.json", {})
+                if not isinstance(identity, dict) or not identity.get("mapId"):
+                    identity = {
+                        "mapId": state.get("sessionHomeMap"),
+                        "missionId": state.get("currentMissionId"),
+                        "missionNumber": state.get("missionNumber"),
+                    }
+                campaign_id = state.get("campaignId") or "verdance_ashes"
+                mission_id = identity.get("missionId") or "va_unknown"
+                mission_number = identity.get("missionNumber") or 0
                 fake = {
                     "status": "abandon",
                     "verdict": "abandon",
                     "terminalReason": reason,
-                    "campaignId": state.get("campaignId") or "verdance_ashes",
-                    "missionId": state.get("currentMissionId") or "va_unknown",
-                    "missionNumber": state.get("missionNumber") or 0,
+                    "campaignId": campaign_id,
+                    "missionId": mission_id,
+                    "missionNumber": mission_number,
                     "chapterIndex": 1,
-                    "mapId": state.get("sessionHomeMap") or "",
-                    "resultKey": (
-                        f"{state.get('campaignId') or 'verdance_ashes'}|"
-                        f"{state.get('currentMissionId') or 'va_unknown'}|"
-                        f"{state.get('missionNumber') or 0}|ch1|abandon|{reason}|f0"
-                    ),
+                    "mapId": identity.get("mapId") or "",
+                    "resultKey": f"{campaign_id}|{mission_id}|{mission_number}|ch1|abandon|{reason}|f0",
                 }
                 state, report, _intent, _events = process_result(
                     state, fake, None, self.ws, None
