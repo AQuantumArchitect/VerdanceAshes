@@ -109,6 +109,7 @@ def test_a_kings_showdown_is_the_throne_alone():
 
 def test_the_campaign_scores_the_ground_win_and_does_not_hand_the_target_away():
     state = _state()
+    state.update(missionNumber=9, currentMissionId="va_009")
     state["fieldPool"] = {"brakhov": {"heroId": "brakhov", "name": "Brakhov the Kiln", "unitDef": "leginc", "status": "wild",
                                       "home": ["ancient_bastion", KEEP],
                                       "recruit": {"type": "sortie", "requiresVictory": True, "mapId": "ancient_bastion", "zoneId": KEEP}}}

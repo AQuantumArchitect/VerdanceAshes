@@ -663,6 +663,7 @@ def what_moved(before: Dict[str, Any], state: Dict[str, Any], result: Dict[str, 
 
 
 def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Optional[Dict[str, Any]], workspace: Path, translation: Optional[Dict[str, Any]] = None) -> Tuple[Dict[str, Any], Dict[str, Any], Dict[str, Any], Dict[str, Any]]:
+    original_state = state  # Migration and zone setup prepare a separate working copy.
     narrative_before = world_snapshot(state)
     moved_before = _moved_snapshot(state)
     narrative_evidence = {k: copy.deepcopy(result[k]) for k in ("observedZoneIds", "deployAces", "deployedHeroes", "sortieHeroes") if k in result}
@@ -800,6 +801,29 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
             "resultKey": key,
             "debrief": debrief,
             "credit": credit,
+        }, intent, events
+
+    # Replays normally refer to an earlier mission, so check only after deduplication.
+    result_number = int(result.get("missionNumber") or 0)
+    current_number = int(state.get("missionNumber", 1))
+    if result_number > 0 and result_number != current_number:
+        refused = credit_from_result({"status": "incomplete", "terminalReason": "mission_mismatch"})
+        refused.update(
+            resultKey=key,
+            headline=f"Result for mission {result_number} refused. This campaign is on mission {current_number}.",
+            reasonHint="No campaign progress or rewards were applied.",
+            nextAction="mark_board",
+        )
+        intent = materialize_next_intent(state, workspace)
+        events = generate_story_events(state, result, None, False, workspace)
+        return original_state, {
+            "processed": False,
+            "reason": "mission_mismatch",
+            "resultKey": key,
+            "status": "incomplete",
+            "verdict": "incomplete",
+            "debrief": presentable_debrief(refused),
+            "credit": refused,
         }, intent, events
 
     try:
@@ -1052,8 +1076,7 @@ def process_result(state: Dict[str, Any], result: Dict[str, Any], telemetry: Opt
         "verdict": credit.get("verdict"),
     }
     if credit.get("advanceMission", True):
-        result_number = int(result.get("missionNumber", state.get("missionNumber", 1)))
-        state["missionNumber"] = max(int(state.get("missionNumber", 1)) + 1, result_number + 1)
+        state["missionNumber"] = current_number + 1
         state["currentMissionId"] = mission_id(state["missionNumber"])
         # The planet's water moves between missions, not during them: a basin
         # fills over a few sorties and drains over a few more.

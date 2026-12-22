@@ -1423,6 +1423,8 @@ def build_hub(state: dict, war: dict) -> dict:
 
 def _with_manifest(payload, state):
     """The last bead's manifest rides on the debrief (pass five): going / staying / destination."""
+    if (payload or {}).get("terminalReason") == "mission_mismatch":
+        return payload
     try:
         m = hub_belief.last_manifest(state)
     except Exception:  # noqa: BLE001

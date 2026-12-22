@@ -17,8 +17,8 @@ from verdance.hub.contract import normalize_result
 def _base(**kwargs):
     r = {
         "campaignId": "verdance_ashes",
-        "missionId": "va_003",
-        "missionNumber": 3,
+        "missionId": "va_001",
+        "missionNumber": 1,
         "chapterIndex": 1,
         "mapId": "greenest_fields",
         "targetZoneId": "GF_C_INNER_GATE",
