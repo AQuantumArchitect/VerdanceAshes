@@ -50,6 +50,10 @@ class FeedbackBundleTests(unittest.TestCase):
         )
         workspace_files = {
             "state/campaign_state.json": {"path": str(state_path)},
+            "state/profile.json": {"unlocked": ["anvil"], "path": str(self.home)},
+            "state/belief/verdance.engine.pkl.seen.json": {
+                "seen_faction": {"ridge": "armada"}, "path": str(self.workspace),
+            },
             "app/showoff/hub_state.json": {"path": str(self.home / "cache")},
             "outbox/readings.latest.json": {"generatedFrom": {"statePath": str(state_path)}},
             "outbox/intel.latest.json": {"path": str(self.bar / "maps")},
@@ -73,6 +77,7 @@ class FeedbackBundleTests(unittest.TestCase):
         self.assertEqual(set(members), {
             "notes.txt", "VERSION", "verdance_config.json",
             "state/campaign_state.json", "app/showoff/hub_state.json", "inbox/latest_va_result.json",
+            "state/profile.json", "state/belief/verdance.engine.pkl.seen.json",
             "outbox/advance_report.v1.json", "outbox/next_mission_intent.json",
             "outbox/intel.latest.json", "outbox/readings.latest.json",
             "logs/play_20260201_000000.txt", "bar/infolog_01.txt",
@@ -92,6 +97,19 @@ class FeedbackBundleTests(unittest.TestCase):
         self.assertEqual(json.loads(members["outbox/readings.latest.json"])["generatedFrom"]["statePath"]
                          .replace("\\", "/"), "<workspace>/state/campaign_state.json")
         self.assertEqual(json.loads(members["inbox/latest_va_result.json"])["hero"], "Vane")
+        self.assertEqual(json.loads(members["state/profile.json"]),
+                         {"unlocked": ["anvil"], "path": "<home>"})
+        self.assertEqual(json.loads(members["state/belief/verdance.engine.pkl.seen.json"]),
+                         {"seen_faction": {"ridge": "armada"}, "path": "<workspace>"})
+
+    def test_bundle_excludes_pickles_and_faction_minds(self):
+        belief = self.workspace / "state/belief"
+        for name in ("armada.engine.pkl.seen.json", "verdance.engine.pkl", "armada.engine.pkl",
+                     "jobs/pending.json"):
+            self.write(belief / name, "{}")
+        _, members = self.fixture_bundle()
+        self.assertEqual({name for name in members if name.startswith("state/belief/")},
+                         {"state/belief/verdance.engine.pkl.seen.json"})
 
     def test_limits_files_and_redacts_the_complete_lines_in_the_infolog_tail(self):
         self.write(self.workspace / "verdance_config.json", json.dumps({"barDataRoot": str(self.bar)}))

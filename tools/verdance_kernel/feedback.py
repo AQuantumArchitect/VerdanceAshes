@@ -185,8 +185,12 @@ def export_bundle(workspace: Path, notes: str) -> dict[str, Any]:
                 skipped.append("notes.txt (binary)")
             else:
                 add_text(archive, "notes.txt", (notes or "(no notes)") + "\n")
-            for name in ("state/campaign_state.json", "app/showoff/hub_state.json", "VERSION",
-                         "outbox/advance_report.v1.json", "outbox/next_mission_intent.json"):
+            for name in (
+                "state/campaign_state.json", "state/profile.json",
+                "state/belief/verdance.engine.pkl.seen.json",
+                "app/showoff/hub_state.json", "VERSION",
+                "outbox/advance_report.v1.json", "outbox/next_mission_intent.json",
+            ):
                 add_file(archive, workspace / name, name)
             result = latest_result_path(workspace)
             add_file(archive, result, result.relative_to(workspace).as_posix())
