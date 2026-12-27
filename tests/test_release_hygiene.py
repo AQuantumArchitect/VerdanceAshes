@@ -24,6 +24,14 @@ SHIP = (ROOT / "scripts" / "ship.ps1").read_text(encoding="utf-8-sig")
 PIN = json.loads((ROOT / "tools" / "umwelt_pin.json").read_text(encoding="utf-8"))
 
 
+def test_narrative_readings_ssot_retires_stale_open_items():
+    ssot = (ROOT / "docs" / "NARRATIVE_READINGS_SSOT.md").read_text(encoding="utf-8")
+    prose = " ".join(ssot.casefold().split())
+    retired = ("seed is still produced by PowerShell", "not yet spawned as a unit")
+    found = [phrase for phrase in retired if phrase.casefold() in prose]
+    assert not found, f"Stale claims in NARRATIVE_READINGS_SSOT.md: {found}"
+
+
 def test_the_pin_names_one_umwelt_commit():
     assert re.fullmatch(r"[0-9a-f]{40}", PIN["commit"]), PIN
     assert PIN["repo"] == "https://github.com/AQuantumArchitect/umwelt.git"

@@ -338,9 +338,13 @@ Spring runs.
 **Numbers.** campaign gadget 9,216 → ~7,870 lines; objectives widget 3,728 → 2,549; new: exfil gadget
 ~330, exfil widget ~330, sortie.py ~330, manifest_v1 ~100. Result verdict strings in Lua: 12 → 3 kinds.
 
-**Open.** The builder still composes a player kit the gadget discards (one `crew[]` from Python is the
-next cut); the seed is still produced by PowerShell; a hero left in the field is not yet spawned as a unit
-on return; the hub debrief does not yet draw the manifest.
+**Mission build and return.** `tools/verdance/mission_builder/builder.py` builds the scenario in Python.
+`scripts/install_playable_slice.ps1` serializes the mission to Lua and writes the seed. On return to a map,
+`belief/manifest.py` lists the heroes left there, `campaign/engine.py` puts them in `intent.fieldPeople`,
+and `builder.py` adds their zone coordinates. The campaign gadget's `start.lua` calls `crew_packs.lua`
+with `heroOnly` so each hero returns without their pack. At the hub, `app/showoff/console/homecoming.js`
+renders the debrief's `leftInField` and `joined` rows in `renderMoved`, showing who stayed behind and
+where each recruit is waiting.
 
 ## Pipeline
 
@@ -428,7 +432,13 @@ The HUD paints the **company belief** — never the truth, never the enemy minds
 
 **Cut** — the old `controllingFaction` colouring, Tnb donuts, verdict tables in `va_ash_tokens.lua`, hold-timer copy (`narrative_v1.bringHome` now describes the manifest). Pre-sweep copies were under `_attic/sweep_tmp/` (git history).
 
-**Still open** — the builder composes a player kit the gadget discards (next cut: `crew[]` from Python); heroes left in the field are not yet spawned as units on return; nested zone geometry overlaps on the Greenest Fields board.
+**Still open.** A single Python `crew[]` remains unfinished. `mission_builder/builder.py` emits both
+a player kit and crew selections. On fresh drops the campaign gadget's `include/campaign/setup.lua`
+skips ordinary player kit entries in favour of the selected crew, but keeps reserves, muster units
+and non-hero units on massive starts. Commerce units spawn separately.
+
+**Greenest Fields board.** `app/showoff/console/board.js` paints zones in descending cell count
+so smaller nested zones stay visible above larger ones.
 
 
 ## Pass seven: three surfaces, one encoding (2026-10-20)
