@@ -234,8 +234,18 @@ def record_clash_rumors(state: Dict[str, Any], clash_events: Iterable[Mapping[st
     return new
 
 
+def rumor_superseded(state: Mapping[str, Any], rumor: Mapping[str, Any]) -> bool:
+    """Has the company measured the rumored zone since hearing the rumor?"""
+    map_id = canonical_map_id(rumor.get("mapId") or "")
+    zones = (state.get("zoneMemory") or {}).get(map_id) or {}
+    zone = zones.get(str(rumor.get("zoneId"))) or {}
+    measured = zone.get("measuredAtDrop")
+    heard = rumor.get("heardAtDrop")
+    return measured is not None and heard is not None and int(measured) > int(heard)
+
+
 def fresh_rumors(state: Mapping[str, Any], params: Mapping[str, Any]) -> List[Dict[str, Any]]:
-    """Rumors young enough to brief, newest first, each with its age in Drops."""
+    """Recent rumors still unverified, newest first, each with its age in Drops."""
     rp = params.get("rumors") or {}
     max_age = _num(rp, "maxBriefingAgeDrops", 0.0)
     limit = max(0, int(_num(rp, "maxBriefingLines", 0.0)))
@@ -245,7 +255,7 @@ def fresh_rumors(state: Mapping[str, Any], params: Mapping[str, Any]) -> List[Di
         if not isinstance(r, dict):
             continue
         age = drops_since(r.get("heardAtDrop"), now)
-        if age <= max_age:
+        if age <= max_age and not rumor_superseded(state, r):
             rows.append(dict(r, ageDrops=age))
     rows.sort(key=lambda r: (r["ageDrops"], r.get("about") != "flip", str(r.get("mapId")), str(r.get("zoneId"))))
     return rows[:limit]
@@ -297,6 +307,7 @@ __all__ = [
     "stamp_measured",
     "refresh_zone_knowledge",
     "record_clash_rumors",
+    "rumor_superseded",
     "fresh_rumors",
     "rumor_fields",
     "stale_zone_fields",
