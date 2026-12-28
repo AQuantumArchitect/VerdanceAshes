@@ -140,6 +140,40 @@ def test_a_flip_heard_next_door_is_a_flip_rumor_and_we_never_rumor_our_own_groun
     assert [(r["zoneId"], r["about"], r["sourceZoneId"], r["toFaction"]) for r in rumors] == [("C", "flip", "B", "armada")]
 
 
+def _rumors_from_both_ends():
+    state = _state(drop=3)
+    knowledge.stamp_measured(state, MAP, ["A", "E"])
+    events = [{"mapId": MAP, "zoneA": "B", "zoneB": "C"},
+              {"mapId": MAP, "zoneA": "C", "zoneB": "D"}]
+    knowledge.record_clash_rumors(state, events, ROOT, adjacency=ADJ)
+    state["missionNumber"] = 4
+    return state
+
+
+def test_a_rumor_is_dropped_once_we_stand_in_its_zone():
+    state = _rumors_from_both_ends()
+    book = copy.deepcopy(state["zoneRumors"])
+    fresh = knowledge.fresh_rumors(state, _params())
+    assert [(r["zoneId"], r["sourceZoneId"]) for r in fresh] == [("B", "A"), ("D", "E")]
+
+    knowledge.stamp_measured(state, MAP, ["B"])
+    state["missionNumber"] = 5
+    assert [r["zoneId"] for r in knowledge.fresh_rumors(state, _params())] == ["D"]
+    assert state["zoneRumors"] == book
+
+
+def test_the_briefing_does_not_call_measured_ground_a_rumor():
+    state = _rumors_from_both_ends()
+    knowledge.stamp_measured(state, MAP, ["B"])
+    state["missionNumber"] = 5
+    knowledge.refresh_zone_knowledge(state, ROOT, adjacency=ADJ)
+    objective = {"kind": "seize_lane", "targetZoneId": "B"}
+    briefing = engine.generate_briefing(state, engine.load_ketha_voice(ROOT), MAP, "tempo", objective, {})
+    rumors = [line["text"] for line in briefing["lines"] if line["tag"] == "rumor"]
+    assert not any("Zone B" in text for text in rumors)
+    assert any("Zone D" in text for text in rumors)
+
+
 def test_rumors_are_deterministic_for_a_fixed_seed():
     def run():
         state = _state(drop=3)
