@@ -1,6 +1,6 @@
 # hub_state — the hub's JSON
 
-`tools/build_hub_state_v1.py` builds it from `state/campaign_state.json`, the belief frame (`outbox/intel.latest.json`), the zone graph and the commerce catalog, and writes `app/showoff/hub_state.json` (+ `hub_state.embed.js` for file:// opens). The kernel serves it at `GET /api/hub-state` and rebuilds it after every stamp and every homecoming.
+`tools/verdance/hub/build_hub_state.py` builds it from `state/campaign_state.json`, the belief frame (`outbox/intel.latest.json`), the zone graph and the commerce catalog, and writes `app/showoff/hub_state.json` (+ `hub_state.embed.js` for file:// opens). The kernel serves it at `GET /api/hub-state` and rebuilds it after every stamp and every homecoming.
 
 **Law.** Everything in it is the company's belief or the company's own books. No field is derived from the truth frame or another faction's mind. Enemy economies, true controllers and the other minds' pictures are not in this file; the dev-only routes that expose them refuse unless `devMode` is on.
 
@@ -10,6 +10,8 @@
 |---|---|
 | `schemaVersion`, `generatedAt`, `campaignId`, `missionNumber`, `arc`, `seed` | Identity. |
 | `theater` | The map the next Drop is on: `mapId`, `zones[]` (below), `openTargets`, `intelByZone`. |
+| `regions` | List of theater choices with `mapId`, `displayName`, `descriptor`, `family` and `selectable`. The hub derives intel counts from `belief`. |
+| `epilogue` | Present only when the campaign is complete. Records the finale, sortie count, roll call and unlocked heroes. |
 | `belief` | The company's belief over every zone it knows (`zones{zoneId→row}`, `counts{current,stale,dark}`, `surprise[]` from the last homecoming, `asOfMinute`). Theater zones are the same rows filtered to one map. |
 | `camp` | Camp time and people: `clockMinutes`, `people{heroId→{where: camp\|posted\|transit\|field, zoneId, wounded, eta}}`, `nextPadZoneId/MapId` (a destination chosen at the last manifest), `homeZoneId/MapId`, `lastManifest`. |
 | `exposure` | Our side of the mirror only: per faction, which of our holdings they `known`/`suspected`/`blind` on, and `ofOurs` (a fraction). Never their beliefs about the world. |
@@ -37,7 +39,9 @@
 | `holding` | Structures we left here (count) | ■ |
 | `openTarget`, `preferred`, `claimed`, `hazard` | Contract / legality hints | rings |
 
-## The deploy plan (`POST /api/deploy`)
+## The deploy plan
+
+The hub sends the plan below to `POST /api/preload` to load the field in BAR. Once the player chooses packs and reserves, `POST /api/drop` commits the plan with `plan`, `crewBand` and `reserveBring` in the request body. Before the drop, `POST /api/cancel-preload` cancels the preload.
 
 ```json
 { "schemaVersion": "verdance-deploy-plan/1.0",
@@ -46,7 +50,7 @@
   "marks": { "deployZoneId": "TRJ_SW_LANE", "captureZoneIds": ["TRJ_C_GATE"], "secondaryCaptureZoneIds": [] } }
 ```
 
-One pad: `extract = deploy` always (the stamp normalises it; there is no separate extraction zone). Legality is judged from belief in `tools/stamp_deploy_plan_v1.py`: ours, or a rim zone believed empty/dark/unsure with threat ≤ 0.4, or `camp.nextPadZoneId`. An illegal zone is refused with the belief sentence ("believed held by Armada (88%)").
+One pad: `extract = deploy` always (the stamp normalises it; there is no separate extraction zone). Legality is judged from belief in `tools/verdance/hub/stamp_deploy_plan.py`: ours, or a rim zone believed empty/dark/unsure with threat ≤ 0.4, or `camp.nextPadZoneId`. An illegal zone is refused with the belief sentence ("believed held by Armada (88%)").
 
 Stamp → `outbox/next_sortie_order.json` → story intent (`outbox/next_mission_intent.json`, with `intel` = the company's belief) → `generated/va_intel_current.lua`, `va_pad_current.lua`, `va_current.lua` → BAR. The kernel owns launch and ingest (`tools/verdance_kernel/sortie.py`).
 
@@ -54,7 +58,7 @@ Stamp → `outbox/next_sortie_order.json` → story intent (`outbox/next_mission
 
 | File | Written by | Read by |
 |---|---|---|
-| `outbox/intel.latest.json` | belief fold (homecoming, camp clock) | `hub_belief_v1`, `intel_lua_v1` |
+| `outbox/intel.latest.json` | belief fold (homecoming, camp clock) | `tools/verdance/belief/hub_belief.py`, `tools/verdance/belief/intel_lua.py` |
 | `outbox/divergence.latest.json` | perspectives worker | `/api/exposure` (company side only) |
 | `outbox/readings.latest.json`, `occasions.latest.json`, `chronicle.latest.json` | readings | hub narrative / chronicle |
 | `outbox/provision.latest.json` | map download | `/api/health` |
