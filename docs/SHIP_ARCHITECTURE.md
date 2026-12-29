@@ -31,17 +31,28 @@ PLAY.bat / python -m verdance_kernel launch
 | Method | Role |
 |---|---|
 | `get_hub_surface()` | War-map CYOA projection |
-| `commit_deploy(plan, launch=)` | Stamp → intent → build → optional BAR |
-| `apply_result(extract=)` | Extract + advance + hub refresh |
-| `purchase(listingId)` | Broker |
+| `preload(plan)` | Build and launch the field while the player chooses packs |
+| `drop(body)` | Send the chosen packs and reserve into the loaded field |
+| `cancel_preload()` | Cancel a pending drop |
+| `commit_deploy(plan, launch=True)` | Stamp → intent → build → optional BAR |
+| `apply_result(extract=True, skip_advance=False)` | Extract + advance + hub refresh |
+| `purchase(listing_id)` | Broker |
 | `rebuild_hub()` | Rebuild hub_state + surface |
 | `write_campaign_surface()` | Phase 4 flat file for BAR |
 | `status()` | Caps, phases, steam, bridge |
 
-HTTP (compat with showoff):
+## HTTP routes
 
-- `GET /api/status|hub-state|result|session|phases|steam|surface`
-- `POST /api/deploy|advance|purchase|rebuild-hub`
+The hub uses these routes from `tools/verdance_kernel/server.py`. The kernel checks developer mode before returning truth or divergence data.
+
+| Area | Read | Change |
+|---|---|---|
+| Kernel and session | `GET /api/status`, `GET /api/health`, `GET /api/session`, `GET /api/coop-info` | `POST /api/set-players`, `POST /api/feedback-bundle` |
+| Hub and company | `GET /api/hub-state`, `GET /api/camp` | `POST /api/rebuild-hub`, `POST /api/camp-talk`, `POST /api/seal-company`, `POST /api/purchase` |
+| Story | `GET /api/narrative`, `GET /api/chronicle` | `POST /api/narrative-choice` |
+| Intelligence | `GET /api/intel`, `GET /api/exposure`, `GET /api/truth`, `GET /api/divergence` | — |
+| Sortie | `GET /api/live`, `GET /api/result` | `POST /api/preload`, `POST /api/drop`, `POST /api/cancel-preload`, `POST /api/advance`, `POST /api/abandon` |
+| Campaign saves | `GET /api/saves` | `POST /api/save-campaign`, `POST /api/load-campaign`, `POST /api/reset-campaign` |
 
 ## Phase 3 — Steam (when AppID lands)
 
