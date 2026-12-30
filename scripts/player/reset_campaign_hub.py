@@ -56,22 +56,21 @@ def _invalidate_stale_seed(ws: Path) -> None:
 
 
 def seed_opener_intent(ws: Path, state: dict | None = None) -> Path:
-    """Write the canonical opening intent (hub NE desert → SE decoy plateau).
+    """Seed the Northwest Bastion raid from the start road on Greenest Fields.
 
-    Must match ``opening_sortie_order`` / hub theater — not a second NW-bastion
-    recipe. Does **not** bake va_current: field wrecks need a sealed company.
+    Field wrecks need a sealed company, so Drop bakes va_current later.
     """
+    tools = ws / "tools"
+    if str(tools) not in sys.path:
+        sys.path.insert(0, str(tools))
+    from verdance.campaign import load_json, opening_sortie_order
+    from verdance.campaign.sorties import OPENING_ACES, OPENING_PAD, OPENING_TARGET
+
     outbox = ws / "outbox"
     outbox.mkdir(parents=True, exist_ok=True)
     path = outbox / "next_mission_intent.json"
 
-    order = None
     try:
-        tools = ws / "tools"
-        if str(tools) not in sys.path:
-            sys.path.insert(0, str(tools))
-        from verdance.campaign import load_json, opening_sortie_order
-
         st = state if isinstance(state, dict) else {}
         if not st:
             sp = ws / "state" / "campaign_state.json"
@@ -81,90 +80,53 @@ def seed_opener_intent(ws: Path, state: dict | None = None) -> Path:
     except Exception:  # noqa: BLE001
         order = None
 
-    if isinstance(order, dict) and order.get("mapId"):
-        rim = str(order.get("deploymentZoneId") or "GF_NE_PLATEAU")
-        target = str(order.get("targetZoneId") or "GF_SE_PLATEAU")
-        intent = {
-            "schemaVersion": "verdance-mission-intent/1.0",
-            "campaignId": order.get("campaignId") or "verdance_ashes",
-            "missionId": "va_001",
-            "missionNumber": 1,
-            "act": 1,
+    canonical = isinstance(order, dict) and bool(order.get("mapId"))
+    if not canonical:
+        order = {}
+    rim = str(order.get("deploymentZoneId") or OPENING_PAD)
+    target = str(order.get("targetZoneId") or OPENING_TARGET)
+    intent = {
+        "schemaVersion": "verdance-mission-intent/1.0",
+        "campaignId": order.get("campaignId") or "verdance_ashes",
+        "missionId": "va_001",
+        "missionNumber": 1,
+        "act": 1,
+        "mapId": str(order.get("mapId") or "greenest_fields"),
+        "deploymentZoneId": rim,
+        "extractionZoneId": str(order.get("extractionZoneId") or rim),
+        "targetZoneId": target,
+        "objective": str(order.get("objectiveArchetype") or "eco_raid"),
+        "objectiveTarget": {
+            "id": target,
+            "kind": str(order.get("objectiveArchetype") or "eco_raid"),
+            "label": f"{order.get('objectiveArchetype') or 'eco_raid'}: {target}",
+            "targetZoneId": target,
             "mapId": str(order.get("mapId") or "greenest_fields"),
-            "deploymentZoneId": rim,
-            "extractionZoneId": str(order.get("extractionZoneId") or rim),
-            "targetZoneId": target,
-            "objective": str(order.get("objectiveArchetype") or "eco_raid"),
-            "objectiveTarget": {
-                "id": target,
-                "kind": str(order.get("objectiveArchetype") or "eco_raid"),
-                "label": f"{order.get('objectiveArchetype') or 'eco_raid'}: {target}",
-                "targetZoneId": target,
-                "mapId": str(order.get("mapId") or "greenest_fields"),
-                "enemyFaction": str(order.get("against") or "armada"),
-                "patron": str(order.get("patron") or "nullmercs"),
-            },
-            "captureZoneIds": list(order.get("captureZoneIds") or [target]),
-            "secondaryCaptureZoneIds": list(order.get("secondaryCaptureZoneIds") or []),
-            "fromZoneIds": list(order.get("fromZoneIds") or [rim]),
-            "deployAces": list(order.get("deployAces") or ["vane", "ketha"]),
-            "crewBand": list(order.get("crewBand") or []),
-            "openingMission": True,
-            "openingDoctrine": order.get("openingDoctrine") or "decoy_raid",
+            "enemyFaction": str(order.get("against") or "armada"),
             "patron": str(order.get("patron") or "nullmercs"),
-            "against": str(order.get("against") or "armada"),
-            "sessionMode": order.get("sessionMode") or "reload_travel",
-            "occupationModel": order.get("occupationModel") or "living_shell",
-            "seededAt": _utc(),
-            "seedReason": "campaign_reset_opener_canonical",
-            "seedStaleUntilCompanySeal": True,
-            "notes": (
-                "Canonical opener (matches hub): quiet north desert rim → southeast "
-                "decoy plateau. Center fusion vaults stay optional bonuses. "
-                "Playable seed (wrecks + crew) bakes after company seal / Drop."
-            ),
-        }
-    else:
-        # Hard fallback — same zones as opening_sortie_order docs.
-        rim = "GF_NE_PLATEAU"
-        target = "GF_SE_PLATEAU"
-        intent = {
-            "schemaVersion": "verdance-mission-intent/1.0",
-            "campaignId": "verdance_ashes",
-            "missionId": "va_001",
-            "missionNumber": 1,
-            "act": 1,
-            "mapId": "greenest_fields",
-            "deploymentZoneId": rim,
-            "extractionZoneId": rim,
-            "targetZoneId": target,
-            "objective": "eco_raid",
-            "objectiveTarget": {
-                "id": target,
-                "kind": "eco_raid",
-                "label": "eco_raid: Southeast Plateau",
-                "targetZoneId": target,
-                "mapId": "greenest_fields",
-                "enemyFaction": "armada",
-                "patron": "nullmercs",
-            },
-            "captureZoneIds": [target],
-            "secondaryCaptureZoneIds": [],
-            "fromZoneIds": [rim],
-            "deployAces": ["vane", "ketha"],
-            "crewBand": [],
-            "openingMission": True,
-            "patron": "nullmercs",
-            "seededAt": _utc(),
-            "seedReason": "campaign_reset_opener_fallback",
-            "seedStaleUntilCompanySeal": True,
-            "notes": (
-                "Fallback canonical opener. Seed stays stale until company seal + Drop."
-            ),
-        }
+        },
+        "captureZoneIds": list(order.get("captureZoneIds") or [target]),
+        "secondaryCaptureZoneIds": list(order.get("secondaryCaptureZoneIds") or []),
+        "fromZoneIds": list(order.get("fromZoneIds") or [rim]),
+        "deployAces": list(order.get("deployAces") or OPENING_ACES),
+        "crewBand": list(order.get("crewBand") or []),
+        "openingMission": True,
+        "openingDoctrine": order.get("openingDoctrine") or "decoy_raid",
+        "patron": str(order.get("patron") or "nullmercs"),
+        "against": str(order.get("against") or "armada"),
+        "sessionMode": order.get("sessionMode") or "reload_travel",
+        "occupationModel": order.get("occupationModel") or "living_shell",
+        "seededAt": _utc(),
+        "seedReason": "campaign_reset_opener_canonical" if canonical else "campaign_reset_opener_fallback",
+        "seedStaleUntilCompanySeal": True,
+        "notes": (
+            "Raid the Northwest Bastion from the start road on Greenest Fields. "
+            "Form the company in the hub before Drop generates the playable seed."
+        ),
+    }
 
     path.write_text(json.dumps(intent, indent=2) + "\n", encoding="utf-8")
-    # Keep sortie order in lockstep so stamp/materialize cannot revive NW-ghost.
+    # Derive the sortie order from the same intent the hub will display.
     order_path = outbox / "next_sortie_order.json"
     order_path.write_text(
         json.dumps(

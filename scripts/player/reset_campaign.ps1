@@ -159,11 +159,8 @@ try {
 
 Write-Host ""
 Write-Host "Reset done."
-Write-Host '  - Fresh mission 1 opener (GF eco_raid - fusion vaults are OPTIONAL bonuses)'
-Write-Host '  - Stale intents / playable / BAR va_current scrubbed (no ghost sorties)'
-Write-Host '  - Bag starts empty - buy Punch / streams at the Broker (nothing free)'
-Write-Host '  - Metal bank starts at catalog fresh wallet (earn more by extracting end metal)'
-Write-Host '  - Blow a fusion vault and it stays dead next sortie (continuity scar)'
-Write-Host '  - Mark GF_NE_PLATEAU before Drop if you want the Fatboy wreck'
+Write-Host '  - Mission 1: Raid the Northwest Bastion from the start road on Greenest Fields.'
+Write-Host '  - Form your company in the hub.'
+Write-Host '  - Visit the mercenary store in the drop window.'
 Write-Host 'Next: hard-refresh the hub (Ctrl+F5), then PLAY.bat / Drop.'
 Write-Host ""

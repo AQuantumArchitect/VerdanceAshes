@@ -137,6 +137,8 @@ def apply_sealed_company_to_packet(
 
 # Night one's raid: the Armada works next door to the start road's pad, not the far corner.
 OPENING_TARGET = "GF_NW_BASTION"
+OPENING_PAD = "GF_NW_MUSTER"
+OPENING_ACES = ("pavise", "ketha")
 
 
 def opening_sortie_order(state: Dict[str, Any], workspace: Optional[Path] = None) -> Optional[Dict[str, Any]]:
